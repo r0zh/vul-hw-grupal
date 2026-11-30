@@ -243,6 +243,12 @@ Antes de clase, en el portátil que irá conectado (detalles en
 equivalente, no el nuestro, y la escena lo dice en su nota; en las pantallas del osciloscopio y del
 portátil salen trazas medidas con el Nano (`js/figuras/mesa.js` las lee de `web/data/`).
 
+El osciloscopio es un Rigol DS1102D, el de los laboratorios de la universidad, y el portátil, un HP VICTUS
+15-fa1005ns blanco: dos modelos de Blender a escala que la escena carga de `modelos/` (ver
+[`modelos/README.md`](modelos/README.md)). La pantalla del Rigol se dibuja como la real: fondo negro, rejilla de
+12 × 8 divisiones y el CH1 en amarillo. La sonda va a CH1 y el cable de disparo, a EXT TRIG. La escena no se da
+por lista (`data-ready`) hasta que han llegado los dos modelos.
+
 | Paso | Qué se ve | Qué se dice |
 |---|---|---|
 | 0 | El chip solo, en su placa de pruebas, y la pregunta escrita | «¿Con qué aparato veríais su corriente?» |

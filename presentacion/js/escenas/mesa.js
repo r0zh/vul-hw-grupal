@@ -20,6 +20,7 @@
 //   data-ready="1" llega con el primer dibujo tras update().
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { buildBoardModel } from './placa.js';
 import { PALETA, css } from '../paleta.js';
@@ -41,7 +42,7 @@ const stepIndex = (n) => clamp(Math.trunc(Number(n)) || 0, 0, STEPS - 1);
 const PLACE = {
   bread: { x: -200, z: 88, yaw: 0.14 },
   scope: { x: -70, z: -60, yaw: 0 },
-  laptop: { x: 290, z: -15, yaw: -0.3 },
+  laptop: { x: 330, z: -15, yaw: -0.3 },
   nano: { x: 80, z: 190, yaw: 0.5, y: 27, tilt: 0.72 },   // la CW1101 flota inclinada hacia quien mira
 };
 
@@ -53,9 +54,23 @@ const RAIL = { backMinus: -22.2, backPlus: -19.66, frontPlus: 19.66, frontMinus:
 const CHIP = { first: 9, last: 22 };                                // columnas del chip, a caballo del canal
 const SUPPLY = { x: col(15), from: RAIL.frontPlus, to: ROW.h };     // del raíl de + a la patilla de alimentación
 
-// El osciloscopio, en sus ejes: el frontal mira a +z.
-const SCOPE = { front: 59, screen: { x: -62, y: 84, w: 132, h: 99 }, bnc: { y: 28, ch1: 55, ch2: 88, ext: 121 } };
-const LID_TILT = 0.36;    // la tapa del portátil, echada hacia atrás
+// El osciloscopio, en sus ejes: el frontal mira a +z y su cara de delante está en z = 59. Las tomas BNC, a 31 mm
+// de altura: CH1 en x = 50,5, CH2 en 82,5 y EXT TRIG en 115. La sonda va a CH1 y el disparo a EXT TRIG.
+const SCOPE = { front: 59, bnc: { y: 31, ch1: 50.5, ch2: 82.5, ext: 115 }, screen: v3(-57.05, 86.35, 59) };
+// Los modelos hechos en Blender (modelos/README.md). Se cargan una vez y cada montaje usa una copia.
+const MODELS = {
+  scope: new URL('../../modelos/rigol-ds1102d.glb', import.meta.url).href,
+  laptop: new URL('../../modelos/hp-victus-15.glb', import.meta.url).href,
+};
+const loaded = new Map();
+function loadModel(url) {
+  if (!loaded.has(url)) loaded.set(url, new GLTFLoader().loadAsync(url));
+  return loaded.get(url).then((gltf) => {
+    const model = gltf.scene.clone(true);
+    model.traverse((object) => { if (object.isMesh) object.castShadow = object.receiveShadow = true; });
+    return model;
+  });
+}
 const VEIL_Z = 136;       // el velo del paso 2: delante de toda la mesa y detrás de la CW1101
 const VEIL = 0.62;        // y lo que tapa: la mesa se sigue reconociendo
 
@@ -64,12 +79,12 @@ const VEIL = 0.62;        // y lo que tapa: la mesa se sigue reconociendo
 // niebla: la mesa entera se desvae por igual tras un velo, y delante queda la CW1101.
 const POSES = [
   { at: 'chip', fit: [180, 72], az: -14, el: 38, fog: [32, 68] },
-  { at: v3(63, 84, 20), fit: [900, 356], az: -5, el: 17 },
-  { at: v3(88, 62, 78), fit: [690, 274], az: -2, el: 17 },
+  { at: v3(120, 92, 20), fit: [1000, 390], az: -5, el: 17 },
+  { at: v3(110, 108, 78), fit: [820, 345], az: -2, el: 17 },
   { at: 'chip', fit: [116, 62], az: 16, el: 36, fog: [38, 86] },
   { at: 'shunt', fit: [70, 40], az: 22, el: 32, fog: [45, 190] },
-  { at: 'screen', fit: [226, 128], az: -10, el: 5 },
-  { at: v3(128, 72, -30), fit: [720, 262], az: -4, el: 13 },
+  { at: 'screen', fit: [250, 150], az: -10, el: 5 },
+  { at: v3(185, 88, -30), fit: [880, 320], az: -4, el: 13 },
   { at: v3(-80, 30, 40), fit: [400, 180], az: -8, el: 30 },
 ];
 const NO_FOG = [2500, 6000];
@@ -88,7 +103,7 @@ const TEXTOS = {
 // Rótulos: en qué pasos salen, hacia dónde se apartan de su ancla (px) y por qué lado se enganchan.
 const LABELS = [
   { id: 'chip', steps: [0], side: 'arriba', dx: 0, dy: -86 },
-  { id: 'resistencia', steps: [1], side: 'arriba', dx: -157, dy: -163, width: 270 },
+  { id: 'resistencia', steps: [1], side: 'abajo', dx: -150, dy: 48, width: 270 },
   { id: 'osciloscopio', steps: [1], side: 'arriba', dx: 0, dy: -40 },
   { id: 'disparo', steps: [1], side: 'abajo', dx: 90, dy: 56, width: 540 },
   { id: 'portatil', steps: [1], side: 'abajo', dx: 0, dy: 52 },
@@ -176,7 +191,6 @@ function makeMaterials() {
     cream: surface(mix(PALETA.oro, PALETA.serigrafia, 0.42), 0.58, 0.06),
     red: surface(mix(PALETA.mal, PALETA.serigrafia, 0.12), 0.55),
     pale: surface(mix(PALETA.superficie, PALETA.linea, 0.6), 0.6),
-    alu: surface(mix(PALETA.linea, PALETA.superficie, 0.18), 0.38, 0.72),
     cable: surface(cableColor, 0.62),
     signal: surface(PALETA.acento, 0.5),                                  // la medida, en azul como en el vídeo
     triggerCable: surface(cableColor, 0.62),
@@ -291,64 +305,27 @@ function buildBreadboard(mat) {
   };
 }
 
-// ── El osciloscopio ──
-function panelTexture() {
-  const S = 4, W = 276, H = 126;
-  const canvas = makeCanvas(W * S, H * S), g = canvas.getContext('2d');
-  const px = (x) => (x + W / 2) * S, py = (y) => (144 - y) * S;       // el panel va de y = 18 a y = 144
-  g.fillStyle = style(mix(PALETA.superficie, PALETA.linea, 0.22));
-  g.fillRect(0, 0, canvas.width, canvas.height);
-  // Los tres grupos de mandos y, debajo, sus tomas.
-  g.strokeStyle = style(mix(PALETA.linea, PALETA.tenue, 0.35));
-  g.lineWidth = 0.5 * S;
-  g.fillStyle = css(PALETA.tenue);
-  g.font = `600 ${3.4 * S}px Inter, system-ui, sans-serif`;
-  g.textAlign = 'center';
-  for (const [x, name] of [[SCOPE.bnc.ch1, 'CANAL 1'], [SCOPE.bnc.ch2, 'CANAL 2'], [SCOPE.bnc.ext, 'DISPARO']]) {
-    g.beginPath();
-    g.roundRect(px(x - 15), py(126), 30 * S, 82 * S, 3 * S);
-    g.stroke();
-    g.fillText(name, px(x), py(130));
-  }
-  return canvasTexture(canvas);
-}
-
+// ── El osciloscopio: un Rigol DS1102D, el de los laboratorios de la universidad ──
+// El modelo sale de Blender (modelos/README.md): 303 × 154 × 133 mm, con el frontal mirando a +z, el origen en el
+// centro de la caja y la cara delantera en z = SCOPE.front. Aquí solo se le pone la pantalla viva y los conectores
+// de los cables, que se ven cuando el cable llega a su toma.
 function buildScope(mat, screenMap) {
   const group = new THREE.Group();
-  const put = (mesh, x, y, z) => { mesh.position.set(x, y, z); group.add(mesh); return mesh; };
   const F = SCOPE.front;
-  put(new THREE.Mesh(new RoundedBoxGeometry(300, 150, 118, 5, 11), mat.shell), 0, 81, 0);
-  for (const x of [-120, 120]) for (const z of [-40, 40]) put(new THREE.Mesh(new THREE.CylinderGeometry(8, 8, 6, 20), mat.rubber), x, 3, z);
-  put(new THREE.Mesh(new THREE.PlaneGeometry(276, 126), new THREE.MeshStandardMaterial({ map: panelTexture(), roughness: 0.74 })), 0, 81, F + 0.15);
-
-  const { x: sx, y: sy, w, h } = SCOPE.screen;
-  put(new THREE.Mesh(new RoundedBoxGeometry(w + 12, h + 12, 3, 2, 2.5), mat.bezel), sx, sy, F + 1.2);
-  put(new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: screenMap, toneMapped: false })), sx, sy, F + 2.8);
-  for (const y of [120, 102, 84, 66, 48]) put(new THREE.Mesh(new RoundedBoxGeometry(9, 6.5, 3, 2, 1), mat.key), 19, y, F + 1.2);
-
-  // Mandos: uno pequeño y uno grande por grupo, con una tecla entre los dos y la toma debajo.
-  const knob = (x, y, radius, depth, turn) => {
-    const body = put(new THREE.Mesh(alongZ(new THREE.CylinderGeometry(radius, radius * 1.05, depth, 28)), mat.knob), x, y, F + depth / 2);
-    const pivot = new THREE.Group();
-    pivot.rotation.z = turn;
-    const mark = new THREE.Mesh(new THREE.BoxGeometry(radius * 0.17, radius * 0.6, 0.5), mat.print);
-    mark.position.set(0, radius * 0.5, depth / 2 + 0.2);
-    pivot.add(mark);
-    body.add(pivot);
-  };
-  [SCOPE.bnc.ch1, SCOPE.bnc.ch2, SCOPE.bnc.ext].forEach((x, k) => {
-    knob(x, 112, 6.5, 9, [0.5, -0.9, 0.2][k]);
-    put(new THREE.Mesh(new RoundedBoxGeometry(11, 5.5, 3, 2, 1), mat.key), x, 93, F + 1.2);
-    knob(x, 68, 10.5, 11, [-0.7, 0.4, 1.1][k]);
-    put(new THREE.Mesh(alongZ(new THREE.CylinderGeometry(7.6, 7.6, 2, 6)), mat.metal), x, SCOPE.bnc.y, F + 1);
-    put(new THREE.Mesh(alongZ(new THREE.CylinderGeometry(5.6, 5.6, 9, 20)), mat.metal), x, SCOPE.bnc.y, F + 4.5);
+  const ready = loadModel(MODELS.scope).then((model) => {
+    model.traverse((object) => {
+      if (object.isMesh && object.name === 'pantalla') {
+        screenMap.flipY = false;    // las UV de glTF tienen v hacia abajo
+        screenMap.needsUpdate = true;
+        object.material = new THREE.MeshBasicMaterial({ map: screenMap, toneMapped: false });
+      }
+    });
+    group.add(model);
   });
-  put(new THREE.Mesh(new RoundedBoxGeometry(12, 7, 3, 2, 1.2), mat.key), -122, 26, F + 1.2);    // encendido
 
-  // Los conectores de los dos cables, que se ven cuando el cable llega a su toma.
   const plug = (x) => {
     const one = new THREE.Group();
-    one.position.set(x, SCOPE.bnc.y, F + 9);
+    one.position.set(x, SCOPE.bnc.y, F + 10);
     const shellPart = new THREE.Mesh(alongZ(new THREE.CylinderGeometry(6.4, 6.4, 13, 20)), mat.metal);
     shellPart.position.z = 6.5;
     const boot = new THREE.Mesh(alongZ(new THREE.CylinderGeometry(2.4, 4.2, 10, 20)), mat.rubber);
@@ -358,139 +335,131 @@ function buildScope(mat, screenMap) {
     return one;
   };
   return {
-    group, plugs: { probe: plug(SCOPE.bnc.ch1), trigger: plug(SCOPE.bnc.ext) },
+    group, ready, plugs: { probe: plug(SCOPE.bnc.ch1), trigger: plug(SCOPE.bnc.ext) },
     points: {
       ch1: v3(SCOPE.bnc.ch1, SCOPE.bnc.y, F + 32), ext: v3(SCOPE.bnc.ext, SCOPE.bnc.y, F + 32),
-      screen: v3(sx + 16, sy - 4, F), top: v3(0, 158, 0), side: v3(150, 34, -30),
+      screen: SCOPE.screen.clone(), top: v3(0, 160, 0), side: v3(150, 40, -20),
     },
   };
 }
 
-// ── El portátil ──
-function keyboardTexture(mat) {
-  const S = 4, W = 296, H = 204;
-  const canvas = makeCanvas(W * S, H * S), g = canvas.getContext('2d');
-  g.fillStyle = style(mat.alu.color);
-  g.fillRect(0, 0, canvas.width, canvas.height);
-  g.fillStyle = style(mix(PALETA.linea, PALETA.tenue, 0.3));
-  // Cinco filas de teclas y, debajo, el panel táctil.
-  for (let row = 0; row < 5; row++) {
-    for (let k = 0; k < 14; k++) {
-      g.beginPath();
-      g.roundRect((14 + k * 19.3) * S, (14 + row * 19) * S, 16.6 * S, 16.2 * S, 2.4 * S);
-      g.fill();
-    }
-  }
-  g.fillStyle = style(mix(PALETA.linea, PALETA.superficie, 0.15));
-  g.beginPath();
-  g.roundRect(96 * S, 122 * S, 104 * S, 68 * S, 5 * S);
-  g.fill();
-  return canvasTexture(canvas);
-}
-
+// ── El portátil: un HP VICTUS 15-fa1005ns blanco ──
+// El modelo sale de Blender (modelos/README.md): 357,9 × 255 × 23,5 mm cerrado, con el frente mirando a +z, el
+// origen en el centro de la base y la tapa abierta. Aquí solo se le pone la pantalla viva. Sus dos USB del lado
+// izquierdo están en x = −178,95, a 9,5 mm de altura, en z = −54 y z = 14.
 function buildLaptop(mat, displayMap) {
   const group = new THREE.Group();
-  const base = new THREE.Mesh(new RoundedBoxGeometry(304, 11, 212, 4, 4.5), mat.alu);
-  base.position.y = 5.5;
-  const deck = new THREE.Mesh(new THREE.PlaneGeometry(296, 204),
-    new THREE.MeshStandardMaterial({ map: keyboardTexture(mat), roughness: 0.5, metalness: 0.35 }));
-  deck.rotation.x = -Math.PI / 2;
-  deck.position.y = 11.05;
-  const hinge = new THREE.Group();
-  hinge.position.set(0, 11, -103);
-  hinge.rotation.x = -LID_TILT;
-  const lid = new THREE.Mesh(new RoundedBoxGeometry(304, 206, 5, 4, 2.4), mat.alu);
-  lid.position.y = 103;
-  const display = new THREE.Mesh(new THREE.PlaneGeometry(288, 186), new THREE.MeshBasicMaterial({ map: displayMap, toneMapped: false }));
-  display.position.set(0, 104, 2.56);
-  hinge.add(lid, display);
-  // Los dos conectores USB de su lado izquierdo.
-  const ports = [v3(-152, 5.5, -48), v3(-152, 5.5, 8)];
+  const ready = loadModel(MODELS.laptop).then((model) => {
+    model.traverse((object) => {
+      if (object.isMesh && object.name === 'pantalla') {
+        displayMap.flipY = false;    // las UV de glTF tienen v hacia abajo
+        displayMap.needsUpdate = true;
+        object.material = new THREE.MeshBasicMaterial({ map: displayMap, toneMapped: false });
+      }
+    });
+    group.add(model);
+  });
+  const ports = [v3(-178.95, 9.5, -54), v3(-178.95, 9.5, 14)];
+  // Las clavijas USB de los dos cables, enchufadas
   for (const p of ports) {
-    const usb = new THREE.Mesh(new RoundedBoxGeometry(12, 5, 10, 2, 1), mat.rubber);
-    usb.position.set(p.x - 6, p.y, p.z);
-    group.add(usb);
+    const collar = new THREE.Mesh(new RoundedBoxGeometry(3, 5.2, 11, 1, 0.5), mat.metal);
+    collar.position.set(p.x - 1.4, p.y, p.z);
+    const plug = new THREE.Mesh(new RoundedBoxGeometry(11, 6.4, 12, 2, 1.2), mat.rubber);
+    plug.position.set(p.x - 8.2, p.y, p.z);
+    group.add(collar, plug);
   }
-  group.add(base, deck, hinge);
   return {
-    group,
+    group, ready,
     points: {
       // de cada conector, dónde acaba su cable y por dónde llega
       ports: ports.map((p) => ({ end: v3(p.x - 12, p.y, p.z), lead: v3(p.x - 40, 2.2, p.z) })),
-      front: v3(0, 11, 104),
+      front: v3(0, 18, 127.5),
     },
   };
 }
 
 // ── Las pantallas, dibujadas con las trazas medidas ──
-const INK = { screen: mix(PALETA.superficie, PALETA.fondo, 0.6), grid: mix(PALETA.linea, PALETA.superficie, 0.15) };
 
-// La del osciloscopio: apagada, de cerca (una línea y un punto por muestra) o con el cifrado entero. `sweep`, de
-// 0 a 1, es hasta dónde ha llegado el barrido.
+// La del osciloscopio, como la de un Rigol DS1000: fondo negro, rejilla de 12 × 8 divisiones, la barra de estado
+// arriba, la de los canales abajo y el CH1 en amarillo. Apagada, de cerca (una línea y un punto por muestra) o con
+// el cifrado entero. `sweep`, de 0 a 1, es hasta dónde ha llegado el barrido.
+const RIGOL = { bg: '#04060a', grid: '#3a3f47', ch1: '#f4e04d', cyan: '#4fd2f2', green: '#58e05a', white: '#e8ebef', orange: '#f39a2b' };
 function drawScope(canvas, mode, sweep, data) {
-  const g = canvas.getContext('2d'), W = canvas.width, H = canvas.height, pad = 34;
-  g.fillStyle = style(mode === 'apagada' ? mix(PALETA.linea, PALETA.superficie, 0.45) : INK.screen);
+  const g = canvas.getContext('2d'), W = canvas.width, H = canvas.height;
+  g.fillStyle = mode === 'apagada' ? '#0d0f12' : RIGOL.bg;
   g.fillRect(0, 0, W, H);
   if (mode === 'apagada') return;
-  // Retícula de 10 × 8 divisiones.
-  g.strokeStyle = style(INK.grid);
-  g.lineWidth = 2;
-  g.setLineDash([3, 9]);
-  g.beginPath();
-  for (let i = 1; i < 10; i++) { g.moveTo((W * i) / 10, 0); g.lineTo((W * i) / 10, H); }
-  for (let j = 1; j < 8; j++) { g.moveTo(0, (H * j) / 8); g.lineTo(W, (H * j) / 8); }
-  g.stroke();
-  g.setLineDash([]);
+  const bar = Math.round(H * 0.075), left = 22, right = W - 8, top = bar + 6, bottom = H - bar - 6;
+  const font = (px, weight = 600) => `${weight} ${px}px "JetBrains Mono", Consolas, monospace`;
+  // Barra de arriba: marca, estado del disparo y la memoria
+  g.textBaseline = 'middle';
+  g.font = font(bar * 0.62);
+  g.fillStyle = RIGOL.cyan; g.fillText('RIGOL', 14, bar / 2 + 2);
+  g.fillStyle = RIGOL.green; g.fillText("T'D", 150, bar / 2 + 2);
+  g.strokeStyle = RIGOL.white; g.lineWidth = 2;
+  g.strokeRect(270, bar * 0.28, 300, bar * 0.48);
+  g.fillStyle = RIGOL.cyan; g.fillRect(372, bar * 0.28 + 2, 96, bar * 0.48 - 4);
+  g.fillStyle = RIGOL.orange; g.beginPath(); g.moveTo(414, bar * 0.9); g.lineTo(426, bar * 0.9); g.lineTo(420, bar * 1.12); g.fill();
+  g.fillStyle = RIGOL.green; g.textAlign = 'right'; g.fillText('T ↗ CH1', W - 14, bar / 2 + 2); g.textAlign = 'left';
+  // Rejilla: puntos en las divisiones y marcas en los ejes del centro
+  const cols = 12, rows = 8, gw = right - left, gh = bottom - top;
+  g.fillStyle = RIGOL.grid;
+  for (let i = 0; i <= cols; i++) for (let j = 0; j <= rows * 5; j++) g.fillRect(left + (gw * i) / cols - 1, top + (gh * j) / (rows * 5) - 1, 2, 2);
+  for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols * 5; i++) g.fillRect(left + (gw * i) / (cols * 5) - 1, top + (gh * j) / rows - 1, 2, 2);
+  g.strokeStyle = RIGOL.grid; g.lineWidth = 1.5;
+  g.strokeRect(left, top, gw, gh);
+  // Barra de abajo: el canal y la base de tiempos
+  g.font = font(bar * 0.58);
+  g.fillStyle = RIGOL.ch1; g.fillRect(12, H - bar + 4, 150, bar - 10);
+  g.fillStyle = RIGOL.bg; g.fillText('CH1~', 18, H - bar / 2 + 1);
+  g.fillStyle = RIGOL.ch1; g.fillText('50.0mV', 178, H - bar / 2 + 1);
+  g.fillStyle = RIGOL.white; g.fillText('Time 500.0ns', W - 310, H - bar / 2 + 1);
+
   const samples = mode === 'cerca' ? data?.muestras : data?.cifrado;
+  // El «1» amarillo que marca el nivel del CH1, a la izquierda
+  g.fillStyle = RIGOL.ch1;
+  g.beginPath(); g.moveTo(2, top + gh * 0.62 - 10); g.lineTo(14, top + gh * 0.62 - 10); g.lineTo(20, top + gh * 0.62); g.lineTo(14, top + gh * 0.62 + 10); g.lineTo(2, top + gh * 0.62 + 10); g.fill();
   if (!samples?.length) return;
   let lo = Infinity, hi = -Infinity;
   for (const v of samples) { if (v < lo) lo = v; if (v > hi) hi = v; }
-  const y = (v) => pad + (H - 2 * pad) * (1 - (v - lo) / (hi - lo || 1));
-  const blue = css(PALETA.acento);
+  const pad = gh * 0.08;
+  const y = (v) => top + pad + (gh - 2 * pad) * (1 - (v - lo) / (hi - lo || 1));
   g.lineJoin = g.lineCap = 'round';
+  g.save();
+  g.beginPath(); g.rect(left, top, gw, gh); g.clip();
   if (mode === 'cerca') {
-    const x = (i) => pad + ((W - 2 * pad) * i) / (samples.length - 1);
+    const x = (i) => left + 16 + ((gw - 32) * i) / (samples.length - 1);
     const shown = Math.round(sweep * samples.length);
-    if (shown < 1) return;
-    g.strokeStyle = blue;
-    g.lineWidth = 5;
-    g.beginPath();
-    for (let i = 0; i < shown; i++) g[i ? 'lineTo' : 'moveTo'](x(i), y(samples[i]));
-    g.stroke();
-    for (let i = 0; i < shown; i++) {
+    if (shown >= 1) {
+      g.strokeStyle = RIGOL.ch1; g.lineWidth = 4;
       g.beginPath();
-      g.arc(x(i), y(samples[i]), 10, 0, 2 * Math.PI);
-      g.fillStyle = blue;
-      g.fill();
-      g.lineWidth = 4;
-      g.strokeStyle = style(INK.screen);
+      for (let i = 0; i < shown; i++) g[i ? 'lineTo' : 'moveTo'](x(i), y(samples[i]));
       g.stroke();
+      g.fillStyle = RIGOL.ch1;
+      for (let i = 0; i < shown; i++) { g.beginPath(); g.arc(x(i), y(samples[i]), 9, 0, 2 * Math.PI); g.fill(); }
     }
+    g.restore();
     return;
   }
-  // Entera: en cada columna caben decenas de muestras, así que se dibuja lo que un osciloscopio con detección de
-  // picos: el máximo y el mínimo de la columna y, entre los dos, relleno.
-  const columns = 220, upper = [], lower = [];
+  // Entera: en cada columna caben decenas de muestras; se dibuja como con detección de picos, el máximo y el mínimo
+  // de la columna y, entre los dos, relleno.
+  const columns = 240, upper = [], lower = [];
   for (let c = 0; c < columns; c++) {
     const from = Math.floor((c * samples.length) / columns), to = Math.max(from + 1, Math.floor(((c + 1) * samples.length) / columns));
     let min = Infinity, max = -Infinity;
     for (let i = from; i < to; i++) { if (samples[i] < min) min = samples[i]; if (samples[i] > max) max = samples[i]; }
-    const cx = pad + ((W - 2 * pad) * c) / (columns - 1);
+    const cx = left + ((gw - 2) * c) / (columns - 1);
     upper.push([cx, y(max)]);
     lower.push([cx, y(min)]);
   }
-  g.save();
-  g.beginPath();
-  g.rect(0, 0, pad + (W - 2 * pad) * sweep + 3, H);
-  g.clip();
+  g.beginPath(); g.rect(0, 0, left + gw * sweep + 3, H); g.clip();
   g.beginPath();
   upper.forEach(([cx, cy], i) => g[i ? 'lineTo' : 'moveTo'](cx, cy));
   lower.reverse().forEach(([cx, cy]) => g.lineTo(cx, cy));
   g.closePath();
-  g.fillStyle = `${blue}38`;
+  g.fillStyle = 'rgba(244, 224, 77, 0.45)';
   g.fill();
-  g.strokeStyle = blue;
-  g.lineWidth = 4;
+  g.strokeStyle = RIGOL.ch1; g.lineWidth = 2.5;
   g.stroke();
   g.restore();
 }
@@ -659,7 +628,7 @@ export function mount(container, options = {}) {
 
   // ── La mesa ──
   const mat = makeMaterials(), accent = new THREE.Color(PALETA.acento);
-  const scopeCanvas = makeCanvas(880, 660), laptopCanvas = makeCanvas(1152, 744);
+  const scopeCanvas = makeCanvas(880, 670), laptopCanvas = makeCanvas(1280, 720);
   const scopeMap = canvasTexture(scopeCanvas), laptopMap = canvasTexture(laptopCanvas);
   const bread = buildBreadboard(mat), scope = buildScope(mat, scopeMap), laptop = buildLaptop(mat, laptopMap);
   const nano = new THREE.Group();
@@ -743,7 +712,10 @@ export function mount(container, options = {}) {
   const state = {}, tweens = new Map();
   let current = stepIndex(options.step ?? (isStatic ? STEPS - 1 : 0));
   let width = 0, height = 0, environment = null, frameId = null, running = false, fresh = true, disposed = false;
-  let data = null, updated = false, screenMode = SCREENS[current], drawnScreen = '';
+  let data = null, updated = false, screenMode = SCREENS[current], drawnScreen = '', modelsReady = false;
+  // Los modelos llegan después del montaje: hasta entonces la escena no se da por lista.
+  Promise.all([scope.ready, laptop.ready]).catch((error) => console.warn('mesa: no se pudo cargar un modelo', error))
+    .finally(() => { modelsReady = true; schedule(); });
 
   function go(name, to, duration = 0, delay = 0) {
     if (!(duration > 0) || state[name] === undefined) { tweens.delete(name); state[name] = to; return; }
@@ -825,7 +797,7 @@ export function mount(container, options = {}) {
     drawScreens();
     renderer.render(scene, camera);
     labels.place(camera, width, height, labelAnchors);
-    if (updated) container.dataset.ready = '1';
+    if (updated && modelsReady) container.dataset.ready = '1';
   }
 
   function tick(now) {

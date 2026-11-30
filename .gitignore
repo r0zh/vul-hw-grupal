@@ -48,3 +48,10 @@ web/review/
 
 # Firmware compilado (se regenera con firmware/build.sh)
 firmware/build/
+
+# Ficheros de trabajo de los modelos 3D (presentacion/modelos/README.md)
+presentacion/modelos/fuentes/*/.work/
+presentacion/modelos/fuentes/*/previews/
+presentacion/modelos/fuentes/*/__pycache__/
+presentacion/modelos/fuentes/*/*.glb
+presentacion/modelos/fuentes/rigol/front.png

@@ -12,3 +12,6 @@ build. Se sacaron de los paquetes de npm con `npm pack` el 2026-11-22.
 Las páginas resuelven `three` y `three/addons/` con un import map que apunta a `three/three.module.js` y
 `three/addons/`. Para añadir otro addon, se copia de `examples/jsm` del mismo paquete con su ruta y sus
 dependencias relativas.
+
+El 2026-11-30 se añadió `addons/loaders/GLTFLoader.js` con sus dependencias (`addons/utils/BufferGeometryUtils.js`
+y `addons/utils/SkeletonUtils.js`), de la misma versión 0.187.0 (jsDelivr), para cargar los modelos de `modelos/`.

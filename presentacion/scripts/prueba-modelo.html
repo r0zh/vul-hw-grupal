@@ -1,0 +1,19 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#f5f5f7}</style>
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script></head>
+<body><script type="module">
+// Prueba de un modelo de modelos/ con la luz de la mesa (modelos/README.md), desde una posición dada (?m=…&cx=&cy=&cz=&tx=&ty=&tz=&fov=)
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const q = new URLSearchParams(location.search), n = (k, d) => Number(q.get(k) ?? d);
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setSize(1600, 1000); r.toneMapping = THREE.NeutralToneMapping; r.outputColorSpace = THREE.SRGBColorSpace;
+r.setClearColor(0xf5f5f7); document.body.append(r.domElement);
+const s = new THREE.Scene(); s.environmentIntensity = 0.83;
+const pm = new THREE.PMREMGenerator(r); s.environment = pm.fromScene(new RoomEnvironment(), 0.035).texture;
+const key = new THREE.DirectionalLight(0xffffff, 2.1); key.position.set(-260, 720, 400); s.add(key);
+const cam = new THREE.PerspectiveCamera(n('fov', 30), 1.6, 5, 5000);
+cam.position.set(n('cx', -300), n('cy', 400), n('cz', 600)); cam.lookAt(n('tx', 0), n('ty', 40), n('tz', 0));
+const g = await new GLTFLoader().loadAsync('../modelos/' + q.get('m'));
+s.add(g.scene); r.render(s, cam); document.body.dataset.ready = '1';
+</script></body></html>
