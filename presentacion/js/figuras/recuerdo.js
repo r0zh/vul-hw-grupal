@@ -1,4 +1,4 @@
-// «Vosotros: N tiradas · el ataque: unas 100 trazas» en «Resultados»: recuerda la partida del juego de las monedas,
+// «Vosotros: N tiradas. El ataque: unas 100 trazas» en «Resultados»: recuerda la partida del juego de las monedas,
 // que js/figuras/juego-monedas.js guarda al comprobar (sessionStorage 'juego:n', 'juego:acierto' y 'juego:suerte').
 // Cambia solo el .recuerdo-juego del HTML; sin partida, o en el PDF, se queda el texto que trae. Si se acertó con la
 // barra aún dentro de la franja, lo dice: «con suerte».

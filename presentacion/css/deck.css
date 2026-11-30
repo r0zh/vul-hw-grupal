@@ -687,75 +687,116 @@ sup { font-size: .6em; line-height: 0; }
 .por-dentro .pie > * { font-size: 34px; line-height: 1.3; }
 .clave-idea { font-size: 30px !important; font-weight: 600; padding-top: 24px; border-top: 2px solid var(--c-linea); }
 
-/* 14 · Resultados */
-.resultados .cuerpo { flex: 1; display: grid; grid-template-columns: 640px 1fr; gap: 56px; min-height: 0; }
-.kpis { display: flex; flex-direction: column; gap: 28px; }
-.kpi-heroe .cifra-poster { color: var(--c-acento); }
-.kpi-heroe p { font-size: 30px; font-weight: 550; margin-top: 12px; max-width: 600px; }
-.kpi-fila { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
-.kpi { display: flex; flex-direction: column; gap: 6px; }
-.kpi b { font-size: 60px; line-height: 1; font-weight: 650; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
-.kpi b small { font-size: .45em; letter-spacing: -.01em; color: var(--c-tenue); font-weight: 600; margin-left: 6px; }
-.kpi > span { font-size: 25px; color: var(--c-tenue); line-height: 1.3; }
-.kpi .ok { color: var(--c-ok); }
-.kpi-explica { font-size: 28px; color: var(--c-tenue); line-height: 1.35; max-width: 600px; }
-.resultados-derecha { display: flex; flex-direction: column; gap: 24px; min-height: 0; }
-.curvas { flex: 1; padding: 24px 32px 16px; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
-.curvas-leyenda { display: flex; gap: 28px; flex-wrap: wrap; font-size: 24px; color: var(--c-tenue); font-weight: 500; }
-.curvas-leyenda[hidden] { display: none; }
-.curvas-leyenda i { display: inline-block; width: 28px; height: 5px; border-radius: 3px; margin-right: 10px; vertical-align: middle; }
-.curvas-svg { flex: 1; width: 100%; min-height: 0; overflow: visible; }
-.curvas-svg text { font-family: var(--ff-sans); font-size: 25px; font-weight: 500; fill: var(--c-eje); }
-.curvas-svg .rejilla { stroke: var(--c-linea); stroke-width: 1.2; stroke-dasharray: 3 6; }
-.curvas-svg .ref { stroke: var(--c-tenue); stroke-width: 1.6; stroke-dasharray: 8 8; }
-.curvas-svg .linea { fill: none; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
-.curvas-svg .marca-n { stroke: #fff; stroke-width: 4; }
-.curvas-svg .marca-texto { font-size: 26px; font-weight: 650; }
-.curvas-svg .titulo-eje { fill: var(--c-tinta); font-weight: 550; }
-.apuesta-resuelta { display: flex; align-items: center; gap: 22px; min-height: 96px; padding: 16px 32px 16px 18px; border-radius: var(--r-pill); background: var(--c-superficie); box-shadow: var(--sh-1); align-self: flex-start; }
-.apuesta-resuelta p { font-size: 32px; font-weight: 550; }
-.apuesta-resuelta .check { width: 60px; height: 60px; }
+/* 14 · Resultados: los 100 candados a todo el ancho y, debajo, el recuento y la respuesta a la apuesta */
+.resultados { gap: 0; padding-bottom: 104px; }
+.resultados .cabecera { gap: 14px; }
+.resultados .lede { max-width: none; }
+.escena.candados { flex: 1; margin: 8px -120px 12px; }
+/* Alto fijo: la respuesta cambia con la apuesta de la clase y no puede mover la escena. */
+.marcas { display: grid; grid-template-columns: 1190px 1fr; gap: 28px; height: 242px; }
+.recuento { display: grid; grid-template-columns: 560px 1fr; gap: 28px; }
+.recuento .panel { padding: 18px 28px 16px; }
+.recuento .panel > span { font-size: 25px; line-height: 1.25; color: var(--c-tenue); }
+.recuento-cifra { display: grid; grid-template-columns: auto 1fr; gap: 10px 24px; align-items: center; }
+.recuento-cifra > span { grid-column: 1 / -1; }
+.recuento-trazas { color: var(--c-acento); font-size: 132px; line-height: 1; font-weight: 650; letter-spacing: -.05em; min-width: 2.02em; }
+.recuento-cifra p { font-size: 28px; line-height: 1.25; text-wrap: pretty; }
+.recuento-cifra p b { font-weight: 650; white-space: nowrap; }
+.recuento-grafica { display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+.recuento-barras { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 14px; height: 158px; }
+.recuento-barras button { all: unset; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; cursor: pointer; border-radius: 8px; font-size: 24px; line-height: 1.2; font-variant-numeric: tabular-nums; opacity: 0; transition: opacity .3s var(--ease); }
+.recuento-barras button.visible { opacity: 1; }
+.recuento-barras button:disabled { cursor: default; }
+.recuento-barras button:focus-visible { outline: 3px solid var(--c-acento); outline-offset: 2px; }
+.recuento-barras i { width: 100%; height: calc(var(--alto) * 92px + 4px); border-radius: 6px; background: var(--c-linea); transform: scaleY(0); transform-origin: bottom; transition: transform .5s var(--ease), background .3s var(--ease); }
+.recuento-barras .visible i { transform: none; }
+.recuento-barras b { font-weight: 650; color: var(--c-tenue); }
+.recuento-barras span { color: var(--c-eje); }
+.recuento-barras [aria-pressed="true"] i { background: var(--c-ok-vivo); }
+.recuento-barras [aria-pressed="true"] b { color: var(--c-ok); }
+.recuento-barras [aria-pressed="true"] span { color: var(--c-tinta); font-weight: 650; }
+.respuesta { display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: 20px 24px; }
+.apuesta-resuelta { display: flex; align-items: center; gap: 18px; min-height: 80px; }
+.apuesta-resuelta p { font-size: 30px; line-height: 1.22; font-weight: 600; text-wrap: balance; }
+.apuesta-resuelta .check { flex: none; width: 56px; height: 56px; }
 .apuesta-resuelta .check.neutro { background: var(--c-acento); }
-/* «Vosotros: N tiradas · el ataque: unas 100 trazas» (js/figuras/recuerdo.js), bajo la respuesta. */
-.recuerdo p { font-size: 30px; font-weight: 500; color: var(--c-tenue); padding-left: 20px; }
+/* «Vosotros: N tiradas. El ataque: unas 100 trazas» (js/figuras/recuerdo.js), bajo la respuesta. */
+.recuerdo p { font-size: 27px; line-height: 1.35; color: var(--c-tenue); }
 .recuerdo b { color: var(--c-tinta); font-weight: 650; }
 
-/* 15 · Contramedidas */
-/* 15 · Mapa conceptual (usa las cajas y las flechas de .aes, la figura de la 6) */
-.mapa-svg { margin: auto 0; }
+/* 15 · Mapa conceptual: la cadena en 3D (js/figuras/mapa.js) y, encima, los nombres y las frases. Todo va en los
+   píxeles de la escena, que mide 1920 × 440: entre dos eslabones hay 372. */
+.mapa { gap: 0; padding-bottom: 104px; }
+.mapa .cabecera { gap: 14px; }
+.mapa-lienzo { position: relative; flex: 1; margin: 28px -120px 0; }
+.mapa-lienzo > .escena, .mapa-svg { position: absolute; left: 0; top: 0; width: 1920px; height: 440px; }
+.mapa-svg { pointer-events: none; }
 .mapa-svg .t-nodo { font-size: 29px; font-weight: 650; letter-spacing: -.015em; }
 .mapa-svg .t-tenue { font-size: 25px; }
-.mapa-svg .t-marca { font-size: 24px; font-weight: 650; }
+.mapa-svg .t-frase { font-size: 24px; }
 .mapa-svg .fondo { fill: var(--c-fondo); }
 .mapa-svg .punta-acento { fill: var(--c-acento); }
-.mapa-svg .corte { stroke: var(--c-ok); stroke-width: 3; fill: none; stroke-dasharray: 3 9; stroke-linecap: round; }
-.mapa-svg .corte.tope { stroke-width: 6; stroke-dasharray: none; }
-.mapa-svg .caja-ok { fill: var(--c-ok-suave); stroke: var(--c-ok); stroke-width: 2.5; }
-.mapa-svg .t-ok { fill: var(--c-ok); }
+.mapa-svg .destello { stroke-width: 9; stroke-linecap: round; stroke-dasharray: 7 200; opacity: 0; }
+.eslabon { all: unset; position: absolute; left: calc(316px + var(--k) * 372px); top: 226px; width: 172px; height: 184px; border-radius: 20px; cursor: pointer; transition: background-color .2s; }
+.eslabon:hover { background: rgba(0, 113, 227, .07); }
+.eslabon:focus-visible { outline: 3px solid var(--c-acento); }
+.eslabon:disabled { background: none; cursor: default; }
+/* La pregunta a la sala, donde salen después las defensas: se va con la primera. */
+.mapa-pregunta { position: absolute; left: 0; right: 0; top: 500px; text-align: center; font-size: 54px; line-height: 1.14; font-weight: 500; letter-spacing: -.03em; pointer-events: none; }
+.mapa-pregunta b { font-weight: 650; }
+.diapo .mapa-lienzo:has(.elegida) > .mapa-pregunta { opacity: 0; }
+.mapa-defensas { position: absolute; left: 226px; top: 452px; width: 1468px; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.mapa-defensas li { position: relative; display: flex; flex-direction: column; gap: 6px; min-height: 172px; padding: 18px 20px; text-align: center; }
+/* Del eslabón a su tarjeta. */
+.mapa-defensas li::before { content: ""; position: absolute; left: 50%; bottom: 100%; height: 40px; margin-left: -2px; border-left: 4px dotted var(--c-ok); }
+.diapo.mapa .mapa-defensas > li.elegida { opacity: 1; visibility: visible; transform: none; }
+.mapa-defensas h3 { font-size: 29px; line-height: 1.2; letter-spacing: -.02em; color: var(--c-ok); white-space: nowrap; }
+.mapa-defensas p { font-size: 25px; line-height: 1.26; color: var(--c-eje); text-wrap: balance; }
+.mapa-defensas .t-marca { font-size: 24px; font-weight: 650; color: var(--c-acento); }
 
-/* 16 · Contramedidas */
-.contramedidas { gap: 32px; }
-.medido { flex: 1; display: flex; flex-direction: column; gap: 16px; min-height: 0; }
-.medido-titulo { font-size: 30px !important; font-weight: 600 !important; color: var(--c-acento); letter-spacing: -.015em !important; }
-.contramedidas .cuerpo { flex: 1; display: grid; grid-template-columns: 1fr 560px; gap: 48px; min-height: 0; }
-.medidas { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 28px; justify-content: center; }
-.medidas li { display: flex; flex-direction: column; gap: 4px; }
-.medidas b { font-size: 64px; line-height: 1; font-weight: 650; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
-.medidas li > span { font-size: 26px; color: var(--c-tenue); line-height: 1.3; }
-.garantia { font-size: 34px !important; font-weight: 650; letter-spacing: -.02em; }
+/* 16 · Contramedidas: la montaña a todo el ancho y, debajo, una tarjeta por versión, cada una bajo la suya */
+.contramedidas { gap: 0; padding-bottom: 104px; }
+.contramedidas .cabecera { gap: 14px; }
+/* A todo el ancho: al alejarse la cámara, las otras montañas entran desde el borde de la diapositiva. */
+.escena.defensas { flex: 1; margin: -36px -120px 8px; }
+.seis-trazas { position: absolute; top: -104px; right: 120px; width: 428px; margin: 0; padding: 18px 24px 16px; display: flex; flex-direction: column; gap: 8px; opacity: 0; transition: opacity .4s var(--ease); pointer-events: none; }
+.seis-trazas.visible { opacity: 1; }
+.seis-trazas figcaption { font-size: 24px; font-weight: 500; color: var(--c-eje); }
+.seis-trazas svg { width: 100%; height: auto; display: block; overflow: visible; }
+.seis-trazas path { fill: none; stroke: var(--c-acento); stroke-width: 2; stroke-linejoin: round; stroke-opacity: .5; }
+.seis-trazas p { display: grid; font-size: 28px; font-weight: 650; letter-spacing: -.015em; }
+.seis-trazas p > * { grid-area: 1 / 1; }
+.seis-trazas [data-version] { opacity: 0; transition: opacity .45s var(--ease); }
+.seis-trazas [data-version].visible { opacity: 1; }
+.contramedidas .garantia { position: absolute; left: 120px; right: 120px; top: 300px; text-align: center; font-size: 46px; line-height: 1.15; font-weight: 650; letter-spacing: -.025em; pointer-events: none; }
+.medidas { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.medidas li { display: flex; flex-direction: column; gap: 8px; min-height: 222px; padding: 18px 28px 20px; }
+.medidas h3 { font-size: 28px; letter-spacing: -.015em; color: var(--c-tenue); }
+.medida { display: flex; align-items: center; gap: 20px; }
+.medida b { flex: none; font-size: 56px; line-height: 1; font-weight: 650; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.medida > span { font-size: 25px; line-height: 1.25; color: var(--c-tenue); text-wrap: balance; }
+/* Qué se ve en su montaña, al pie de la tarjeta. */
+.medidas .crestas { margin-top: auto; font-size: 28px; line-height: 1.25; letter-spacing: -.015em; font-weight: 600; }
+.medida.ok b { color: var(--c-ok); }
+/* La tarjeta de la versión que se está viendo destaca sobre las de antes; con las tres montañas, todas por igual. */
+.contramedidas:not(:has(.garantia.visible)) .medidas > li.visible:has(~ li.visible) { opacity: .5; }
 
-/* 16 · Conclusiones */
-.conclusiones .cuerpo { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-content: center; padding-bottom: 48px; }
-.conclusiones .lista h3 { font-size: 46px; margin-bottom: 30px; }
-.conclusiones .lista li { font-size: 36px; padding-bottom: 26px; }
-.conclusiones .lista ul { gap: 26px; }
-.lista li { padding-bottom: 22px; border-bottom: 1.5px solid var(--c-linea); }
-.lista li:last-child { border-bottom: 0; }
-.lista h3 { display: flex; align-items: center; gap: 16px; font-size: 40px; margin-bottom: 26px; }
-.lista h3 i { width: 18px; height: 18px; border-radius: 50%; flex: none; }
-.lista ul { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 22px; }
-.lista li { font-size: 32px; line-height: 1.3; padding-left: 0; }
-.lista li b { font-weight: 650; }
+/* 17 · Conclusiones: la caja fuerte a todo el ancho y, debajo, lo fuerte y lo débil */
+.conclusiones { gap: 0; padding-bottom: 104px; }
+.conclusiones .cabecera { gap: 14px; }
+.conclusiones .lede { max-width: none; }
+.escena.caja { flex: 1; margin: 0 -120px 8px; }
+/* La frase de cada paso: junto a la caja y, cuando salen todas, encima. */
+.moraleja p { position: absolute; left: 120px; top: 400px; width: 640px; font-size: 54px; line-height: 1.14; font-weight: 500; letter-spacing: -.03em; text-wrap: balance; pointer-events: none; }
+.moraleja p.arriba { width: auto; right: 120px; top: 280px; font-size: 46px; text-align: center; }
+.moraleja b { font-weight: 650; }
+.balance { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.balance .panel { padding: 20px 32px 22px; }
+.balance h3 { display: flex; align-items: center; gap: 14px; font-size: 30px; margin-bottom: 14px; }
+.balance h3 i { width: 18px; height: 18px; border-radius: 50%; flex: none; }
+.balance ul { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.balance li { font-size: 28px; line-height: 1.3; letter-spacing: -.014em; }
+.balance li b { font-weight: 650; }
 
 /* 17 · Preguntas */
 .preguntas { display: grid; grid-template-columns: 1fr 380px; grid-template-rows: auto auto; align-content: center; column-gap: 80px; row-gap: 64px; }
@@ -780,17 +821,6 @@ sup { font-size: .6em; line-height: 0; }
 .anexo .bloque p strong { color: var(--c-tinta); font-weight: 600; }
 .fuente { font-size: 24px !important; color: var(--c-tenue); margin-top: auto !important; }
 .fuente.en-linea { margin-top: 0 !important; }
-
-/* ── Figura de las curvas de éxito (curvas.js) dentro de un panel ── */
-.curvas .serie-a { stroke: var(--c-acento); }
-.curvas .serie-b { stroke: var(--c-tinta); }
-.curvas .serie-c { stroke: #a1a1a6; }
-.curvas .marca-n.serie-a { fill: var(--c-acento); }
-.curvas .marca-n.serie-b { fill: var(--c-tinta); }
-.curvas .marca-n.serie-c { fill: #a1a1a6; }
-.curvas-leyenda .serie-a { background: var(--c-acento); }
-.curvas-leyenda .serie-b { background: var(--c-tinta); }
-.curvas-leyenda .serie-c { background: #a1a1a6; }
 
 /* ── Cifras que ruedan (js/figuras/kpi.js), como un cuentakilómetros ── */
 .roll { display: inline-flex; font-variant-numeric: tabular-nums; white-space: nowrap; }

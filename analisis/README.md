@@ -130,6 +130,17 @@ ordenaciones, a partir de `datos/` y del `reales.json` que ya hay:
 uv run python -m analisis.reales --solo-web
 ```
 
+Ahí está también `nano-defensas.json`, la montaña que dibuja la diapositiva 16 de
+la presentación: |ρ(k, t)| del byte 0 con las mismas 1000 trazas de cada
+variante de la contramedida. Las zonas «S-box» y «mezclas» salen de las medidas
+(`leak_zones`): el barajado retrasa lo que viene detrás de la S-box 192 muestras
+en los 16 bytes y en la traza media, y si un byte no cuadrara, la función
+fallaría. Solo necesita `datos/`, así que se puede rehacer sin `reales.json`:
+
+```sh
+uv run python -m analisis.reales --solo-defensas
+```
+
 `web/tests/curves.test.js` compara esas curvas, y los números de las medidas que
 la web escribe en su texto, con las macros de la memoria.
 

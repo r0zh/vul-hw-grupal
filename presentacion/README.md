@@ -86,7 +86,7 @@ Lo monta [`js/figuras/juego-monedas.js`](js/figuras/juego-monedas.js), y se jueg
   las tiradas y, al volver, la partida sigue donde estaba.
 - **Recuerdo:** al comprobar se guarda la partida (`sessionStorage`, claves `juego:n`,
   `juego:acierto` y `juego:suerte`), y «Resultados» la recuerda con
-  [`js/figuras/recuerdo.js`](js/figuras/recuerdo.js): «Vosotros: N tiradas · el ataque: unas 100
+  [`js/figuras/recuerdo.js`](js/figuras/recuerdo.js): «Vosotros: N tiradas. El ataque: unas 100
   trazas», con «, con suerte» o «, sin acertar» si toca. Sin partida, y en el PDF, dice «Las monedas:
   unas 1000 tiradas».
 - **PDF:** sale en estático, con la semilla 2026: 1000 tiradas y la G trucada, revelada.
@@ -153,7 +153,7 @@ de 112 para los 16 bytes (todas los tienen con 132), y el 2026-11-28 «Grabado»
 
 | Modo | Trazas | Clave | Dónde para (2026-11-28) |
 |---|---|---|---|
-| **En directo** | Capturadas ahora en el Nano, a unas 18,6 trazas/s, muestras 440 a 740 de cada cifrado | La de la clase | Clave con 25 a 40 trazas: acaba hacia la 80, en unos 4 s (sin medir aún con la parada automática) |
+| **En directo** | Capturadas ahora en el Nano, a unas 18,6 trazas/s, muestras 440 a 740 de cada cifrado | La de la clase | Clave con 25 a 35 trazas (tres intentos, en un PC de sobremesa): acaba hacia la 80, en unos 4 s (sin medir aún con la parada automática) |
 | **Grabado** | Las primeras 400 de las 1000 trazas de `datos/20261113-nano-tinyaes-respaldo`, reproducidas a 18,6 trazas/s | La de laboratorio (no se puede elegir) | Clave con 85 trazas: acaba en la 170, a los 9 s |
 | **Simulado** | Sintéticas (`analisis/simulate.py`) con SNR 0,5, del orden de la medida (0,52 a 0,71) | La de la clase | Clave con 70 a 85 trazas: acaba entre la 140 y la 170 |
 
@@ -231,7 +231,8 @@ Antes de clase, en el portátil que irá conectado (detalles en
   página abierta en el propio portátil) y cronometrar cuánto tarda la sala en llenar las casillas.
 - Comprobar las animaciones y los vídeos en el portátil de clase: solo se han probado con WebGL y
   decodificación por software, así que los 60 fps están sin medir. La mesa de laboratorio de la 4 es la
-  escena con más piezas y la única con sombras: es la primera que hay que mirar.
+  escena con más piezas, y las del cierre también llevan sombras (la de la 16 mueve unos 300 000
+  triángulos cuando salen las tres montañas): son las primeras que hay que mirar.
 - Tras tocar una diapositiva: `node --test 'presentacion/tests/*.test.js'` (cifras con su fuente, pasos, notas y
   poco texto) y, si se toca el servidor, `uv run python -m captura.vivo --comprobar`.
 
@@ -259,6 +260,107 @@ portátil salen trazas medidas con el Nano (`js/figuras/mesa.js` las lee de `web
   medidor (ADC) y de capturador a la vez.
 - **Sin WebGL** se queda el póster, la mesa entera (`img/escenas/mesa-paso1.png`); con movimiento
   reducido, la cámara salta de una vista a otra.
+
+## El cierre en 3D (diapositivas 14 a 17)
+
+Sus escenas comparten [`js/escenas/estudio.js`](js/escenas/estudio.js): la luz con su sombra, la cámara,
+los rótulos en HTML, las transiciones y el ciclo de vida que pide el motor. Solo dibujan cuando algo
+cambia (la cadena de la 15, siempre, porque el pulso no para), y con movimiento reducido pasan de un paso
+a otro sin transición.
+
+### 14 · Los cien candados
+
+Cada candado es una repetición del ataque, y se abre si con esas trazas sale la clave entera. Cuántos se
+abren con cada número de trazas está medido (`web/data/nano-curvas.json`); cuáles, no, porque las
+repeticiones no se guardan una a una: el orden es al azar, siempre el mismo. Solo se paran en las medidas
+que hay, sin interpolar.
+
+| Trazas | 50 | 58 | 69 | 81 | 95 | 112 | 132 |
+|---|---|---|---|---|---|---|---|
+| Candados abiertos | 0 | 1 | 8 | 47 | 85 | 96 | 100 |
+
+| Paso | Qué se ve |
+|---|---|
+| 0 | Los cien candados cerrados, para recordar la apuesta |
+| 1 | Pasan las medidas hasta 112 en unos 5 s: el contador, una barra por medida y los candados, por tandas |
+| 2 | La respuesta a la apuesta y, debajo, las tiradas del juego |
+
+- **Tres módulos, un horario.** `js/figuras/candados.js` monta la escena (`js/escenas/candados.js`) y
+  `js/figuras/recuento.js` lleva el contador y las barras. Los dos leen las medidas y cuándo toca cada una
+  de `js/figuras/repeticiones.js`. Si no hay WebGL, el recuento funciona igual.
+- **Las barras se pueden pulsar** cuando acaba el recuento, y los candados van a esa medida. Al pasar de
+  paso vuelven a 112.
+- **Alto fijo.** La respuesta cambia con la apuesta de la clase, así que la fila de abajo (`.marcas`) tiene
+  alto fijo para no mover la escena.
+- **En directo sale con menos trazas** (entre 25 y 35 el 28 de noviembre) que en estas repeticiones, que
+  usan las grabadas el 13: con 50 no sale ninguna. No se ha medido a qué se debe. Está en las notas de la
+  14 para decirlo antes de que lo pregunten.
+
+### 15 · La cadena
+
+El mapa conceptual: cinco peanas con su miniatura y una cadena entre cada dos, por la que corre un pulso.
+Los nombres, las frases y la flecha de vuelta van encima, en un `<svg>` con la descripción del mapa. La
+cámara no se mueve: 100 px del escenario son una unidad de la escena, y `tests/diapositivas.test.js`
+coteja las distancias con `css/deck.css`.
+
+Al pulsar un eslabón (la cadena o su frase) sale su defensa, y otro clic la quita. Con → salen las cuatro.
+El eslabón adelgaza y desde ahí el pulso va más flojo, pero llega, también al volver por la flecha. Cuánto
+baja es un esquema, no una medida. Cada defensa cambia además su miniatura:
+
+| Eslabón | Defensa | Qué cambia |
+|---|---|---|
+| se mezcla con el mensaje | Enmascarar | El byte intermedio sale distinto en cada vuelta |
+| sus unos lo cambian | Balancear o meter ruido | La barra del consumo ya no dice cuántos unos tiene |
+| la placa lo mide | Ocultar (la medida en la 16) | Las trazas dejan de coincidir |
+| se comparan con los 256 | Renovar la clave | Solo quedan tres de las seis trazas |
+
+- **Medidas.** `js/figuras/mapa.js` le pasa a `js/escenas/cadena.js` seis trazas seguidas y la montaña del
+  byte 0 con las 400 de `web/data/nano-tinyaes.json`, la de la 13. La montaña es la de la 16 en pequeño
+  (`makeBlock`, en `js/escenas/defensas.js`). Los dos bytes son los del ejemplo de la 7.
+- **Sin WebGL** se queda el póster (`img/escenas/cadena-paso1.png`) con los textos encima, y → saca las
+  tarjetas.
+
+### 16 · Las tres montañas
+
+`js/figuras/defensas.js` monta `js/escenas/defensas.js` con las superficies de
+`web/data/nano-defensas.json`: |ρ(k, t)| del byte 0 con las 1000 primeras trazas de cada versión, que
+calcula `analisis/reales.py` (`--solo-defensas`). El plano es el mejor de los 255 falsos. Se puede girar
+con el ratón hasta que salen las tres, que van cada una sobre su tarjeta; al cambiar de paso vuelve a su
+sitio.
+
+| Paso | Qué se ve | Tarjeta |
+|---|---|---|
+| 0 | Sin defensa: las dos crestas del correcto salen del azar | 132 trazas |
+| 1 | Orden barajado: la primera se hunde (queda su silueta) y la segunda se desliza a la derecha mientras la franja de la S-box se alarga | ×3,6 |
+| 2 | Esperas al azar: no queda ninguna, y las seis trazas superpuestas dejan de coincidir | 0 de 16 |
+| 3 | Las tres montañas, cada una encima de su tarjeta, y «Ninguna es una garantía absoluta» | 7 de 16 con ventanas |
+
+- **Qué es medida y qué no.** En cada paso el bloque es una medida; entre dos pasos, una transición. De
+  la base al barajado no se funden las dos superficies sin más: cada instante va al suyo, según las zonas
+  del JSON (`leak_zones` en `analisis/reales.py`), y así la segunda cresta se ve moverse 192 muestras.
+- **Alineación.** `separacion`, en `data-opciones`, es la distancia entre los centros de las tarjetas;
+  `tests/diapositivas.test.js` la coteja con `css/deck.css`.
+- **Sin WebGL** se quedan el póster de las tres montañas (`img/escenas/defensas-paso3.png`) y las tarjetas.
+
+### 17 · La caja fuerte
+
+`js/escenas/caja.js` es una comparación, no una medida: AES es una buena caja fuerte, y nadie la
+revienta, la escuchan. El tubo del estetoscopio va en azul, como la medida en las demás escenas, y las
+luces en verde, como los bytes recuperados. Mientras hay una sola caja, se puede girar con el ratón.
+
+| Paso | Qué se ve | Debajo |
+|---|---|---|
+| 0 | La caja cerrada y el estetoscopio, que se posa en la puerta | — |
+| 1 | El dial se para en cada byte de la clave de laboratorio; con las 16 luces, la puerta se abre sin un rasguño | Puntos fuertes |
+| 2 | La cámara se aleja: hay nueve cajas y, con una clave distinta en cada una, solo se abre la que se escucha | Puntos débiles |
+| 3 | Con la misma clave en todas, se abren en cadena desde la del centro | Clave compartida (Ronen et al., 2017) |
+
+- **Las nueve cajas** son copias de un molde: `replicate`, en `estudio.js`, usa una `InstancedMesh` por
+  pieza.
+- **Las frases** (`.moraleja`) cambian con el paso y se entienden solas, porque el PDF solo enseña la
+  última.
+- **Sin WebGL** se quedan el póster de las nueve cajas abiertas (`img/escenas/caja-paso3.png`), las
+  frases y los puntos.
 
 ## Vídeos path-traced
 
@@ -331,11 +433,11 @@ escena no se monta o no llega a `data-ready`, porque el PDF tendría un hueco; c
 | `js/deck.js` | Motor: escenario de 1920×1080, pasos, teclado, montaje de las escenas y canal con las notas |
 | `js/paleta.js` | Colores compartidos con las escenas 3D |
 | `js/demo.js`, `js/cpa-worker.js` | La demo y su CPA (el de `web/js/model/cpa.js`) |
-| `js/escenas/` | Escenas 3D: `monedas` (las diez monedas de 1 € del juego), `placa` (la CW1101), `byte` (XOR, S-box y número de unos), `cascada` (la traza en sus diez rondas), `mesa` (la mesa de laboratorio equivalente al Nano) y `montana` (\|ρ(k, t)\| de los 256 candidatos) |
-| `js/figuras/` | Lo que monta cada diapositiva: el juego (`juego-monedas.js`), los vídeos (`cine-v2.js` y `cine-v3.js`), la placa 3D (`placa.js`, también la de la portada), las escenas con sus datos (`mesa.js` pone trazas medidas en las pantallas de la mesa) y las figuras 2D (nube, curvas, cifras, marcador, clave, apuesta y el recuerdo del juego) |
+| `js/escenas/` | Escenas 3D: `monedas` (las diez monedas de 1 € del juego), `placa` (la CW1101), `byte` (XOR, S-box y número de unos), `cascada` (la traza en sus diez rondas), `mesa` (la mesa de laboratorio equivalente al Nano), `montana` (\|ρ(k, t)\| de los 256 candidatos), `candados` (las cien repeticiones de «Resultados»), `cadena` (el mapa conceptual), `defensas` (esa montaña en las tres versiones de la contramedida) y `caja` (la caja fuerte de las conclusiones). `estudio.js` es lo que comparten las [escenas del cierre](#el-cierre-en-3d-diapositivas-14-a-17) |
+| `js/figuras/` | Lo que monta cada diapositiva: el juego (`juego-monedas.js`), los vídeos (`cine-v2.js` y `cine-v3.js`), la placa 3D (`placa.js`, también la de la portada), las escenas con sus datos (`mesa.js` pone trazas medidas en las pantallas de la mesa `mapa.js`, las miniaturas del mapa, y `defensas.js`, las tres montañas) y las figuras 2D (nube, recuento, marcador, clave, apuesta y el recuerdo del juego). `kpi.js` son las cifras que ruedan y `repeticiones.js`, las medidas de los candados |
 | `video/` | Los vídeos path-traced V2 y V3, con sus anclas y cifras (unos 9 MB) |
 | `img/cine/` | Fotos fijas de los vídeos, al doble del contenedor: respaldo, movimiento reducido y PDF |
-| `img/escenas/` | Pósteres de las escenas, 1600×900 (el de la mesa, 1800×720, como su contenedor) |
+| `img/escenas/` | Pósteres de las escenas, 1600×900 (los que no, como sus contenedores: la mesa, 1800×720; los candados, 1920×474; la cadena, 1920×440; las defensas, 1920×542, y la caja, 1920×514) |
 | `scripts/` | `exportar.mjs` (PDF), `capturas.mjs` (capturas para revisar) y `poster.html` (saca un póster) |
 | `tests/` | Cifras frente a la memoria y `web/data`, y estructura de las diapositivas |
 | `cine/` | Vídeos path-traced con Cook en una GPU de RunPod: guion, planos, render, codificación y el pod ([`cine/GUION.md`](cine/GUION.md) y [`cine/pod/LEEME.md`](cine/pod/LEEME.md)) |
@@ -362,3 +464,7 @@ Si se cambia una escena, se rehacen sus pósteres desde su modo estático:
 `/presentacion/scripts/poster.html?m=figuras/spa.js&step=3` (o `?m=escenas/monedas.js&step=0` para el
 juego) capturado a 1600×900 con `scripts/capturas.mjs`, esperando a `#escena[data-ready]`. El de la mesa
 se saca con la forma de su contenedor: `?m=figuras/mesa.js&step=1&w=1800&h=720`, capturado a 1800×720.
+El de las defensas lleva además sus `data-opciones`:
+`?m=figuras/defensas.js&step=3&w=1920&h=542&opciones={"separacion":569}`, y el de la caja sale con
+`?m=escenas/caja.js&step=3&w=1920&h=514`; el de los candados, con
+`?m=figuras/candados.js&step=1&w=1920&h=474`, y el de la cadena, con `?m=figuras/mapa.js&step=1&w=1920&h=440`.

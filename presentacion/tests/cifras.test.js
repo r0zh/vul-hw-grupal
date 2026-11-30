@@ -9,6 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { SBOX, HW } from '../../web/js/model/aes.js';
+import { measures } from '../js/figuras/repeticiones.js';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const html = read('../index.html').replace(/<!--[\s\S]*?-->/g, '');
@@ -66,8 +67,8 @@ test('ningún decimal de las diapositivas va sin fuente', () => {
 });
 
 test('las cifras derivadas cuadran', () => {
-  // «6 s de captura para 112 trazas» (Resultados): 112 trazas a 18,6 trazas por segundo.
-  assert.ok(html.includes('<b><span class="roll">6</span><small>s</small></b><span>de captura para <span data-cifra="realTracesNinety">'));
+  // «unos 6 s de captura para 112 trazas» (Resultados): 112 trazas a 18,6 trazas por segundo.
+  assert.ok(html.includes('unos 6 s de captura para <span data-cifra="realTracesNinety">'));
   assert.equal(Math.round(Number(macros.realTracesNinety) / 18.6), 6);
   // «La clave entera, en unos 7» (notas de la demo): las 132 trazas con las que salen todas las repeticiones.
   assert.equal(Math.round(Number(macros.realTracesAll) / 18.6), 7);
@@ -83,10 +84,64 @@ test('las cifras derivadas cuadran', () => {
   assert.ok(html.includes('La respuesta: unas 100 trazas.'));
 });
 
+test('las montañas de las defensas cuentan lo que dice la diapositiva', () => {
+  // Cada superficie de nano-defensas.json va en base64, con un byte por valor (255 vale `escala`).
+  const { meta, variantes } = data('nano-defensas.json');
+  const [from] = meta.muestras, per = meta.muestras_por_columna;
+  const row = (name) => {
+    const bytes = Buffer.from(variantes[name].rho, 'base64');
+    assert.equal(bytes.length, 256 * meta.columnas, `${name}: faltan valores`);
+    return [...bytes.subarray(meta.clave * meta.columnas, (meta.clave + 1) * meta.columnas)].map((b) => (b / 255) * meta.escala);
+  };
+  const peak = (values, [a, b]) => Math.max(...values.slice(Math.floor((a - from) / per), Math.floor((b - from) / per) + 1));
+  const base = row('cm-base'), shuffled = row('cm-barajado'), delayed = row('cm-retardos');
+  const chance = (name) => variantes[name].mejor_falso;
+  // Sin defensa, dos crestas: en la S-box y en las mezclas.
+  for (const zone of ['sbox', 'mezclas']) {
+    assert.ok(peak(base, variantes['cm-base'].zonas[zone]) > 2 * chance('cm-base'), `sin defensa, falta la cresta de ${zone}`);
+  }
+  // «La primera, hundida en el azar» y «La segunda sigue ahí», más tarde y a la vez en los 16 bytes (analisis/tests.py).
+  const zones = variantes['cm-barajado'].zonas;
+  assert.ok(peak(shuffled, zones.sbox) < chance('cm-barajado'), 'con el orden barajado, la primera cresta se sale del azar');
+  assert.ok(peak(shuffled, zones.mezclas) > 2 * chance('cm-barajado'), 'con el orden barajado, falta la segunda cresta');
+  assert.equal(zones.sbox[1] - variantes['cm-base'].zonas.sbox[1], meta.desfase_barajado);
+  // «El correcto, perdido entre los falsos», también con todas las muestras guardadas.
+  assert.ok(Math.max(...delayed) < chance('cm-retardos'), 'con las esperas, el correcto se sale del azar');
+  assert.ok(variantes['cm-retardos'].puesto_todas_las_muestras > 1);
+  // Lo que se dice si preguntan: el byte 0 y 1000 trazas de cada versión.
+  assert.equal(meta.byte, 0);
+  assert.ok(html.includes(`las tres montañas son del byte 0 con ${meta.trazas} trazas de cada versión`));
+  for (const { trazas } of Object.values(variantes)) assert.equal(trazas.length, 6, 'la figura enseña seis trazas');
+});
+
+test('los candados son las repeticiones medidas', () => {
+  const curves = data('nano-curvas.json');
+  const { total, steps, goal } = measures(curves);
+  assert.equal(total, Number(macros.realOrderings));
+  // Solo medidas, sin interpolar: cada una está en los datos con su fracción.
+  const { pasos, exito } = curves.series.tinyaes;
+  for (const { traces, open } of steps) assert.ok(Math.abs(exito[pasos.indexOf(traces)] * total - open) < 1e-9, `${traces} trazas`);
+  assert.deepEqual([steps[0].open, steps.at(-1).open], [0, total], 'van de ninguna a todas');
+  assert.equal(steps.at(-1).traces, Number(macros.realTracesAll));
+  // El contador para en la cifra de la memoria, y la pantalla y las notas dicen lo medido en ella.
+  assert.equal(steps[goal].traces, Number(macros.realTracesNinety));
+  const open = (n) => steps.find((step) => step.traces === n).open;
+  assert.ok(html.includes(`<span class="roll recuento-abiertos">${steps[goal].open}</span> de cada ${total}</b></p>`));
+  assert.ok(html.includes(`trazas, ninguno. Con 81, casi la mitad. Con <span data-cifra="realTracesNinety">${steps[goal].traces}</span>, ${steps[goal].open} de cada ${total}.`));
+  assert.equal(open(50), 0);
+  assert.ok(open(81) > 0.4 * total && open(81) < 0.5 * total, 'con 81 no es «casi la mitad»');
+  assert.ok(html.includes('pasan seis medidas') && goal + 1 === 6);
+});
+
 test('el ejemplo de la fuga es el del FIPS-197', () => {
   // Notas de «El consumo depende de los datos»: 0x32 ⊕ 0x2b = 0x19 y SBox(0x19) = 0xd4, con cuatro unos.
   assert.equal(0x32 ^ 0x2b, 0x19);
   assert.equal(SBOX[0x19], 0xd4);
   assert.equal(HW[0xd4], 4);
   assert.ok(html.includes('0x32 ⊕ 0x2b = 0x19 y SBox(0x19) = 0xd4, con cuatro unos'));
+});
+
+test('el dial de la caja fuerte se para en la clave de laboratorio', () => {
+  const key = read('../js/escenas/caja.js').match(/^const KEY = \[([^\]]+)\];/m)[1];
+  assert.equal(key.replace(/0x|[,\s]/g, ''), data('nano-tinyaes.json').key);
 });

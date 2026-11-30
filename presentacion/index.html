@@ -476,168 +476,193 @@
   </section>
 
   <!-- 14 · Resultados -->
-  <section class="diapo resultados" id="resultados" data-titulo="Resultados" data-seccion="La demo" data-pasos="1">
-    <h2 class="titulo">¿Cuántas trazas hicieron falta?</h2>
-    <div class="cuerpo">
-      <div class="escena kpis" data-modulo="js/figuras/kpi.js">
-        <div class="kpi-heroe">
-          <span class="cifra-poster"><span class="roll" data-cifra="realTracesNinety">112</span></span>
-          <p>trazas para sacar la clave entera, 9 de cada 10 veces</p>
+  <section class="diapo resultados" id="resultados" data-titulo="Resultados" data-seccion="La demo" data-pasos="2">
+    <div class="cabecera">
+      <h2 class="titulo">¿Cuántas trazas hicieron falta?</h2>
+      <p class="lede">Cada candado, una repetición con otras trazas al azar.</p>
+    </div>
+    <!-- Cuántos candados se abren con cada número de trazas está medido (web/data/nano-curvas.json). Cuáles, no. -->
+    <div class="escena candados" data-modulo="js/figuras/candados.js" data-3d>
+      <img class="poster" src="img/escenas/candados-paso1.png" alt="">
+    </div>
+    <div class="marcas">
+      <div class="escena recuento" data-paso="1" data-modulo="js/figuras/recuento.js">
+        <div class="panel recuento-cifra">
+          <b class="roll recuento-trazas" data-cifra="realTracesNinety">112</b>
+          <p>trazas<br>clave entera en<br><b><span class="roll recuento-abiertos">96</span> de cada 100</b></p>
+          <span>unos 6 s de captura para <span data-cifra="realTracesNinety">112</span> trazas</span>
         </div>
-        <p class="kpi-explica">Repetición: el mismo ataque con otras trazas al azar. Hicimos <span data-cifra="realOrderings">100</span>.</p>
-        <div class="kpi"><b><span class="roll">6</span><small>s</small></b><span>de captura para <span data-cifra="realTracesNinety">112</span> trazas</span></div>
+        <div class="panel recuento-grafica">
+          <span>Repeticiones con la clave entera, según las trazas</span>
+          <div class="recuento-barras"></div>
+        </div>
       </div>
-      <div class="resultados-derecha">
-        <div class="escena panel curvas" data-modulo="js/figuras/curvas.js" data-opciones='{"series":["tinyaes"]}'></div>
-        <div class="escena apuesta-resuelta" data-paso="1" data-modulo="js/figuras/apuesta.js" data-opciones='{"modo":"resolver"}'>
+      <div class="panel respuesta" data-paso="2">
+        <div class="escena apuesta-resuelta" data-modulo="js/figuras/apuesta.js" data-opciones='{"modo":"resolver"}'>
           <span class="check neutro"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
           <p>La respuesta: unas 100 trazas.</p>
         </div>
         <!-- La partida del juego (diapositiva 2): sin partida, o en el PDF, se queda este texto. -->
-        <div class="escena recuerdo" data-paso="1" data-modulo="js/figuras/recuerdo.js">
-          <p><span class="recuerdo-juego">Las monedas: <b>unas 1000 tiradas</b></span> · el ataque: unas 100 trazas</p>
+        <div class="escena recuerdo" data-modulo="js/figuras/recuerdo.js">
+          <p><span class="recuerdo-juego">Las monedas: <b>unas 1000 tiradas</b></span><br>El ataque: <b>unas 100 trazas</b></p>
         </div>
       </div>
     </div>
     <aside class="notas" data-quien="Roberto" data-tiempo="1 min 15 s">
       <ul>
-        <li>Recordar la apuesta de la clase antes de enseñar nada.</li>
-        <li>«Con <span data-cifra="realTracesNinety">112</span> trazas, 9 de cada 10 repeticiones sacan la clave entera. Una repetición es el ataque con trazas escogidas al azar de las <span data-cifra="realAttackTraces">1000</span> grabadas; hicimos <span data-cifra="realOrderings">100</span>, como <span data-cifra="realOrderings">100</span> partidas.» A <span data-memoria="04-resultados.tex">18,6</span> trazas por segundo son unos 6 s de captura.</li>
-        <li>Si preguntan: es una cota. El 90 % se alcanza entre <span data-cifra="realTracesNinetyLower">96</span> y <span data-cifra="realTracesNinety">112</span> trazas, y con unas pocas más salen todas las repeticiones. Con las <span data-cifra="realAttackTraces">1000</span>, los 16 bytes; el correcto más flojo da un parecido de <span data-cifra="realRhoCorrectMin">0,586</span> y el falso con más suerte, como mucho <span data-cifra="realRhoWrongMax">0,210</span>: ni se acercan.</li>
+        <li>Recordar la apuesta de la clase antes de enseñar nada. «Cada candado es una repetición: el ataque con trazas escogidas al azar de las <span data-cifra="realAttackTraces">1000</span> que grabamos el 13 de noviembre. Hicimos <span data-cifra="realOrderings">100</span>, como <span data-cifra="realOrderings">100</span> partidas del juego. Si sale la clave entera, se abre.»</li>
+        <li>Pulsar → pasan seis medidas en unos 5 s y los candados se van abriendo. Contarlo mientras pasa: «Con 50 trazas, ninguno. Con 81, casi la mitad. Con <span data-cifra="realTracesNinety">112</span>, 96 de cada 100.» A <span data-memoria="04-resultados.tex">18,6</span> trazas por segundo son unos 6 s de captura.</li>
         <li>Pulsar → la respuesta, unas 100, y debajo las tiradas que necesitó la clase en el juego. Mirar a quienes votaron. Si salió «con suerte», decirlo: con esas tiradas aún no se podía saber.</li>
+        <li>Si en la demo en directo salió con menos de 50 trazas, decirlo sin esperar a que pregunten: «En directo ha salido antes. Son otras trazas, las de hoy, y no hemos medido a qué se debe la diferencia». La apuesta se resuelve con las <span data-cifra="realOrderings">100</span> repeticiones, no con un solo intento.</li>
         <li>Si las tiradas pasan de 100: «Menos trazas que tiradas: nuestra moneda estaba poco trucada a propósito, 60 frente a 50, y este chip sin protecciones se delata mucho más». Con la mitad de trampa harían falta unas cuatro veces más tiradas: lo que hace falta crece con el inverso del cuadrado de la trampa.</li>
+        <li>Si preguntan por otro número de trazas, pulsar su barra: los candados van a esa medida (con <span data-cifra="realTracesAll">132</span> se abren todos). Cuántos se abren está medido; cuáles, no. <span data-cifra="realTracesNinety">112</span> es una cota: el 90 % se alcanza entre <span data-cifra="realTracesNinetyLower">96</span> y <span data-cifra="realTracesNinety">112</span>. Con las <span data-cifra="realAttackTraces">1000</span>, el correcto más flojo da un parecido de <span data-cifra="realRhoCorrectMin">0,586</span> y el falso con más suerte, como mucho <span data-cifra="realRhoWrongMax">0,210</span>: ni se acercan.</li>
       </ul>
     </aside>
   </section>
 
-  <!-- 15 · Mapa conceptual: la cadena del ataque (repaso de todo lo anterior) y qué eslabón corta cada defensa -->
+  <!-- 15 · Mapa conceptual: la cadena del ataque (repaso de todo lo anterior) y qué eslabón debilita cada defensa. Los
+       nombres y las frases van sobre la escena, en los píxeles de su cámara fija (js/escenas/cadena.js). -->
   <section class="diapo mapa" id="mapa" data-titulo="El ataque es una cadena" data-seccion="Defensas" data-pasos="1">
     <div class="cabecera">
       <h2 class="titulo">El ataque es una cadena</h2>
-      <p class="lede">Cada defensa intenta cortar un eslabón.</p>
+      <p class="lede">Cada defensa debilita un eslabón.</p>
     </div>
-    <svg class="aes mapa-svg" viewBox="0 0 1680 572" role="img" aria-label="Mapa conceptual. Un byte de la clave se mezcla con el mensaje y da un byte intermedio; sus unos cambian el consumo del chip; la placa lo mide y salen las trazas; las trazas se comparan con los 256 candidatos y queda el candidato correcto, que, byte a byte, da la clave entera. Cuatro defensas, cada una sobre un eslabón: enmascarar, balancear o meter ruido, ocultar (la que medimos) y renovar la clave.">
-      <defs>
-        <marker id="punta-mapa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta" d="M0 0L10 5L0 10z"/></marker>
-        <marker id="punta-mapa-acento" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="punta-acento" d="M0 0L10 5L0 10z"/></marker>
-      </defs>
-      <rect class="caja" x="1" y="110" width="188" height="140" rx="20"/>
-      <text x="95" y="172" text-anchor="middle" class="t-nodo">Un byte</text>
-      <text x="95" y="208" text-anchor="middle" class="t-nodo">de la clave</text>
-      <rect class="caja" x="373" y="110" width="188" height="140" rx="20"/>
-      <text x="467" y="172" text-anchor="middle" class="t-nodo">Un byte</text>
-      <text x="467" y="208" text-anchor="middle" class="t-nodo">intermedio</text>
-      <rect class="caja" x="745" y="110" width="188" height="140" rx="20"/>
-      <text x="839" y="172" text-anchor="middle" class="t-nodo">El consumo</text>
-      <text x="839" y="208" text-anchor="middle" class="t-nodo">del chip</text>
-      <rect class="caja" x="1117" y="110" width="188" height="140" rx="20"/>
-      <text x="1211" y="172" text-anchor="middle" class="t-nodo">Las trazas</text>
-      <text x="1211" y="208" text-anchor="middle" class="t-tenue">una por cifrado</text>
-      <rect class="caja-acento" x="1489" y="110" width="188" height="140" rx="20"/>
-      <text x="1583" y="172" text-anchor="middle" class="t-nodo t-blanco">El candidato</text>
-      <text x="1583" y="208" text-anchor="middle" class="t-nodo t-blanco">correcto</text>
-      <text x="281" y="138" text-anchor="middle" class="t-tenue">se mezcla con</text>
-      <text x="281" y="168" text-anchor="middle" class="t-tenue">el mensaje</text>
-      <path class="flecha" d="M200 200H362" marker-end="url(#punta-mapa)"/>
-      <text x="653" y="138" text-anchor="middle" class="t-tenue">sus unos</text>
-      <text x="653" y="168" text-anchor="middle" class="t-tenue">lo cambian</text>
-      <path class="flecha" d="M572 200H734" marker-end="url(#punta-mapa)"/>
-      <text x="1025" y="138" text-anchor="middle" class="t-tenue">la placa</text>
-      <text x="1025" y="168" text-anchor="middle" class="t-tenue">lo mide</text>
-      <path class="flecha" d="M944 200H1106" marker-end="url(#punta-mapa)"/>
-      <text x="1397" y="138" text-anchor="middle" class="t-tenue">se comparan</text>
-      <text x="1397" y="168" text-anchor="middle" class="t-tenue">con los 256</text>
-      <path class="flecha" d="M1316 200H1478" marker-end="url(#punta-mapa)"/>
-      <!-- la vuelta: del candidato correcto a la clave, byte a byte -->
-      <path class="llave" d="M1583 104V44H95V100" marker-end="url(#punta-mapa-acento)"/>
-      <rect class="fondo" x="590" y="22" width="500" height="44"/>
-      <text x="840" y="54" text-anchor="middle" class="t-nodo t-acento">byte a byte, la clave entera</text>
-      <!-- las defensas: cada una, bajo la flecha que corta -->
-      <g data-paso="1">
-        <path class="corte" d="M281 222V372"/>
-        <path class="corte tope" d="M267 186L295 214M295 186L267 214"/>
-        <rect class="caja-ok" x="105" y="372" width="352" height="154" rx="20"/>
-        <text x="281" y="422" text-anchor="middle" class="t-nodo t-ok">Enmascarar</text>
-        <text x="281" y="462" text-anchor="middle" class="t-tenue">el chip nunca maneja</text>
-        <text x="281" y="494" text-anchor="middle" class="t-tenue">ese byte tal cual</text>
-        <path class="corte" d="M653 222V372"/>
-        <path class="corte tope" d="M639 186L667 214M667 186L639 214"/>
-        <rect class="caja-ok" x="477" y="372" width="352" height="154" rx="20"/>
-        <text x="653" y="422" text-anchor="middle" class="t-nodo t-ok">Balancear o meter ruido</text>
-        <text x="653" y="462" text-anchor="middle" class="t-tenue">el consumo se parece</text>
-        <text x="653" y="494" text-anchor="middle" class="t-tenue">menos a los unos</text>
-        <path class="corte" d="M1025 222V372"/>
-        <path class="corte tope" d="M1011 186L1039 214M1039 186L1011 214"/>
-        <rect class="caja-ok" x="849" y="372" width="352" height="196" rx="20"/>
-        <text x="1025" y="422" text-anchor="middle" class="t-nodo t-ok">Ocultar</text>
-        <text x="1025" y="462" text-anchor="middle" class="t-tenue">barajar y esperar:</text>
-        <text x="1025" y="494" text-anchor="middle" class="t-tenue">no se sabe cuándo pasa</text>
-        <text x="1025" y="540" text-anchor="middle" class="t-acento t-marca">medido en nuestra placa</text>
-        <path class="corte" d="M1397 222V372"/>
-        <path class="corte tope" d="M1383 186L1411 214M1411 186L1383 214"/>
-        <rect class="caja-ok" x="1221" y="372" width="352" height="154" rx="20"/>
-        <text x="1397" y="422" text-anchor="middle" class="t-nodo t-ok">Renovar la clave</text>
-        <text x="1397" y="462" text-anchor="middle" class="t-tenue">no da tiempo a juntar</text>
-        <text x="1397" y="494" text-anchor="middle" class="t-tenue">trazas con la misma</text>
-      </g>
-    </svg>
-    <p class="fuente">Defensas: capítulo 3 de la memoria y sección III.D del artículo base (Mishra y Sahay, 2025).</p>
+    <div class="mapa-lienzo">
+      <div class="escena cadena" data-modulo="js/figuras/mapa.js" data-3d>
+        <img class="poster" src="img/escenas/cadena-paso1.png" alt="">
+      </div>
+      <svg class="aes mapa-svg" viewBox="0 0 1920 440" role="img" aria-label="Mapa conceptual. Un byte de la clave se mezcla con el mensaje y da un byte intermedio; sus unos cambian el consumo del chip; la placa lo mide y salen las trazas; las trazas se comparan con los 256 candidatos y queda el candidato correcto, que, byte a byte, da la clave entera. Cuatro defensas, cada una sobre un eslabón: enmascarar, balancear o meter ruido, ocultar (la que medimos) y renovar la clave.">
+        <defs>
+          <marker id="punta-mapa-acento" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path class="punta-acento" d="M0 0L10 5L0 10z"/></marker>
+        </defs>
+        <!-- la vuelta: del candidato correcto a la clave, byte a byte -->
+        <path class="llave" d="M1708 166V30H213V134" marker-end="url(#punta-mapa-acento)"/>
+        <path class="llave destello" pathLength="100" d="M1708 166V30H213V134"/>
+        <rect class="fondo" x="744" y="8" width="432" height="44"/>
+        <text x="960" y="40" text-anchor="middle" class="t-nodo t-acento">byte a byte, la clave entera</text>
+        <text x="213" y="342" text-anchor="middle" class="t-nodo">Un byte</text>
+        <text x="213" y="378" text-anchor="middle" class="t-nodo">de la clave</text>
+        <text x="587" y="342" text-anchor="middle" class="t-nodo">Un byte</text>
+        <text x="587" y="378" text-anchor="middle" class="t-nodo">intermedio</text>
+        <text x="960" y="342" text-anchor="middle" class="t-nodo">El consumo</text>
+        <text x="960" y="378" text-anchor="middle" class="t-nodo">del chip</text>
+        <text x="1334" y="342" text-anchor="middle" class="t-nodo">Las trazas</text>
+        <text x="1334" y="378" text-anchor="middle" class="t-tenue">una por cifrado</text>
+        <text x="1708" y="342" text-anchor="middle" class="t-nodo t-blanco">El candidato</text>
+        <text x="1708" y="378" text-anchor="middle" class="t-nodo t-blanco">correcto</text>
+        <text x="404" y="364" text-anchor="middle" class="t-tenue t-frase">se mezcla con</text>
+        <text x="404" y="394" text-anchor="middle" class="t-tenue t-frase">el mensaje <tspan class="t-acento">→</tspan></text>
+        <text x="775" y="364" text-anchor="middle" class="t-tenue t-frase">sus unos</text>
+        <text x="775" y="394" text-anchor="middle" class="t-tenue t-frase">lo cambian <tspan class="t-acento">→</tspan></text>
+        <text x="1146" y="364" text-anchor="middle" class="t-tenue t-frase">la placa</text>
+        <text x="1146" y="394" text-anchor="middle" class="t-tenue t-frase">lo mide <tspan class="t-acento">→</tspan></text>
+        <text x="1515" y="364" text-anchor="middle" class="t-tenue t-frase">se comparan</text>
+        <text x="1515" y="394" text-anchor="middle" class="t-tenue t-frase">con los 256 <tspan class="t-acento">→</tspan></text>
+      </svg>
+      <button type="button" class="eslabon" style="--k:0" aria-pressed="false" aria-label="Eslabón «se mezcla con el mensaje»"></button>
+      <button type="button" class="eslabon" style="--k:1" aria-pressed="false" aria-label="Eslabón «sus unos lo cambian»"></button>
+      <button type="button" class="eslabon" style="--k:2" aria-pressed="false" aria-label="Eslabón «la placa lo mide»"></button>
+      <button type="button" class="eslabon" style="--k:3" aria-pressed="false" aria-label="Eslabón «se comparan con los 256»"></button>
+      <p class="mapa-pregunta" data-solo="0"><b>¿Qué eslabón cortaríais?</b></p>
+      <!-- las defensas: cada una, bajo el eslabón que debilita -->
+      <ul class="mapa-defensas">
+        <li class="panel" data-paso="1"><h3>Enmascarar</h3><p>el chip nunca maneja ese byte tal cual</p></li>
+        <li class="panel" data-paso="1"><h3>Balancear o meter ruido</h3><p>el consumo se parece menos a los unos</p></li>
+        <li class="panel" data-paso="1"><h3>Ocultar</h3><p>barajar y esperar: no se sabe cuándo pasa</p><p class="t-marca">medido en nuestra placa</p></li>
+        <li class="panel" data-paso="1"><h3>Renovar la clave</h3><p>no da tiempo a juntar trazas con la misma</p></li>
+      </ul>
+    </div>
+    <p class="fuente">Esquema con trazas y montaña medidas. Defensas: capítulo 3 de la memoria y sección III.D del artículo base (Mishra y Sahay, 2025).</p>
     <aside class="notas" data-quien="Roberto" data-tiempo="50 s">
       <ul>
-        <li>«Antes de las defensas, el mapa de todo lo que habéis visto.» Leerlo siguiendo las flechas, con el dedo: un byte de la clave se mezcla con el mensaje y da un byte intermedio; sus unos cambian el consumo; la placa lo mide y salen las trazas; se comparan con los 256 candidatos y queda el correcto. Byte a byte, la clave entera.</li>
-        <li>Antes de pulsar: «Si fuerais el fabricante, ¿qué flecha cortaríais? En el juego, ¿cómo esconderíais la moneda trucada?» Dos respuestas; suelen salir «cambiarlas de sitio» y «que no se vea cuándo caen».</li>
-        <li>Pulsar → cuatro familias, cada una bajo la flecha que corta. Enmascarar: darle la vuelta a la moneda sin avisar. Balancear o meter ruido: una trampa más pequeña. Ocultar: no saber cuándo mirar. Renovar la clave: cambiar las monedas antes de que dé tiempo a tirar bastante.</li>
+        <li>«Antes de las defensas, el mapa de todo lo que habéis visto.» Leerlo siguiendo el pulso: un byte de la clave se mezcla con el mensaje y da un byte intermedio; sus unos cambian el consumo; la placa lo mide y salen las trazas; se comparan con los 256 candidatos y queda el correcto. Byte a byte, la clave entera.</li>
+        <li>«Si fuerais el fabricante, ¿qué eslabón cortaríais?» (está en pantalla, más corta). Una o dos respuestas, y pulsar con el ratón el eslabón que digan (vale la cadena o su frase): sale su defensa y el pulso sigue más flojo. Si dicen «que no se vea cuándo pasa», es el tercero. Otro clic la quita.</li>
+        <li>Pulsar → las que falten. Enmascarar: darle la vuelta a la moneda sin avisar. Balancear o meter ruido: una trampa más pequeña. Ocultar: no saber cuándo mirar. Renovar la clave: cambiar las monedas antes de que dé tiempo a tirar bastante. «El pulso llega más débil, pero llega.»</li>
         <li>«De las cuatro hemos medido una, ocultar: es la diapositiva siguiente.» Las otras tres se cuentan por las fuentes: el capítulo 3 de la memoria y la sección III.D del artículo base.</li>
+        <li>Si preguntan: es un esquema, y cuánto se debilita el pulso no es una medida. Sí lo son las seis trazas y la montaña (byte 0, 400 trazas), aunque con las defensas las trazas se mueven o se quitan para explicarlas. Los dos bytes son los del ejemplo de la 7.</li>
       </ul>
     </aside>
   </section>
 
   <!-- 16 · Contramedidas: lo medido (las familias están en el mapa, la 15) -->
-  <section class="diapo contramedidas" id="contramedidas" data-titulo="Defensas: esconder la trampa" data-seccion="Defensas" data-pasos="1">
+  <section class="diapo contramedidas" id="contramedidas" data-titulo="Defensas: esconder la trampa" data-seccion="Defensas" data-pasos="3">
     <div class="cabecera">
       <h2 class="titulo">Defensas: esconder la trampa</h2>
       <p class="lede">Ocultar, medido en nuestra placa.</p>
     </div>
-    <div class="medido">
-      <div class="cuerpo">
-        <div class="escena panel curvas" data-modulo="js/figuras/curvas.js" data-opciones='{"series":["cm-base","cm-barajado","cm-retardos"],"nombres":{"cm-base":"sin defensa (AES propio)","cm-barajado":"orden barajado","cm-retardos":"esperas al azar"}}'></div>
-        <ul class="medidas">
-          <li><b>×<span data-cifra="realShuffleFactor">3,6</span></b><span>trazas al barajar: <span data-cifra="realShuffleTracesNinety">475</span> en vez de <span data-cifra="realBaseTracesNinety">132</span></span></li>
-          <li><b><span data-cifra="realDelayBytes">0</span> de 16</b><span>bytes con esperas al azar, ni con <span data-cifra="realDelayFullTraces">20&#8239;000</span> trazas</span></li>
-          <li><b><span data-cifra="realWindowWideBytes">7</span> de 16</b><span>si el atacante suma ventanas de <span data-cifra="realWindowWide">300</span> muestras</span></li>
-        </ul>
-      </div>
+    <!-- La montaña del byte 0 en las tres versiones, medida con las mismas trazas (web/data/nano-defensas.json). -->
+    <div class="escena defensas" data-modulo="js/figuras/defensas.js" data-opciones='{"separacion":569}' data-3d>
+      <img class="poster" src="img/escenas/defensas-paso3.png" alt="">
+      <template data-etiqueta="cresta1">1.ª cresta: la S-box</template>
+      <template data-etiqueta="cresta2">2.ª cresta: el mismo byte, otra vez</template>
+      <template data-etiqueta="azar">lo que puede hacer el azar</template>
+      <template data-etiqueta="hundida">La primera, hundida en el azar</template>
+      <template data-etiqueta="sigue">La segunda sigue ahí</template>
+      <template data-etiqueta="perdido">El correcto, perdido entre los falsos</template>
+      <template data-etiqueta="sbox">S-box</template>
+      <template data-etiqueta="mezclas">más mezclas</template>
+      <template data-etiqueta="tiempo">tiempo</template>
     </div>
-    <p class="garantia" data-paso="1">Ninguna es una garantía absoluta: encarecen el ataque.</p>
+    <p class="garantia" data-paso="3">Ninguna es una garantía absoluta: encarecen el ataque.</p>
+    <!-- Cada tarjeta queda debajo de su montaña cuando salen las tres (paso 3). -->
+    <ul class="medidas">
+      <li class="panel" data-paso="0">
+        <h3>Sin defensa</h3>
+        <div class="medida"><b><span data-cifra="realBaseTracesNinety">132</span></b><span>trazas, al menos 9 de cada 10 veces</span></div>
+        <span class="crestas">Dos crestas</span>
+      </li>
+      <li class="panel" data-paso="1">
+        <h3>Orden barajado</h3>
+        <div class="medida"><b>×<span data-cifra="realShuffleFactor">3,6</span></b><span>trazas: <span data-cifra="realShuffleTracesNinety">475</span> en vez de <span data-cifra="realBaseTracesNinety">132</span></span></div>
+        <span class="crestas">Queda la segunda cresta</span>
+      </li>
+      <li class="panel" data-paso="2">
+        <h3>Esperas al azar</h3>
+        <div class="medida"><b><span data-cifra="realDelayBytes">0</span> de 16</b><span>bytes, ni con <span data-cifra="realDelayFullTraces">20&#8239;000</span> trazas</span></div>
+        <div class="medida ok" data-paso="3"><b><span data-cifra="realWindowWideBytes">7</span> de 16</b><span>sumando ventanas de <span data-cifra="realWindowWide">300</span> muestras</span></div>
+      </li>
+    </ul>
     <aside class="notas" data-quien="Roberto" data-tiempo="1 min 10 s">
       <ul>
-        <li>Ocultar tiene dos formas. Barajar cambia en cada cifrado el orden en que pasan los 16 bytes por la S-box: en el instante que miras, la trampa de tu byte solo actúa en una de cada 16 tiradas, y no sabes en cuáles. Las esperas al azar mueven todo en el tiempo: no sabes cuándo mirar.</li>
-        <li>Lo medido, con un AES propio en tres versiones; su referencia sin defensa es <span data-cifra="realBaseTracesNinety">132</span> trazas. En teoría, barajar 16 bytes pediría unas 256 veces más trazas; medimos solo <span data-cifra="realShuffleFactor">3,6</span> veces más (<span data-cifra="realShuffleTracesNinety">475</span>), porque solo barajamos la S-box: las mezclas siguientes vuelven a cargar cada byte en su sitio de siempre, la segunda cresta de la montaña, y por ahí lo seguimos viendo.</li>
-        <li>Esperas al azar: <span data-cifra="realDelayBytes">0</span> de 16 bytes, ni con <span data-cifra="realDelayFullTraces">20&#8239;000</span> trazas. Pero si el atacante suma ventanas de <span data-cifra="realWindowWide">300</span> muestras, como una foto de exposición larga, recupera <span data-cifra="realWindowWideBytes">7</span> de 16.</li>
-        <li>Pulsar → «Ninguna es una garantía absoluta: encarecen el ataque». Nuestro generador de azar tiene semilla fija: sirve para medir, no para proteger.</li>
+        <li>«La montaña de antes, con un AES nuestro en tres versiones. Sin defensa, el byte se delata dos veces: al pasar por la S-box y cuando las mezclas lo vuelven a cargar.» Su referencia son <span data-cifra="realBaseTracesNinety">132</span> trazas. La montaña se puede girar con el ratón.</li>
+        <li>Pulsar → barajar: en cada cifrado, los 16 bytes pasan por la S-box en otro orden. En el instante que miras, la trampa de tu byte solo actúa en una de cada 16 tiradas, y no sabes en cuáles: la primera cresta se hunde en el azar. En teoría pediría unas 256 veces más trazas; medimos solo <span data-cifra="realShuffleFactor">3,6</span> veces más (<span data-cifra="realShuffleTracesNinety">475</span>), porque solo barajamos la S-box y las mezclas siguen en orden: la segunda cresta cae en el mismo instante en todas las trazas. Sale más tarde que sin defensa (la franja azul se alarga) porque barajar lleva su tiempo, siempre el mismo.</li>
+        <li>Pulsar → esperas al azar: mirad las seis trazas, ya no coinciden. No sabes cuándo mirar y no queda ninguna cresta: <span data-cifra="realDelayBytes">0</span> de 16 bytes, ni con <span data-cifra="realDelayFullTraces">20&#8239;000</span> trazas.</li>
+        <li>Pulsar → las tres juntas. Si el atacante suma ventanas de <span data-cifra="realWindowWide">300</span> muestras de esas <span data-cifra="realDelayFullTraces">20&#8239;000</span>, como una foto de exposición larga, recupera <span data-cifra="realWindowWideBytes">7</span> de 16. «Ninguna es una garantía absoluta: encarecen el ataque.»</li>
+        <li>Si preguntan: las tres montañas son del byte 0 con 1000 trazas de cada versión, y al pasar de una a otra la animación es una transición, no una medida. Nuestro generador de azar tiene semilla fija: sirve para medir, no para proteger.</li>
       </ul>
     </aside>
   </section>
 
   <!-- 17 · Conclusiones -->
-  <section class="diapo conclusiones" id="conclusiones" data-titulo="No rompe AES: rompe una implementación" data-seccion="Conclusiones">
+  <section class="diapo conclusiones" id="conclusiones" data-titulo="No rompe AES: rompe una implementación" data-seccion="Conclusiones" data-pasos="3">
     <div class="cabecera">
       <h2 class="titulo">No rompe AES: rompe una implementación</h2>
-      <p class="lede">¿Un chip puede chivarse de su clave? Sí: el nuestro, con unas 100 trazas.</p>
+      <p class="lede">¿Podríamos descubrir la clave de un chip mirando cuánta corriente consume? La del nuestro, sí.</p>
     </div>
-    <div class="cuerpo">
-      <div class="lista">
+    <!-- La caja fuerte es una ilustración, no una medida. -->
+    <div class="escena caja" data-modulo="js/escenas/caja.js" data-3d>
+      <img class="poster" src="img/escenas/caja-paso3.png" alt="">
+      <template data-etiqueta="escucha">El estetoscopio: medir la corriente</template>
+    </div>
+    <div class="moraleja">
+      <p data-solo="0">Nadie la revienta: <b>la escuchan</b></p>
+      <p data-solo="1">Byte a byte y <b>sin un rasguño</b></p>
+      <p class="arriba" data-solo="2"><b>Claves distintas:</b> solo se abre la que escuchas</p>
+      <p class="arriba" data-solo="3"><b>La misma clave:</b> basta con escuchar una</p>
+    </div>
+    <div class="balance">
+      <div class="panel" data-paso="1">
         <h3><i style="background:var(--c-ok-vivo)"></i>Puntos fuertes</h3>
         <ul>
           <li><b>Divide la clave:</b> 16 × 256 candidatos.</li>
-          <li><b>Pide poco:</b> los mensajes y la corriente.</li>
-          <li><b>Rápido:</b> unos 6 s de captura.</li>
+          <li><b>Pide poco:</b> los mensajes y unos 6 s de captura.</li>
+          <li data-paso="3"><b>Clave compartida:</b> basta con un aparato (Ronen et al., 2017).</li>
         </ul>
       </div>
-      <div class="lista">
+      <div class="panel" data-paso="2">
         <h3><i style="background:var(--c-mal)"></i>Puntos débiles</h3>
         <ul>
-          <li><b>Acceso físico:</b> casi siempre hace falta.</li>
+          <li><b>Acceso físico,</b> salvo si se mide por software (Lipp et al., 2021).</li>
           <li><b>Muchos cifrados, misma clave:</b> unos 100.</li>
           <li><b>Laboratorio:</b> disparo y reloj, regalados.</li>
         </ul>
@@ -645,11 +670,12 @@
     </div>
     <aside class="notas" data-quien="Roberto" data-tiempo="1 min">
       <ul>
-        <li>La idea que tiene que quedar: AES sigue siendo seguro; lo que falla es una implementación que deja escapar información por la corriente.</li>
-        <li>Volver a la pregunta del principio, que está arriba: «¿Un chip puede chivarse de su clave? Sí: el nuestro, con unas cien trazas y unos segundos de captura.»</li>
-        <li>Leer un punto de cada columna. Acceso físico: nuestro ataque mide la placa, pero hay variantes sin tocarla cuando el sistema publica su consumo: PLATYPUS (Lipp et al., IEEE S&amp;P 2021) lo lee con la interfaz RAPL de los procesadores Intel y saca claves de AES-NI. Lo cita el artículo base.</li>
-        <li>Si sale el tema: un enmascaramiento bien hecho frena este ataque, pero no es invulnerable (anexo 21).</li>
-        <li>Pausa antes del QR y las preguntas.</li>
+        <li>Leer la pregunta del principio, que está arriba: «La del nuestro, sí». «AES es una buena caja fuerte: nadie la revienta, la escuchan». El estetoscopio es medir la corriente. La caja se puede girar con el ratón.</li>
+        <li>Pulsar → el dial se para en cada byte, se encienden las 16 luces y la puerta se abre sin un rasguño, con su propia clave. «AES sigue siendo seguro: lo que falla es una implementación que deja escapar información por la corriente». Leer un punto fuerte.</li>
+        <li>Pulsar → «No es el fin del mundo: este ataque necesita tener el aparato delante y, con una clave distinta en cada uno, solo cae el que escuchas». Leer un punto débil.</li>
+        <li>Pulsar → «Pero si todos comparten clave, basta con uno. Les pasó a unas bombillas conectadas: la clave de su firmware era la misma en todo un modelo. La lección: una clave distinta en cada aparato». Pausa antes del QR y las preguntas.</li>
+        <li>Si preguntan si siempre hay que tener el aparato delante: en nuestro ataque, sí; en todos, no. PLATYPUS (Lipp et al., IEEE S&amp;P 2021) lee el consumo por software, con la interfaz RAPL de los procesadores Intel, y saca claves de AES-NI. Lo cita el artículo base.</li>
+        <li>Si preguntan por las bombillas (Ronen et al., IEEE S&amp;P 2017): es otro CPA, más complicado que el nuestro, contra un AES por hardware. Con la clave prepararon firmware que aceptaban las demás del mismo modelo; para saltar de una a otra hizo falta, además, un fallo de Touchlink (ZigBee). Enmascaramiento: anexo 21. La caja es una ilustración, no una medida.</li>
       </ul>
     </aside>
   </section>

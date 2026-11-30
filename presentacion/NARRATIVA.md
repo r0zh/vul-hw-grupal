@@ -40,6 +40,10 @@ moneda trucada destaca tras muchas tiradas.
 | Darle la vuelta a la moneda sin avisar | Enmascarar (no medido) | 15 |
 | (El juego no tiene «cuándo») | El instante en que mirar: la ronda 1, y la segunda cresta, cuando las mezclas siguientes vuelven a cargar el byte | 5, 9, 13 y 16 |
 
+El cierre (17) usa otra comparación: AES es una buena caja fuerte, el estetoscopio es medir la corriente,
+las 16 luces son los bytes de la clave y las otras cajas, más aparatos iguales. Nadie la revienta: la
+escuchan.
+
 ### Del montaje a la apuesta
 
 Juan Diego enseña la placa y cómo se mide con ella. Brian enseña la traza: al reconocer las rondas en la
@@ -64,10 +68,10 @@ elige la clave, vota con el móvil y ve el resultado en la demo. Roberto explica
 | 11 | `apuesta` | ¿Cuántas trazas harán falta? | La opción más votada | Los móviles apuestan (o manos): ¿más o menos que vuestras tiradas? | Alberto | 40 s | 10:55 |
 | 12 | `demo` | En directo | «Capturar» | «Avisad del primer verde»; al acabar, los móviles en verde | Alberto | 2 min 30 s | 11:35 |
 | 13 | `por-dentro` | Qué acaba de pasar | → 3 veces (vídeo V3) | «¿Subirá la cresta?» | Roberto | 1 min 15 s | 14:05 |
-| 14 | `resultados` | ¿Cuántas trazas hicieron falta? | → 1 vez | Se resuelve la apuesta y vuelven las tiradas del juego | Roberto | 1 min 15 s | 15:20 |
-| 15 | `mapa` | El ataque es una cadena | → 1 vez | «Si fuerais el fabricante, ¿qué flecha cortaríais?» | Roberto | 50 s | 16:35 |
-| 16 | `contramedidas` | Defensas: esconder la trampa | → 1 vez | — | Roberto | 1 min 10 s | 17:25 |
-| 17 | `conclusiones` | No rompe AES: rompe una implementación | — | Vuelta a la pregunta del principio | Roberto | 1 min | 18:35 |
+| 14 | `resultados` | ¿Cuántas trazas hicieron falta? | → 2 veces: se abren los candados y la respuesta (opcional: pulsar una barra) | Se resuelve la apuesta y vuelven las tiradas del juego | Roberto | 1 min 15 s | 15:20 |
+| 15 | `mapa` | El ataque es una cadena | Clic en el eslabón que digan (opcional) y → 1 vez | «Si fuerais el fabricante, ¿qué eslabón cortaríais?» | Roberto | 50 s | 16:35 |
+| 16 | `contramedidas` | Defensas: esconder la trampa | → 3 veces: barajar, esperas y las tres montañas juntas (opcional: girarla con el ratón) | — | Roberto | 1 min 10 s | 17:25 |
+| 17 | `conclusiones` | No rompe AES: rompe una implementación | → 3 veces: se abre la caja fuerte, salen las demás y se abren todas (opcional: girar la primera con el ratón) | Vuelta a la pregunta del principio, con la caja fuerte | Roberto | 1 min | 18:35 |
 | 18 | `preguntas` | ¿Preguntas? | Número + Intro para un anexo | Preguntas y QR | Los cuatro: cada uno, las de su parte | lo que quede | 19:35 |
 | 19 a 24 | `anexo-*` | Hamming, captura, enmascaramiento, dispositivo real, AES por hardware y qué es el «parecido» | — | — | quien responda | solo si preguntan | — |
 
@@ -99,7 +103,7 @@ Los cuatro dicen lo mismo con las mismas palabras, que son las de la pantalla.
 | correlación, \|ρ\| | parecido: 0 es nada y 1, idéntico (correlación solo en los anexos 19 y 24) |
 | ruido, mejor falso, 4/√N | lo que puede hacer el azar; su techo es «el falso con más suerte» |
 | rango | puesto (1.º gana) |
-| ordenaciones al azar | repeticiones: el ataque con trazas escogidas al azar de las 1000 grabadas; se hicieron 100, como 100 partidas |
+| ordenaciones al azar | repeticiones: el ataque con trazas escogidas al azar de las 1000 grabadas; se hicieron 100, como 100 partidas. En la 14, cada una es un candado (no una moneda: la moneda es el candidato) |
 | AddRoundKey, SubBytes; ShiftRows y MixColumns | el XOR con la clave, la S-box; «más mezclas» (los nombres, solo si alguien pregunta) |
 | disparo (trigger) | señal de inicio |
 | shunt | resistencia (shunt) |
@@ -124,10 +128,25 @@ No se dice:
 - «Barajar es cambiar las monedas de sitio»: las monedas son candidatos, hipótesis del atacante, y el chip
   no las mueve. Lo que se baraja es el orden de los bytes: la trampa de cada uno solo asoma en una de cada
   16 tiradas.
-- «Con 95, la mitad»: las cifras de la memoria son cotas (112 quiere decir entre 96 y 112). En la 14 solo
-  sale 112, «9 de cada 10 repeticiones».
+- Que la segunda cresta sigue «en su sitio»: con el orden barajado sale 192 muestras más tarde, porque
+  barajar lleva su tiempo. Sigue ahí porque cae en el mismo instante en todas las trazas.
+- Que el pulso del mapa (15) mide algo. Es un esquema: lo que se debilita en cada eslabón no está medido.
+- Que una defensa corta la cadena: la debilita.
+- Que lo que se ve entre dos montañas de la 16 es una medida. Las tres montañas sí lo son (byte 0, 1000
+  trazas de cada versión); al pasar de una a otra, la animación es solo una transición.
+- En la 14, medidas que no están en sus barras (50, 58, 69, 81, 95, 112 y 132 trazas), ni «con 95, la
+  mitad»: con 95 salen 85 de 100. Con 112 salen 96, y 112 es una cota del 90 %: se alcanza entre 96 y 112.
+  Cuántos candados se abren está medido; cuáles, no.
+- Por qué en directo sale con menos trazas (entre 25 y 35 el 28 de noviembre) que en las repeticiones con
+  las grabadas (con 50, ninguna). No lo hemos medido: se dice que son otras trazas, y que la apuesta se
+  resuelve con las 100 repeticiones.
 - Que las medidas prueban «más unos, más corriente». Prueban que la corriente cambia con el número de
   unos; hacia qué lado se mueve la lectura depende del montaje.
+- Que estos ataques siempre necesitan tener el aparato delante. El nuestro, sí; PLATYPUS mide por software.
+- «No es el fin del mundo» sin su condición: vale si cada aparato tiene su clave. Si la comparten, basta con
+  uno. Y el ataque a las bombillas no es el nuestro: es otro CPA, contra un AES por hardware.
+- Que la caja fuerte es una medida. Es una comparación: el dial se para en los bytes de la clave de
+  laboratorio solo para enseñar que salen de uno en uno.
 - «Tiempo constante» sin explicarlo. No sale en la charla.
 - «Hemos adivinado vuestra clave» sin decir cómo llegó al chip: el portátil se la pasa a la placa, como
   haría quien la configura. Lo que hace el ataque es leerla del consumo sin mirarla, y eso sí se dice.
@@ -141,15 +160,15 @@ y se saltan si va justo de tiempo.
 | Gancho | Dónde | Qué se hace | Cómo se cierra |
 |---|---|---|---|
 | El juego de las monedas | 2 | Se tira hasta que alguien dice la letra con seguridad; se toca esa moneda y «Comprobar» | «¡Acertado con N tiradas!», «Acertado, pero con suerte» (la barra aún estaba dentro de la franja) o «No era esa» y otra partida. La N vuelve en la 14 |
-| Pregunta oral al cerrar el juego | 2 | «¿Podríamos descubrir la clave de un chip mirando cuánta corriente consume?» y 5 s para escuchar a la clase | En la 17: «Sí, con unas cien trazas» |
+| Pregunta oral al cerrar el juego | 2 | «¿Podríamos descubrir la clave de un chip mirando cuánta corriente consume?» y 5 s para escuchar a la clase | En la 17 está en el subtítulo, con la respuesta: «La del nuestro, sí» |
 | ¿Con qué aparato? | 4, paso 0 | Con el chip solo en pantalla: «¿Con qué aparato veríais su corriente?» (la pregunta está escrita) | En el paso 1: la mesa de laboratorio entera, con el osciloscopio y una traza nuestra en su pantalla. En el paso 2, «todo eso, en esta placa», y se enseña la placa de verdad |
 | ¿Ceros o unos? | 7, antes del paso 3 | Pregunta rápida | En el paso 3: más unos, más corriente |
 | ¿Cambian las medidas? | 8, paso 0 | Pregunta rápida | En el paso 1: no, solo se recolocan |
 | La clave del público | 10 → 12 | Un QR: cada móvil recibe uno de los 16 bytes de la clave y elige su valor. En pantalla solo se ve cuántos han elegido. Al guardar, el azar pone los que falten | En la 12, cada byte que sale pone verde el móvil de su dueño: «¿quién lo tiene en verde?». Sin red, la palabra de la clase, dictada y guardada sin leerla |
-| La apuesta de trazas | 11 | «¿Más o menos que vuestras tiradas?»: los móviles votan (o manos) y se pulsa la más votada | En la 14, paso 1: «unas 100» y, debajo, las tiradas de la clase |
+| La apuesta de trazas | 11 | «¿Más o menos que vuestras tiradas?»: los móviles votan (o manos) y se pulsa la más votada | En la 14, paso 2: «unas 100» y, debajo, las tiradas de la clase |
 | El primer verde | 12 | «Avisad cuando veáis el primer byte en verde» | En la propia demo |
 | ¿Sube la cresta? | 13, antes del paso 3 | Predicción a mano alzada | En el paso 3: no sube, baja el azar |
-| Esconder la moneda | 15, paso 0 | «¿Qué flecha cortaríais?»: dos o tres ideas del público | Las cuatro familias, cada una bajo la flecha que corta |
+| Cortar un eslabón | 15, paso 0 | «¿Qué eslabón cortaríais?» (está escrito): una o dos ideas del público, y se pulsa el que digan | Sale su defensa y el pulso sigue, más flojo. En el paso 1, las que falten |
 | El QR de la web | 18 | Escanear la web | — |
 
 **Humor.** La rúbrica lo valora y va en las notas, marcado como opcional: el QR «que se puede escanear
@@ -183,7 +202,7 @@ Para quien haga de público en un ensayo:
 | 5 | En la montaña, ¿qué es la altura y qué es el plano? ¿Qué cambia al meter más trazas? | 13 |
 | 6 | ¿Cuántas trazas hicieron falta en nuestra placa y cuánto se tarda en capturarlas? | 14 |
 | 7 | Con monedas, ¿por qué frenan el ataque barajar y las esperas al azar? ¿Por qué barajar solo multiplicó las trazas por 3,6? | 13, 15 y 16 |
-| 8 | ¿Este ataque rompe AES? ¿Qué hace falta para hacerlo? | 17 |
+| 8 | ¿Este ataque rompe AES? ¿Qué hace falta para hacerlo? ¿Cuándo basta con atacar un solo aparato para que caigan los demás? | 17 |
 
 ## 7. Respuestas esperadas (solo para quien corrige)
 
@@ -194,6 +213,6 @@ Para quien haga de público en un ensayo:
 | 3 | Moneda: un candidato a byte de la clave. Tirada: una traza, la corriente mientras el chip cifra un mensaje. Trampa: el consumo se parece un poco a lo que predice el candidato correcto | Decir que la tirada es una ronda o un ciclo, o que la moneda es la clave entera o el chip |
 | 4 | Porque con pocas medidas la suerte hace que cualquier candidato parezca bueno, como cualquier moneda puede parecer trucada con pocas tiradas. Solo al repetir mucho, la trampa sale de lo que puede hacer el azar | «Porque la placa mide mal» o «porque una traza no contiene la clave» |
 | 5 | La altura es cuánto se parece cada candidato al consumo en cada instante. El plano es lo que puede hacer el azar, hasta donde llega el falso con más suerte. Con más trazas baja el plano y la cresta del correcto no crece (hasta baja un poco: la suerte también la inflaba) | «La cresta del correcto crece con más trazas» |
-| 6 | Unas 100: con 112, 9 de cada 10 repeticiones sacan la clave entera. Son unos segundos de captura (unos 6 s para 112) | Dar el número de tiradas del juego como si fuera el del chip, o creer que hicieron falta 100 × 112 trazas |
-| 7 | Barajar cambia el orden de los bytes: la trampa de cada uno solo asoma en una de cada 16 tiradas, y cuesta más verla. Las esperas impiden saber cuándo mirar. Barajar solo multiplicó por 3,6 porque solo se barajó la S-box, y las mezclas siguientes vuelven a cargar cada byte en su sitio: la segunda cresta. Con esperas, 0 de 16 incluso con 20 000 trazas, pero sumando ventanas el atacante recupera 7 | «Barajar no sirve» o «las esperas hacen el chip invulnerable» |
-| 8 | No: ataca una implementación que filtra por la corriente. Hace falta conocer los mensajes, medir el chip y muchos cifrados con la misma clave, del orden de cien | «AES ya no es seguro» |
+| 6 | Unas 100: con 112, la clave entera sale en 96 de cada 100 repeticiones. Son unos segundos de captura (unos 6 s para 112) | Dar el número de tiradas del juego como si fuera el del chip, creer que hicieron falta 100 × 112 trazas o que cada candado es un byte |
+| 7 | Barajar cambia el orden de los bytes: la trampa de cada uno solo asoma en una de cada 16 tiradas, y cuesta más verla. Las esperas impiden saber cuándo mirar. Barajar solo multiplicó por 3,6 porque solo se barajó la S-box, y las mezclas siguientes vuelven a cargar cada byte en el mismo instante de todas las trazas: la segunda cresta. Con esperas, 0 de 16 incluso con 20 000 trazas, pero sumando ventanas el atacante recupera 7 | «Barajar no sirve» o «las esperas hacen el chip invulnerable» |
+| 8 | No: ataca una implementación que filtra por la corriente. Hace falta conocer los mensajes, tener el aparato delante para medirlo y muchos cifrados con la misma clave, del orden de cien. Basta con uno cuando todos comparten la clave, como en las bombillas | «AES ya no es seguro», «como hay que tener el aparato delante, da igual» o «todos los ataques de consumo necesitan el aparato» |

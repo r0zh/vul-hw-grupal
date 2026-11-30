@@ -4,7 +4,7 @@
 //                        Con la sala (captura.vivo --sala), mientras la diapositiva
 //                        está en pantalla los móviles pueden apostar: cada opción
 //                        enseña sus votos y la que va ganando se señala.
-//   { modo: 'resolver' } («resultados», paso 1) dice si la clase acertó. La
+//   { modo: 'resolver' } («resultados», paso 2) dice si la clase acertó. La
 //                        respuesta sale de los datos medidos: la opción más
 //                        cercana, en escala logarítmica, a las trazas que dan el
 //                        90 % de éxito (web/data/nano-curvas.json).
@@ -13,6 +13,9 @@ export const STORAGE_KEY = 'demo:apuesta';
 const LABELS = { 10: 'unas 10', 100: 'unas 100', 1000: 'unas 1000', 10000: 'unas 10 000', 1000000: 'un millón' };
 const OPTIONS = Object.keys(LABELS).map(Number);
 const CURVES = new URL('../../../web/data/nano-curvas.json', import.meta.url);
+// El paso de «resultados» en el que sale el panel de la respuesta (su data-paso). Antes, el acierto
+// sonaría durante el recuento y el check se dibujaría con el panel aún oculto.
+const ANSWER_STEP = 2;
 
 const read = () => { try { return Number(sessionStorage.getItem(STORAGE_KEY)) || null; } catch { return null; } };
 
@@ -124,10 +127,10 @@ function resolve(container, options) {
   }).catch((err) => { console.warn('apuesta: no se pudieron leer las curvas', err); container.dataset.ready = '1'; });
 
   return {
-    steps: 2,
+    steps: ANSWER_STEP + 1,
     start() { revealed = false; },
     stop() { wanted = false; },
-    step(n) { wanted = n >= 1; reveal(); },
+    step(n) { wanted = n >= ANSWER_STEP; reveal(); },
     dispose() {},
   };
 }
