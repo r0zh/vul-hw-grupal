@@ -26,7 +26,7 @@
   if (q.has('h')) box.style.height = `${Number(q.get('h'))}px`;
   await document.fonts.load('16px Inter');
   const { mount } = await import(`../js/${q.get('m')}`);
-  window.escena = mount(box, { static: true, step: Number(q.get('step')) });
+  window.escena = mount(box, { ...JSON.parse(q.get('opciones') || '{}'), static: true, step: Number(q.get('step')) });
 </script>
 </body>
 </html>

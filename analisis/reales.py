@@ -4,6 +4,7 @@
     uv run python -m analisis.reales --rapido        # 10 ordenaciones, en analisis/salida/rapido/
     uv run python -m analisis.reales --solo-tex      # solo las macros de la memoria
     uv run python -m analisis.reales --solo-web      # solo los datos de web/data/
+    uv run python -m analisis.reales --solo-defensas # solo web/data/nano-defensas.json, sin reales.json
 
 Solo lee las campañas versionadas en `datos/` (recortes de las de
 `datos/brutos/`, hechos con `python -m captura.campana`), así que cualquiera
@@ -22,7 +23,10 @@ número que se calcula en segundos desde `datos/`, lo añade antes.
 También deja en `web/data/` los datos medidos que enseña la web explicativa: la
 campaña recortada del ataque, la traza media del cifrado completo y las curvas
 de éxito. Con `--solo-web` se rehacen en segundos a partir de `datos/` y del
-JSON, sin repetir las ordenaciones.
+JSON, sin repetir las ordenaciones. En la misma carpeta va la montaña de las
+tres variantes de la contramedida que dibuja la presentación
+(`nano-defensas.json`): solo necesita `datos/`, así que con `--solo-defensas` se
+rehace también en un equipo que no tenga el JSON de resultados.
 
 Las curvas de éxito frente a N no salen de una sola ordenación de las trazas:
 se repite el CPA sobre `--ordenaciones` permutaciones aleatorias (semilla fija)
@@ -34,6 +38,7 @@ es la forma habitual de estimar la tasa de éxito con una sola campaña.
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 from pathlib import Path
 
@@ -44,6 +49,7 @@ from captura import campana
 from . import aes, attacks
 from .figures import FIG_WIDTH, _COLORS, _save, _style, plt
 from .real import incremental_cpa
+from .statistics import pearson_correlation
 
 REPO = Path(__file__).resolve().parent.parent
 DATA = REPO / "datos"
@@ -505,6 +511,150 @@ def export_web_curves(results: dict, web_dir: Path) -> Path:
     return path
 
 
+#: Montaña de las defensas (diapositiva 16 de la presentación): el byte de la
+#: clave que se dibuja, con cuántas trazas de cada variante (las mismas, para
+#: que el azar llegue igual de alto en las tres), qué muestras y cuántas por
+#: columna. La ventana cubre las dos crestas del byte 0 en la variante base y
+#: la que queda en la barajada.
+DEFENSE_BYTE = 0
+DEFENSE_TRACES = 1000
+DEFENSE_WINDOW = (240, 1040)
+DEFENSE_GROUP = 4
+
+#: |ρ| que vale 255 en `nano-defensas.json`, por encima de todo lo que se dibuja.
+DEFENSE_SCALE = 0.6
+
+#: Trazas sueltas que acompañan a la montaña, y sus muestras: enseñan que con
+#: los retardos dejan de coincidir entre sí.
+DEFENSE_SAMPLE_TRACES = 6
+DEFENSE_SAMPLE_WINDOW = (300, 420)
+
+#: Tramo de la traza media de la base, ya pasada la S-box, con el que se mide
+#: cuánto se retrasa la variante barajada, y retraso máximo que se prueba.
+SHUFFLE_TAIL = (700, 1200)
+SHUFFLE_MAX_LAG = 290
+
+
+def leak_zones(base: campana.Campaign, shuffled: campana.Campaign) -> dict:
+    """En qué muestras pasan los 16 bytes por la S-box y por lo que viene detrás.
+
+    Sin contramedida, cada byte tiene dos crestas: la de su paso por la S-box y
+    otra cuando `ShiftRows` y `MixColumns` lo vuelven a cargar. El barajado borra
+    la primera y conserva la segunda, pero más tarde, porque su bucle de
+    `SubBytes` tarda más. El retraso se mide con las trazas medias, sin mirar la
+    clave, y tiene que ser el mismo que separa la segunda cresta de las dos
+    variantes en cada uno de los 16 bytes. Si no lo es, no son la misma
+    operación y la función falla, para que nadie dibuje unas zonas inventadas.
+    """
+    first, second = base.traces.astype(np.float64), shuffled.traces.astype(np.float64)
+    start, stop = SHUFFLE_TAIL
+    tail, other = first.mean(axis=0)[start:stop], second.mean(axis=0)
+    lags = range(min(SHUFFLE_MAX_LAG, len(other) - stop) + 1)
+    shift = max(lags, key=lambda lag: np.corrcoef(tail, other[start + lag:stop + lag])[0, 1])
+
+    box = np.asarray(aes.SBOX, dtype=np.uint8)
+    rho_base = _correct_correlation(first, box[base.plaintexts ^ base.key])
+    rho_shuffled = _correct_correlation(second, box[shuffled.plaintexts ^ shuffled.key])
+    late = rho_shuffled.argmax(axis=1)               # la cresta que sobrevive al barajado
+    limit = int(late.min()) - shift                  # en la base, la primera de esas crestas
+    early = rho_base[:, :limit].argmax(axis=1)       # el paso de cada byte por la S-box
+    again = limit + rho_base[:, limit:].argmax(axis=1)
+    if not np.array_equal(late - again, np.full(16, shift)):
+        raise ValueError("la segunda cresta no se retrasa lo mismo en los 16 bytes: "
+                         f"{(late - again).tolist()} y la traza media, {shift}")
+    # La frontera va a medio camino entre la última cresta de la S-box y la
+    # primera de las mezclas; por fuera, las zonas acaban en sus crestas.
+    border = (int(early.max()) + int(again.min())) // 2
+    begin, end = int(early.min()), int(again.max())
+    return {
+        "desfase": int(shift),
+        "cm-base": {"sbox": [begin, border], "mezclas": [border, end],
+                    "crestas": [int(early[DEFENSE_BYTE]), int(again[DEFENSE_BYTE])]},
+        "cm-barajado": {"sbox": [begin, border + shift], "mezclas": [border + shift, end + shift],
+                        "crestas": [int(late[DEFENSE_BYTE])]},
+    }
+
+
+def defense_surface(data: campana.Campaign, byte: int = DEFENSE_BYTE) -> dict:
+    """|ρ(k, t)| de los 256 candidatos de un byte, para dibujarla como montaña.
+
+    Usa las `DEFENSE_TRACES` primeras trazas. `rho` es la matriz de las muestras
+    de `DEFENSE_WINDOW`, reducida al máximo de cada grupo de `DEFENSE_GROUP`
+    muestras (un pico de una sola muestra no se pierde). Los números salen de
+    la matriz sin reducir. El puesto se da también con todas las muestras
+    guardadas, para que una variante no parezca protegida solo porque su fuga
+    quede fuera de la ventana que se dibuja.
+    """
+    traces = data.traces[:DEFENSE_TRACES].astype(np.float64)
+    hypotheses = attacks.first_round_hypotheses(data.plaintexts[:DEFENSE_TRACES])[:, byte]
+    rho = np.abs(pearson_correlation(attacks.hamming_weight(hypotheses).astype(np.float64), traces))
+    key = int(data.key[byte])
+
+    def rank(matrix: np.ndarray) -> int:
+        peaks = matrix.max(axis=1)
+        return int((np.delete(peaks, key) >= peaks[key]).sum()) + 1
+
+    start, stop = DEFENSE_WINDOW
+    window = rho[:, start:stop]
+    columns = window.reshape(len(window), -1, DEFENSE_GROUP).max(axis=2)
+    if columns.max() > DEFENSE_SCALE:
+        raise ValueError(f"|ρ| llega a {columns.max():.3f}, por encima de DEFENSE_SCALE")
+    return {
+        "rho": columns,
+        "correcto": float(window[key].max()),
+        "muestra": start + int(window[key].argmax()),
+        "mejor_falso": float(np.delete(window, key, axis=0).max()),
+        "puesto": rank(window),
+        "puesto_todas_las_muestras": rank(rho),
+        "muestras_guardadas": int(rho.shape[1]),
+    }
+
+
+def export_web_defenses(datasets: dict, web_dir: Path) -> Path:
+    """La misma montaña en las tres variantes, en JSON, para la presentación.
+
+    Cada superficie va en base64, con un byte por valor (255 vale
+    `DEFENSE_SCALE`): filas de 256 candidatos y una columna por grupo de
+    muestras. Es toda la resolución que se ve en pantalla.
+    """
+    zones = leak_zones(datasets["cm-base"], datasets["cm-barajado"])
+    start, stop = DEFENSE_SAMPLE_WINDOW
+    variants = {}
+    for name, data in datasets.items():
+        surface = defense_surface(data)
+        quantized = np.rint(surface.pop("rho") / DEFENSE_SCALE * 255).astype(np.uint8)
+        codes = np.rint((data.traces[:DEFENSE_SAMPLE_TRACES, start:stop].astype(np.float64) + 0.5) * 256)
+        variants[name] = {
+            "origen": CAMPAIGNS[name],
+            **{k: round(v, 4) if isinstance(v, float) else v for k, v in surface.items()},
+            "zonas": zones.get(name),
+            "trazas": codes.astype(int).tolist(),
+            "rho": base64.b64encode(quantized.tobytes()).decode("ascii"),
+        }
+    payload = {
+        "synthetic": False,
+        "meta": {
+            "byte": DEFENSE_BYTE,
+            "clave": int(datasets["cm-base"].key[DEFENSE_BYTE]),
+            "trazas": DEFENSE_TRACES,
+            "muestras": list(DEFENSE_WINDOW),
+            "muestras_por_columna": DEFENSE_GROUP,
+            "columnas": (DEFENSE_WINDOW[1] - DEFENSE_WINDOW[0]) // DEFENSE_GROUP,
+            "escala": DEFENSE_SCALE,
+            "desfase_barajado": zones["desfase"],
+            "muestras_trazas": list(DEFENSE_SAMPLE_WINDOW),
+            "unidades": "rho: máximo de |ρ| de cada grupo de muestras, 256 filas × columnas, un byte por "
+                        "valor en base64 (255 = escala); trazas: códigos del ADC de 8 bits (0 a 255)",
+            "instrumento": "ChipWhisperer-Nano, 7,5 MHz, una muestra por ciclo",
+        },
+        "variantes": variants,
+    }
+    web_dir.mkdir(parents=True, exist_ok=True)
+    path = web_dir / "nano-defensas.json"
+    path.write_text(json.dumps(payload, separators=(",", ":"), ensure_ascii=False) + "\n")
+    return path
+
+
 # ─────────────────────────────── Macros de LaTeX ────────────────────────
 # La memoria no escribe los números de las medidas a mano: el capítulo 4 cita
 # estas macros, que salen de `analisis/salida/reales.json`. El fichero se
@@ -681,6 +831,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="solo escribe el .tex de macros, a partir del JSON existente")
     parser.add_argument("--solo-web", action="store_true",
                         help="solo escribe los datos de la web, a partir de datos/ y del JSON existente")
+    parser.add_argument("--solo-defensas", action="store_true",
+                        help="solo escribe nano-defensas.json, a partir de datos/ (sin el JSON de resultados)")
     args = parser.parse_args(argv)
     if args.rapido:
         # Con 10 ordenaciones no se pisan las figuras, los datos de la web, las
@@ -709,6 +861,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Macros: {args.macros}")
         return 0
 
+    # La montaña de las defensas solo necesita las campañas versionadas.
+    if args.solo_defensas:
+        print(f"Web: {export_web_defenses({name: _load(name) for name, _, _ in VARIANTS}, args.web)}")
+        return 0
+
     # Regenerar solo los datos de la web: las trazas salen de datos/ y las curvas
     # de éxito, del JSON ya calculado (repetir las ordenaciones tarda minutos).
     if args.solo_web:
@@ -717,6 +874,7 @@ def main(argv: list[str] | None = None) -> int:
         spa = _load("spa")
         for path in (export_web(_load("tinyaes"), args.web),
                      export_web_spa(spa, spa_analysis(spa), args.web),
+                     export_web_defenses({name: _load(name) for name, _, _ in VARIANTS}, args.web),
                      export_web_curves(json.loads(args.resultados.read_text()), args.web)):
             print(f"Web: {path}")
         return 0
@@ -771,6 +929,8 @@ def main(argv: list[str] | None = None) -> int:
                                      orderings)
         results[name]["curva"] = curves[name]
     written.append(figure_countermeasures(datasets, curves, args.figuras))
+    if len(datasets) == len(VARIANTS):
+        written.append(export_web_defenses(datasets, args.web))
 
     # La campaña completa con retardos no cabe en el repositorio: si está en
     # datos/brutos/, se ataca entera, que es la prueba de que el CPA ingenuo no

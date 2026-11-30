@@ -66,7 +66,7 @@ elige la clave, vota con el móvil y ve el resultado en la demo. Roberto explica
 | 13 | `por-dentro` | Qué acaba de pasar | → 3 veces (vídeo V3) | «¿Subirá la cresta?» | Roberto | 1 min 15 s | 14:05 |
 | 14 | `resultados` | ¿Cuántas trazas hicieron falta? | → 1 vez | Se resuelve la apuesta y vuelven las tiradas del juego | Roberto | 1 min 15 s | 15:20 |
 | 15 | `mapa` | El ataque es una cadena | → 1 vez | «Si fuerais el fabricante, ¿qué flecha cortaríais?» | Roberto | 50 s | 16:35 |
-| 16 | `contramedidas` | Defensas: esconder la trampa | → 1 vez | — | Roberto | 1 min 10 s | 17:25 |
+| 16 | `contramedidas` | Defensas: esconder la trampa | → 3 veces: barajar, esperas y las tres montañas juntas (opcional: girarla con el ratón) | — | Roberto | 1 min 10 s | 17:25 |
 | 17 | `conclusiones` | No rompe AES: rompe una implementación | — | Vuelta a la pregunta del principio | Roberto | 1 min | 18:35 |
 | 18 | `preguntas` | ¿Preguntas? | Número + Intro para un anexo | Preguntas y QR | Los cuatro: cada uno, las de su parte | lo que quede | 19:35 |
 | 19 a 24 | `anexo-*` | Hamming, captura, enmascaramiento, dispositivo real, AES por hardware y qué es el «parecido» | — | — | quien responda | solo si preguntan | — |
@@ -124,6 +124,10 @@ No se dice:
 - «Barajar es cambiar las monedas de sitio»: las monedas son candidatos, hipótesis del atacante, y el chip
   no las mueve. Lo que se baraja es el orden de los bytes: la trampa de cada uno solo asoma en una de cada
   16 tiradas.
+- Que la segunda cresta sigue «en su sitio»: con el orden barajado sale 192 muestras más tarde, porque
+  barajar lleva su tiempo. Sigue ahí porque cae en el mismo instante en todas las trazas.
+- Que lo que se ve entre dos montañas de la 16 es una medida. Las tres montañas sí lo son (byte 0, 1000
+  trazas de cada versión); al pasar de una a otra, la animación es solo una transición.
 - «Con 95, la mitad»: las cifras de la memoria son cotas (112 quiere decir entre 96 y 112). En la 14 solo
   sale 112, «9 de cada 10 repeticiones».
 - Que las medidas prueban «más unos, más corriente». Prueban que la corriente cambia con el número de
@@ -195,5 +199,5 @@ Para quien haga de público en un ensayo:
 | 4 | Porque con pocas medidas la suerte hace que cualquier candidato parezca bueno, como cualquier moneda puede parecer trucada con pocas tiradas. Solo al repetir mucho, la trampa sale de lo que puede hacer el azar | «Porque la placa mide mal» o «porque una traza no contiene la clave» |
 | 5 | La altura es cuánto se parece cada candidato al consumo en cada instante. El plano es lo que puede hacer el azar, hasta donde llega el falso con más suerte. Con más trazas baja el plano y la cresta del correcto no crece (hasta baja un poco: la suerte también la inflaba) | «La cresta del correcto crece con más trazas» |
 | 6 | Unas 100: con 112, 9 de cada 10 repeticiones sacan la clave entera. Son unos segundos de captura (unos 6 s para 112) | Dar el número de tiradas del juego como si fuera el del chip, o creer que hicieron falta 100 × 112 trazas |
-| 7 | Barajar cambia el orden de los bytes: la trampa de cada uno solo asoma en una de cada 16 tiradas, y cuesta más verla. Las esperas impiden saber cuándo mirar. Barajar solo multiplicó por 3,6 porque solo se barajó la S-box, y las mezclas siguientes vuelven a cargar cada byte en su sitio: la segunda cresta. Con esperas, 0 de 16 incluso con 20 000 trazas, pero sumando ventanas el atacante recupera 7 | «Barajar no sirve» o «las esperas hacen el chip invulnerable» |
+| 7 | Barajar cambia el orden de los bytes: la trampa de cada uno solo asoma en una de cada 16 tiradas, y cuesta más verla. Las esperas impiden saber cuándo mirar. Barajar solo multiplicó por 3,6 porque solo se barajó la S-box, y las mezclas siguientes vuelven a cargar cada byte en el mismo instante de todas las trazas: la segunda cresta. Con esperas, 0 de 16 incluso con 20 000 trazas, pero sumando ventanas el atacante recupera 7 | «Barajar no sirve» o «las esperas hacen el chip invulnerable» |
 | 8 | No: ataca una implementación que filtra por la corriente. Hace falta conocer los mensajes, medir el chip y muchos cifrados con la misma clave, del orden de cien | «AES ya no es seguro» |

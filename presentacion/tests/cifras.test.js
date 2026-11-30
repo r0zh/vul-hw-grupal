@@ -83,6 +83,36 @@ test('las cifras derivadas cuadran', () => {
   assert.ok(html.includes('La respuesta: unas 100 trazas.'));
 });
 
+test('las montañas de las defensas cuentan lo que dice la diapositiva', () => {
+  // Cada superficie de nano-defensas.json va en base64, con un byte por valor (255 vale `escala`).
+  const { meta, variantes } = data('nano-defensas.json');
+  const [from] = meta.muestras, per = meta.muestras_por_columna;
+  const row = (name) => {
+    const bytes = Buffer.from(variantes[name].rho, 'base64');
+    assert.equal(bytes.length, 256 * meta.columnas, `${name}: faltan valores`);
+    return [...bytes.subarray(meta.clave * meta.columnas, (meta.clave + 1) * meta.columnas)].map((b) => (b / 255) * meta.escala);
+  };
+  const peak = (values, [a, b]) => Math.max(...values.slice(Math.floor((a - from) / per), Math.floor((b - from) / per) + 1));
+  const base = row('cm-base'), shuffled = row('cm-barajado'), delayed = row('cm-retardos');
+  const chance = (name) => variantes[name].mejor_falso;
+  // Sin defensa, dos crestas: en la S-box y en las mezclas.
+  for (const zone of ['sbox', 'mezclas']) {
+    assert.ok(peak(base, variantes['cm-base'].zonas[zone]) > 2 * chance('cm-base'), `sin defensa, falta la cresta de ${zone}`);
+  }
+  // «La primera, hundida en el azar» y «La segunda sigue ahí», más tarde y a la vez en los 16 bytes (analisis/tests.py).
+  const zones = variantes['cm-barajado'].zonas;
+  assert.ok(peak(shuffled, zones.sbox) < chance('cm-barajado'), 'con el orden barajado, la primera cresta se sale del azar');
+  assert.ok(peak(shuffled, zones.mezclas) > 2 * chance('cm-barajado'), 'con el orden barajado, falta la segunda cresta');
+  assert.equal(zones.sbox[1] - variantes['cm-base'].zonas.sbox[1], meta.desfase_barajado);
+  // «El correcto, perdido entre los falsos», también con todas las muestras guardadas.
+  assert.ok(Math.max(...delayed) < chance('cm-retardos'), 'con las esperas, el correcto se sale del azar');
+  assert.ok(variantes['cm-retardos'].puesto_todas_las_muestras > 1);
+  // Lo que se dice si preguntan: el byte 0 y 1000 trazas de cada versión.
+  assert.equal(meta.byte, 0);
+  assert.ok(html.includes(`las tres montañas son del byte 0 con ${meta.trazas} trazas de cada versión`));
+  for (const { trazas } of Object.values(variantes)) assert.equal(trazas.length, 6, 'la figura enseña seis trazas');
+});
+
 test('el ejemplo de la fuga es el del FIPS-197', () => {
   // Notas de «El consumo depende de los datos»: 0x32 ⊕ 0x2b = 0x19 y SBox(0x19) = 0xd4, con cuatro unos.
   assert.equal(0x32 ^ 0x2b, 0x19);

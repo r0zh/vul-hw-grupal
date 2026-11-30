@@ -187,3 +187,36 @@ test('en el montaje, la mesa de laboratorio va antes que el vídeo y después lo
     assert.equal(side.includes(`<p data-solo="${k}">`), k >= wait, `frase bajo el recuadro en el paso ${k}`);
   }
 });
+
+// ── Las escenas 3D del cierre (js/escenas/estudio.js) ──
+
+const readFile = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+// Pasos de la escena, rótulos que sabe colocar y rótulos y opciones que trae la diapositiva.
+function closingScene(slideId, name) {
+  const slide = slides.find((s) => s.attrs.id === slideId);
+  const body = withoutNotes(slide.body);
+  const block = body.match(new RegExp(`<div class="escena ${name}"[^>]*>[\\s\\S]*?</div>`))?.[0] ?? '';
+  const scene = readFile(`js/escenas/${name}.js`);
+  return {
+    body,
+    steps: Number(slide.attrs['data-pasos'] ?? 0),
+    sceneSteps: Number(scene.match(/^const STEPS = (\d+);/m)?.[1]),
+    known: [...scene.matchAll(/^  \{ id: '(\w+)', steps:/gm)].map((m) => m[1]).sort(),
+    labels: [...block.matchAll(/<template data-etiqueta="(\w+)">/g)].map((m) => m[1]).sort(),
+    options: JSON.parse(block.match(/data-opciones='([^']+)'/)?.[1] ?? '{}'),
+    block,
+  };
+}
+
+test('en las defensas, cada montaña cae sobre su tarjeta', () => {
+  const { body, steps, sceneSteps, known, labels, options, block } = closingScene('contramedidas', 'defensas');
+  assert.match(block, /data-modulo="js\/figuras\/defensas\.js"[^>]*data-3d/);
+  assert.equal(steps, sceneSteps - 1, 'data-pasos no es el número de pasos de js/escenas/defensas.js');
+  assert.deepEqual(labels, known, 'los rótulos de la diapositiva no son los de la escena');
+  // La distancia entre montañas es la que hay entre los centros de las tarjetas.
+  const css = readFile('css/deck.css');
+  const gap = Number(css.match(/\.medidas \{[^}]*repeat\(3, 1fr\); gap: (\d+)px/)?.[1]);
+  const card = (1920 - 2 * 120 - 2 * gap) / 3;
+  assert.ok(Math.abs(options.separacion - (card + gap)) < 1, `separacion es ${options.separacion} y las tarjetas están a ${card + gap} px`);
+  assert.equal((body.match(/<li class="panel" data-paso="\d">/g) ?? []).length, 3, 'una tarjeta por montaña');
+});

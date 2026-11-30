@@ -26,10 +26,14 @@ Cubren lo que puede invalidar el análisis en silencio:
 10. Los JSON que `reales.py` deja para la web: misma forma que los datos y los
     mismos números que los resultados.
 11. La medida de hasta dónde llega la fuga de la primera ronda (`leak_tail`).
+12. La montaña de las defensas de la presentación: las zonas de la traza salen
+    de las medidas y fallan si un byte no cuadra, y el JSON publicado es el que
+    dan las campañas versionadas.
 """
 
 from __future__ import annotations
 
+import base64
 import json
 import tempfile
 from pathlib import Path
@@ -602,6 +606,92 @@ def test_web_exports() -> None:
         assert curves["series"]["cm-retardos"]["n90"] is None, (
             "una variante que no recupera la clave debe quedar sin N para el 90 %"
         )
+
+
+def test_leak_zones_needs_the_same_delay_in_every_byte() -> None:
+    """`leak_zones` mide el retraso del barajado y no lo da si un byte no cuadra.
+
+    Se fabrican dos campañas. En la base cada byte fuga dos veces: en su paso
+    por la S-box y más tarde. La barajada es igual hasta la S-box, pierde la
+    primera fuga y lo demás le llega 40 muestras después. Las zonas tienen que
+    salir de esas posiciones y, si la fuga de un solo byte se mueve una muestra,
+    ya no es la misma operación: la función tiene que fallar.
+    """
+    rng = np.random.default_rng(83)
+    n_traces, n_samples, shift = 400, 1500, 40
+    key = rng.integers(0, 256, size=16, dtype=np.uint8)
+    early = 300 + 10 * np.arange(16)
+    again = 500 + 10 * np.arange(16)
+    pattern = rng.normal(0.0, 1.0, size=n_samples)
+    late_pattern = np.concatenate([pattern[:290], rng.normal(0.0, 1.0, size=shift), pattern[290:-shift]])
+
+    def build(mean: np.ndarray, leaks: list[np.ndarray]) -> campana.Campaign:
+        plaintexts = rng.integers(0, 256, size=(n_traces, 16), dtype=np.uint8)
+        weights = simulate.hamming_weight(np.asarray(aes.SBOX, dtype=np.uint8)[plaintexts ^ key])
+        traces = mean + rng.normal(0.0, 1.0, size=(n_traces, n_samples))
+        for samples in leaks:
+            traces[:, samples] += 0.8 * weights
+        return campana.Campaign(
+            traces=traces.astype(np.float32), plaintexts=plaintexts,
+            ciphertexts=np.zeros_like(plaintexts), key=key,
+        )
+
+    base = build(pattern, [early, again])
+    zones = reales.leak_zones(base, build(late_pattern, [again + shift]))
+    assert zones["desfase"] == shift, f"el retraso debería ser {shift}: {zones['desfase']}"
+    assert zones["cm-base"] == {"sbox": [300, 475], "mezclas": [475, 650], "crestas": [300, 500]}, (
+        f"las zonas de la base no son las fabricadas: {zones['cm-base']}"
+    )
+    assert zones["cm-barajado"] == {"sbox": [300, 515], "mezclas": [515, 690], "crestas": [540]}, (
+        f"las zonas de la barajada no son las fabricadas: {zones['cm-barajado']}"
+    )
+
+    moved = again + shift
+    moved[3] += 1
+    try:
+        reales.leak_zones(base, build(late_pattern, [moved]))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("con un byte fuera de sitio, leak_zones tendría que fallar")
+
+
+def test_defense_mountain_matches_the_campaigns() -> None:
+    """`web/data/nano-defensas.json` es lo que dan las campañas de `datos/`.
+
+    Se rehace el fichero y se compara con el publicado. Un redondeo distinto en
+    otro procesador puede mover un valor de la superficie en una unidad de 255,
+    pero nada más. Además, la superficie tiene que conservar el pico que dice el
+    texto: si se perdiera al agrupar muestras, la montaña enseñaría otra cosa.
+    """
+    published = json.loads((reales.REPO / "web" / "data" / "nano-defensas.json").read_text())
+    datasets = {name: reales._load(name) for name, _, _ in reales.VARIANTS}
+    with tempfile.TemporaryDirectory() as tmp:
+        rebuilt = json.loads(reales.export_web_defenses(datasets, Path(tmp)).read_text())
+    assert published["synthetic"] is False, "la montaña debe ir marcada como medida"
+    assert published["meta"] == rebuilt["meta"], "los metadatos no son los de las campañas"
+    assert list(published["variantes"]) == ["cm-base", "cm-barajado", "cm-retardos"]
+    meta = published["meta"]
+    shape = (256, meta["columnas"])
+    for name, variant in published["variantes"].items():
+        other = rebuilt["variantes"][name]
+        surface, expected = (
+            np.frombuffer(base64.b64decode(v["rho"]), dtype=np.uint8).reshape(shape).astype(int)
+            for v in (variant, other)
+        )
+        assert np.abs(surface - expected).max() <= 1, f"{name}: la superficie no es la de las medidas"
+        for field in ("origen", "muestra", "puesto", "puesto_todas_las_muestras",
+                      "muestras_guardadas", "zonas", "trazas"):
+            assert variant[field] == other[field], f"{name}: {field} no es el de las medidas"
+        for field in ("correcto", "mejor_falso"):
+            assert abs(variant[field] - other[field]) <= 2e-4, f"{name}: {field} no es el de las medidas"
+        peak = surface[meta["clave"]].max() / 255 * meta["escala"]
+        assert abs(peak - variant["correcto"]) <= meta["escala"] / 255, (
+            f"{name}: al agrupar muestras se pierde el pico del correcto"
+        )
+    # Lo que cuenta la diapositiva: la base y la barajada se atacan; los retardos, no.
+    ranks = [v["puesto_todas_las_muestras"] for v in published["variantes"].values()]
+    assert ranks[:2] == [1, 1] and ranks[2] > 1, f"puestos inesperados: {ranks}"
 
 
 def main() -> None:

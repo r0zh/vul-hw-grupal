@@ -231,7 +231,8 @@ Antes de clase, en el portátil que irá conectado (detalles en
   página abierta en el propio portátil) y cronometrar cuánto tarda la sala en llenar las casillas.
 - Comprobar las animaciones y los vídeos en el portátil de clase: solo se han probado con WebGL y
   decodificación por software, así que los 60 fps están sin medir. La mesa de laboratorio de la 4 es la
-  escena con más piezas y la única con sombras: es la primera que hay que mirar.
+  escena con más piezas, y las del cierre también llevan sombras (la de la 16 mueve unos 300 000
+  triángulos cuando salen las tres montañas): son las primeras que hay que mirar.
 - Tras tocar una diapositiva: `node --test 'presentacion/tests/*.test.js'` (cifras con su fuente, pasos, notas y
   poco texto) y, si se toca el servidor, `uv run python -m captura.vivo --comprobar`.
 
@@ -259,6 +260,34 @@ portátil salen trazas medidas con el Nano (`js/figuras/mesa.js` las lee de `web
   medidor (ADC) y de capturador a la vez.
 - **Sin WebGL** se queda el póster, la mesa entera (`img/escenas/mesa-paso1.png`); con movimiento
   reducido, la cámara salta de una vista a otra.
+
+## El cierre en 3D (diapositivas 14 a 17)
+
+Sus escenas comparten [`js/escenas/estudio.js`](js/escenas/estudio.js): la luz con su sombra, la cámara,
+los rótulos en HTML, las transiciones y el ciclo de vida que pide el motor. Solo dibujan cuando algo
+cambia, y con movimiento reducido pasan de un paso a otro sin transición.
+
+### 16 · Las tres montañas
+
+`js/figuras/defensas.js` monta `js/escenas/defensas.js` con las superficies de
+`web/data/nano-defensas.json`: |ρ(k, t)| del byte 0 con las 1000 primeras trazas de cada versión, que
+calcula `analisis/reales.py` (`--solo-defensas`). El plano es el mejor de los 255 falsos. Se puede girar
+con el ratón hasta que salen las tres, que van cada una sobre su tarjeta; al cambiar de paso vuelve a su
+sitio.
+
+| Paso | Qué se ve | Tarjeta |
+|---|---|---|
+| 0 | Sin defensa: las dos crestas del correcto salen del azar | 132 trazas |
+| 1 | Orden barajado: la primera se hunde (queda su silueta) y la segunda se desliza a la derecha mientras la franja de la S-box se alarga | ×3,6 |
+| 2 | Esperas al azar: no queda ninguna, y las seis trazas superpuestas dejan de coincidir | 0 de 16 |
+| 3 | Las tres montañas, cada una encima de su tarjeta, y «Ninguna es una garantía absoluta» | 7 de 16 con ventanas |
+
+- **Qué es medida y qué no.** En cada paso el bloque es una medida; entre dos pasos, una transición. De
+  la base al barajado no se funden las dos superficies sin más: cada instante va al suyo, según las zonas
+  del JSON (`leak_zones` en `analisis/reales.py`), y así la segunda cresta se ve moverse 192 muestras.
+- **Alineación.** `separacion`, en `data-opciones`, es la distancia entre los centros de las tarjetas;
+  `tests/diapositivas.test.js` la coteja con `css/deck.css`.
+- **Sin WebGL** se quedan el póster de las tres montañas (`img/escenas/defensas-paso3.png`) y las tarjetas.
 
 ## Vídeos path-traced
 
@@ -331,11 +360,11 @@ escena no se monta o no llega a `data-ready`, porque el PDF tendría un hueco; c
 | `js/deck.js` | Motor: escenario de 1920×1080, pasos, teclado, montaje de las escenas y canal con las notas |
 | `js/paleta.js` | Colores compartidos con las escenas 3D |
 | `js/demo.js`, `js/cpa-worker.js` | La demo y su CPA (el de `web/js/model/cpa.js`) |
-| `js/escenas/` | Escenas 3D: `monedas` (las diez monedas de 1 € del juego), `placa` (la CW1101), `byte` (XOR, S-box y número de unos), `cascada` (la traza en sus diez rondas), `mesa` (la mesa de laboratorio equivalente al Nano) y `montana` (\|ρ(k, t)\| de los 256 candidatos) |
-| `js/figuras/` | Lo que monta cada diapositiva: el juego (`juego-monedas.js`), los vídeos (`cine-v2.js` y `cine-v3.js`), la placa 3D (`placa.js`, también la de la portada), las escenas con sus datos (`mesa.js` pone trazas medidas en las pantallas de la mesa) y las figuras 2D (nube, curvas, cifras, marcador, clave, apuesta y el recuerdo del juego) |
+| `js/escenas/` | Escenas 3D: `monedas` (las diez monedas de 1 € del juego), `placa` (la CW1101), `byte` (XOR, S-box y número de unos), `cascada` (la traza en sus diez rondas), `mesa` (la mesa de laboratorio equivalente al Nano), `montana` (\|ρ(k, t)\| de los 256 candidatos) y `defensas` (esa montaña en las tres versiones de la contramedida). `estudio.js` es lo que comparten las [escenas del cierre](#el-cierre-en-3d-diapositivas-14-a-17) |
+| `js/figuras/` | Lo que monta cada diapositiva: el juego (`juego-monedas.js`), los vídeos (`cine-v2.js` y `cine-v3.js`), la placa 3D (`placa.js`, también la de la portada), las escenas con sus datos (`mesa.js` pone trazas medidas en las pantallas de la mesa y `defensas.js`, las tres montañas) y las figuras 2D (nube, curvas, cifras, marcador, clave, apuesta y el recuerdo del juego) |
 | `video/` | Los vídeos path-traced V2 y V3, con sus anclas y cifras (unos 9 MB) |
 | `img/cine/` | Fotos fijas de los vídeos, al doble del contenedor: respaldo, movimiento reducido y PDF |
-| `img/escenas/` | Pósteres de las escenas, 1600×900 (el de la mesa, 1800×720, como su contenedor) |
+| `img/escenas/` | Pósteres de las escenas, 1600×900 (el de la mesa, 1800×720, y el de las defensas, 1920×542, como sus contenedores) |
 | `scripts/` | `exportar.mjs` (PDF), `capturas.mjs` (capturas para revisar) y `poster.html` (saca un póster) |
 | `tests/` | Cifras frente a la memoria y `web/data`, y estructura de las diapositivas |
 | `cine/` | Vídeos path-traced con Cook en una GPU de RunPod: guion, planos, render, codificación y el pod ([`cine/GUION.md`](cine/GUION.md) y [`cine/pod/LEEME.md`](cine/pod/LEEME.md)) |
@@ -362,3 +391,5 @@ Si se cambia una escena, se rehacen sus pósteres desde su modo estático:
 `/presentacion/scripts/poster.html?m=figuras/spa.js&step=3` (o `?m=escenas/monedas.js&step=0` para el
 juego) capturado a 1600×900 con `scripts/capturas.mjs`, esperando a `#escena[data-ready]`. El de la mesa
 se saca con la forma de su contenedor: `?m=figuras/mesa.js&step=1&w=1800&h=720`, capturado a 1800×720.
+El de las defensas lleva además sus `data-opciones`:
+`?m=figuras/defensas.js&step=3&w=1920&h=542&opciones={"separacion":569}`.

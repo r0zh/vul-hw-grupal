@@ -593,28 +593,50 @@
   </section>
 
   <!-- 16 · Contramedidas: lo medido (las familias están en el mapa, la 15) -->
-  <section class="diapo contramedidas" id="contramedidas" data-titulo="Defensas: esconder la trampa" data-seccion="Defensas" data-pasos="1">
+  <section class="diapo contramedidas" id="contramedidas" data-titulo="Defensas: esconder la trampa" data-seccion="Defensas" data-pasos="3">
     <div class="cabecera">
       <h2 class="titulo">Defensas: esconder la trampa</h2>
       <p class="lede">Ocultar, medido en nuestra placa.</p>
     </div>
-    <div class="medido">
-      <div class="cuerpo">
-        <div class="escena panel curvas" data-modulo="js/figuras/curvas.js" data-opciones='{"series":["cm-base","cm-barajado","cm-retardos"],"nombres":{"cm-base":"sin defensa (AES propio)","cm-barajado":"orden barajado","cm-retardos":"esperas al azar"}}'></div>
-        <ul class="medidas">
-          <li><b>×<span data-cifra="realShuffleFactor">3,6</span></b><span>trazas al barajar: <span data-cifra="realShuffleTracesNinety">475</span> en vez de <span data-cifra="realBaseTracesNinety">132</span></span></li>
-          <li><b><span data-cifra="realDelayBytes">0</span> de 16</b><span>bytes con esperas al azar, ni con <span data-cifra="realDelayFullTraces">20&#8239;000</span> trazas</span></li>
-          <li><b><span data-cifra="realWindowWideBytes">7</span> de 16</b><span>si el atacante suma ventanas de <span data-cifra="realWindowWide">300</span> muestras</span></li>
-        </ul>
-      </div>
+    <!-- La montaña del byte 0 en las tres versiones, medida con las mismas trazas (web/data/nano-defensas.json). -->
+    <div class="escena defensas" data-modulo="js/figuras/defensas.js" data-opciones='{"separacion":569}' data-3d>
+      <img class="poster" src="img/escenas/defensas-paso3.png" alt="">
+      <template data-etiqueta="cresta1">1.ª cresta: la S-box</template>
+      <template data-etiqueta="cresta2">2.ª cresta: el mismo byte, otra vez</template>
+      <template data-etiqueta="azar">lo que puede hacer el azar</template>
+      <template data-etiqueta="hundida">La primera, hundida en el azar</template>
+      <template data-etiqueta="sigue">La segunda sigue ahí</template>
+      <template data-etiqueta="perdido">El correcto, perdido entre los falsos</template>
+      <template data-etiqueta="sbox">S-box</template>
+      <template data-etiqueta="mezclas">más mezclas</template>
+      <template data-etiqueta="tiempo">tiempo</template>
     </div>
-    <p class="garantia" data-paso="1">Ninguna es una garantía absoluta: encarecen el ataque.</p>
+    <p class="garantia" data-paso="3">Ninguna es una garantía absoluta: encarecen el ataque.</p>
+    <!-- Cada tarjeta queda debajo de su montaña cuando salen las tres (paso 3). -->
+    <ul class="medidas">
+      <li class="panel" data-paso="0">
+        <h3>Sin defensa</h3>
+        <div class="medida"><b><span data-cifra="realBaseTracesNinety">132</span></b><span>trazas, al menos 9 de cada 10 veces</span></div>
+        <span class="crestas">Dos crestas</span>
+      </li>
+      <li class="panel" data-paso="1">
+        <h3>Orden barajado</h3>
+        <div class="medida"><b>×<span data-cifra="realShuffleFactor">3,6</span></b><span>trazas: <span data-cifra="realShuffleTracesNinety">475</span> en vez de <span data-cifra="realBaseTracesNinety">132</span></span></div>
+        <span class="crestas">Queda la segunda cresta</span>
+      </li>
+      <li class="panel" data-paso="2">
+        <h3>Esperas al azar</h3>
+        <div class="medida"><b><span data-cifra="realDelayBytes">0</span> de 16</b><span>bytes, ni con <span data-cifra="realDelayFullTraces">20&#8239;000</span> trazas</span></div>
+        <div class="medida ok" data-paso="3"><b><span data-cifra="realWindowWideBytes">7</span> de 16</b><span>sumando ventanas de <span data-cifra="realWindowWide">300</span> muestras</span></div>
+      </li>
+    </ul>
     <aside class="notas" data-quien="Roberto" data-tiempo="1 min 10 s">
       <ul>
-        <li>Ocultar tiene dos formas. Barajar cambia en cada cifrado el orden en que pasan los 16 bytes por la S-box: en el instante que miras, la trampa de tu byte solo actúa en una de cada 16 tiradas, y no sabes en cuáles. Las esperas al azar mueven todo en el tiempo: no sabes cuándo mirar.</li>
-        <li>Lo medido, con un AES propio en tres versiones; su referencia sin defensa es <span data-cifra="realBaseTracesNinety">132</span> trazas. En teoría, barajar 16 bytes pediría unas 256 veces más trazas; medimos solo <span data-cifra="realShuffleFactor">3,6</span> veces más (<span data-cifra="realShuffleTracesNinety">475</span>), porque solo barajamos la S-box: las mezclas siguientes vuelven a cargar cada byte en su sitio de siempre, la segunda cresta de la montaña, y por ahí lo seguimos viendo.</li>
-        <li>Esperas al azar: <span data-cifra="realDelayBytes">0</span> de 16 bytes, ni con <span data-cifra="realDelayFullTraces">20&#8239;000</span> trazas. Pero si el atacante suma ventanas de <span data-cifra="realWindowWide">300</span> muestras, como una foto de exposición larga, recupera <span data-cifra="realWindowWideBytes">7</span> de 16.</li>
-        <li>Pulsar → «Ninguna es una garantía absoluta: encarecen el ataque». Nuestro generador de azar tiene semilla fija: sirve para medir, no para proteger.</li>
+        <li>«La montaña de antes, con un AES nuestro en tres versiones. Sin defensa, el byte se delata dos veces: al pasar por la S-box y cuando las mezclas lo vuelven a cargar.» Su referencia son <span data-cifra="realBaseTracesNinety">132</span> trazas. La montaña se puede girar con el ratón.</li>
+        <li>Pulsar → barajar: en cada cifrado, los 16 bytes pasan por la S-box en otro orden. En el instante que miras, la trampa de tu byte solo actúa en una de cada 16 tiradas, y no sabes en cuáles: la primera cresta se hunde en el azar. En teoría pediría unas 256 veces más trazas; medimos solo <span data-cifra="realShuffleFactor">3,6</span> veces más (<span data-cifra="realShuffleTracesNinety">475</span>), porque solo barajamos la S-box y las mezclas siguen en orden: la segunda cresta cae en el mismo instante en todas las trazas. Sale más tarde que sin defensa (la franja azul se alarga) porque barajar lleva su tiempo, siempre el mismo.</li>
+        <li>Pulsar → esperas al azar: mirad las seis trazas, ya no coinciden. No sabes cuándo mirar y no queda ninguna cresta: <span data-cifra="realDelayBytes">0</span> de 16 bytes, ni con <span data-cifra="realDelayFullTraces">20&#8239;000</span> trazas.</li>
+        <li>Pulsar → las tres juntas. Si el atacante suma ventanas de <span data-cifra="realWindowWide">300</span> muestras de esas <span data-cifra="realDelayFullTraces">20&#8239;000</span>, como una foto de exposición larga, recupera <span data-cifra="realWindowWideBytes">7</span> de 16. «Ninguna es una garantía absoluta: encarecen el ataque.»</li>
+        <li>Si preguntan: las tres montañas son del byte 0 con 1000 trazas de cada versión, y al pasar de una a otra la animación es una transición, no una medida. Nuestro generador de azar tiene semilla fija: sirve para medir, no para proteger.</li>
       </ul>
     </aside>
   </section>

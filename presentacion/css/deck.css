@@ -733,16 +733,32 @@ sup { font-size: .6em; line-height: 0; }
 .mapa-svg .caja-ok { fill: var(--c-ok-suave); stroke: var(--c-ok); stroke-width: 2.5; }
 .mapa-svg .t-ok { fill: var(--c-ok); }
 
-/* 16 · Contramedidas */
-.contramedidas { gap: 32px; }
-.medido { flex: 1; display: flex; flex-direction: column; gap: 16px; min-height: 0; }
-.medido-titulo { font-size: 30px !important; font-weight: 600 !important; color: var(--c-acento); letter-spacing: -.015em !important; }
-.contramedidas .cuerpo { flex: 1; display: grid; grid-template-columns: 1fr 560px; gap: 48px; min-height: 0; }
-.medidas { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 28px; justify-content: center; }
-.medidas li { display: flex; flex-direction: column; gap: 4px; }
-.medidas b { font-size: 64px; line-height: 1; font-weight: 650; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
-.medidas li > span { font-size: 26px; color: var(--c-tenue); line-height: 1.3; }
-.garantia { font-size: 34px !important; font-weight: 650; letter-spacing: -.02em; }
+/* 16 · Contramedidas: la montaña a todo el ancho y, debajo, una tarjeta por versión, cada una bajo la suya */
+.contramedidas { gap: 0; padding-bottom: 104px; }
+.contramedidas .cabecera { gap: 14px; }
+/* A todo el ancho: al alejarse la cámara, las otras montañas entran desde el borde de la diapositiva. */
+.escena.defensas { flex: 1; margin: -36px -120px 8px; }
+.seis-trazas { position: absolute; top: -104px; right: 120px; width: 428px; margin: 0; padding: 18px 24px 16px; display: flex; flex-direction: column; gap: 8px; opacity: 0; transition: opacity .4s var(--ease); pointer-events: none; }
+.seis-trazas.visible { opacity: 1; }
+.seis-trazas figcaption { font-size: 24px; font-weight: 500; color: var(--c-eje); }
+.seis-trazas svg { width: 100%; height: auto; display: block; overflow: visible; }
+.seis-trazas path { fill: none; stroke: var(--c-acento); stroke-width: 2; stroke-linejoin: round; stroke-opacity: .5; }
+.seis-trazas p { display: grid; font-size: 28px; font-weight: 650; letter-spacing: -.015em; }
+.seis-trazas p > * { grid-area: 1 / 1; }
+.seis-trazas [data-version] { opacity: 0; transition: opacity .45s var(--ease); }
+.seis-trazas [data-version].visible { opacity: 1; }
+.contramedidas .garantia { position: absolute; left: 120px; right: 120px; top: 300px; text-align: center; font-size: 46px; line-height: 1.15; font-weight: 650; letter-spacing: -.025em; pointer-events: none; }
+.medidas { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+.medidas li { display: flex; flex-direction: column; gap: 8px; min-height: 222px; padding: 18px 28px 20px; }
+.medidas h3 { font-size: 28px; letter-spacing: -.015em; color: var(--c-tenue); }
+.medida { display: flex; align-items: center; gap: 20px; }
+.medida b { flex: none; font-size: 56px; line-height: 1; font-weight: 650; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.medida > span { font-size: 25px; line-height: 1.25; color: var(--c-tenue); text-wrap: balance; }
+/* Qué se ve en su montaña, al pie de la tarjeta. */
+.medidas .crestas { margin-top: auto; font-size: 28px; line-height: 1.25; letter-spacing: -.015em; font-weight: 600; }
+.medida.ok b { color: var(--c-ok); }
+/* La tarjeta de la versión que se está viendo destaca sobre las de antes; con las tres montañas, todas por igual. */
+.contramedidas:not(:has(.garantia.visible)) .medidas > li.visible:has(~ li.visible) { opacity: .5; }
 
 /* 16 · Conclusiones */
 .conclusiones .cuerpo { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-content: center; padding-bottom: 48px; }
