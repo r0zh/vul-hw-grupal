@@ -42,10 +42,10 @@ moneda trucada destaca tras muchas tiradas.
 
 ### Del montaje a la apuesta
 
-Brian enseña la placa y la traza que se midió con ella. Al reconocer las rondas en la señal, la
-clase ya tiene un motivo para mirar la primera y seguir un byte. Alberto retoma el ejemplo,
-muestra la comparación con las medidas y vuelve al juego de las monedas. Después la clase elige la clave,
-vota con el móvil y ve el resultado en la demo.
+Juan Diego enseña la placa y cómo se mide con ella. Brian enseña la traza: al reconocer las rondas en la
+señal, la clase ya tiene un motivo para mirar la primera y seguir un byte. Brian retoma el ejemplo,
+muestra la comparación con las medidas y vuelve al juego de las monedas. Después, con Alberto, la clase
+elige la clave, vota con el móvil y ve el resultado en la demo. Roberto explica qué acaba de pasar.
 
 ## 2. Orden, tiempos y qué se pulsa
 
@@ -54,26 +54,27 @@ vota con el móvil y ve el resultado en la demo.
 | 1 | `portada` | Leer una clave AES en el consumo | Opcional: arrastrar la placa 3D, que gira sola, para darle la vuelta, también por debajo (la rueda la acerca), y decir «la placa es nuestro modelo 3D: la podemos girar y ver por debajo» | — | Juan Diego | 30 s | 0:00 |
 | 2 | `juego` | Una de estas monedas está trucada | «Tirar», «Seguir tirando» y «Parar», tocar la moneda que dice la sala y «Comprobar»; ↻ para otra partida | La sala dice la letra. Al cerrar, Juan Diego pregunta si el consumo de un chip puede delatar su clave | Juan Diego | 2 min 20 s | 0:30 |
 | 3 | `indice` | De la fuga a la clave | — | — | Juan Diego | 20 s | 2:50 |
-| 4 | `montaje` | Lo que medimos | → 7 veces: la mesa de laboratorio en 3D (el chip solo, la mesa entera y la placa delante) y después el vídeo V2, con la mesa en un recuadro | «¿Con qué aparato la veríais?»; la placa de verdad, en la mano | Brian | 1 min 40 s | 3:10 |
+| 4 | `montaje` | Lo que medimos | → 7 veces: la mesa de laboratorio en 3D (el chip solo, la mesa entera y la placa delante) y después el vídeo V2, con la mesa en un recuadro | «¿Con qué aparato la veríais?»; la placa de verdad, en la mano | Juan Diego | 1 min 40 s | 3:10 |
 | 5 | `spa` | Ver las rondas sin saber nada | → 3 veces | — | Brian | 50 s | 4:50 |
 | 6 | `punto-de-ataque` | El punto débil: la primera ronda | → 1 vez | — | Brian | 50 s | 5:40 |
 | 7 | `fuga` | El consumo depende de los datos | → 4 veces | «¿Qué gasta más, ceros o unos?» | Brian | 1 min 15 s | 6:30 |
-| 8 | `dpa-cpa` | Así se nota el candidato correcto | → 1 vez | «¿Cambian las medidas?» | Alberto | 1 min | 7:45 |
-| 9 | `puente` | En el juego → en el ataque | — | — | Alberto | 50 s | 8:45 |
+| 8 | `dpa-cpa` | Así se nota el candidato correcto | → 1 vez | «¿Cambian las medidas?» | Brian | 1 min | 7:45 |
+| 9 | `puente` | En el juego → en el ataque | — | — | Brian | 50 s | 8:45 |
 | 10 | `pregunta` | La clave la elegís vosotros | «Guardar en el chip» cuando se llenen las casillas (sin red: «Sin móviles: una palabra») | Cada móvil elige un byte; mientras esperan, Alberto plantea la apuesta | Alberto | 1 min 20 s | 9:35 |
 | 11 | `apuesta` | ¿Cuántas trazas harán falta? | La opción más votada | Los móviles apuestan (o manos): ¿más o menos que vuestras tiradas? | Alberto | 40 s | 10:55 |
 | 12 | `demo` | En directo | «Capturar» | «Avisad del primer verde»; al acabar, los móviles en verde | Alberto | 2 min 30 s | 11:35 |
-| 13 | `por-dentro` | Qué acaba de pasar | → 3 veces (vídeo V3) | «¿Subirá la cresta?» | Alberto | 1 min 15 s | 14:05 |
+| 13 | `por-dentro` | Qué acaba de pasar | → 3 veces (vídeo V3) | «¿Subirá la cresta?» | Roberto | 1 min 15 s | 14:05 |
 | 14 | `resultados` | ¿Cuántas trazas hicieron falta? | → 1 vez | Se resuelve la apuesta y vuelven las tiradas del juego | Roberto | 1 min 15 s | 15:20 |
 | 15 | `mapa` | El ataque es una cadena | → 1 vez | «Si fuerais el fabricante, ¿qué flecha cortaríais?» | Roberto | 50 s | 16:35 |
 | 16 | `contramedidas` | Defensas: esconder la trampa | → 1 vez | — | Roberto | 1 min 10 s | 17:25 |
 | 17 | `conclusiones` | No rompe AES: rompe una implementación | — | Vuelta a la pregunta del principio | Roberto | 1 min | 18:35 |
-| 18 | `preguntas` | ¿Preguntas? | Número + Intro para un anexo | Preguntas y QR | Roberto | lo que quede | 19:35 |
+| 18 | `preguntas` | ¿Preguntas? | Número + Intro para un anexo | Preguntas y QR | Los cuatro: cada uno, las de su parte | lo que quede | 19:35 |
 | 19 a 24 | `anexo-*` | Hamming, captura, enmascaramiento, dispositivo real, AES por hardware y qué es el «parecido» | — | — | quien responda | solo si preguntan | — |
 
 Son 17 min 5 s más 2 min 30 s de demo (19 min 35 s), para un hueco de unos 25 min por grupo contando
-las preguntas (tres grupos en hora y media). Juan Diego habla 3 min 10 s, Brian 4 min 35 s, Alberto
-7 min 35 s con la demo y Roberto 4 min 15 s más las preguntas.
+las preguntas (tres grupos en hora y media). Reparto acordado el 2026-11-30 para que sea equitativo:
+Juan Diego habla 4 min 50 s (1 a 4), Brian 4 min 45 s (5 a 9), Alberto 4 min 30 s con la demo (10 a 12)
+y Roberto 5 min 30 s (13 a 17). Las preguntas, cada uno las de su parte.
 
 **Si hay que recortar** (algo más de un minuto), por este orden:
 
