@@ -41,9 +41,9 @@ test('data-pasos cubre todos los data-paso y data-solo', () => {
 });
 
 test('el orden de las diapositivas es el del guion (NARRATIVA.md)', () => {
-  // El juego de las monedas va justo tras la portada; el puente juego → ataque, justo antes de la apuesta.
-  const order = ['portada', 'juego', 'pregunta', 'indice', 'montaje', 'spa', 'punto-de-ataque', 'fuga',
-    'dpa-cpa', 'puente', 'apuesta', 'demo', 'por-dentro', 'resultados', 'mapa', 'contramedidas', 'conclusiones', 'preguntas'];
+  // El juego de las monedas va justo tras la portada; el puente juego → ataque, antes de elegir la clave y votar.
+  const order = ['portada', 'juego', 'indice', 'montaje', 'spa', 'punto-de-ataque', 'fuga',
+    'dpa-cpa', 'puente', 'pregunta', 'apuesta', 'demo', 'por-dentro', 'resultados', 'mapa', 'contramedidas', 'conclusiones', 'preguntas'];
   assert.deepEqual(slides.slice(0, order.length).map((s) => s.attrs.id), order);
   const script = readFileSync(new URL('../NARRATIVA.md', import.meta.url), 'utf8');
   const schedule = [...script.matchAll(/^\| \d+ \| `([\w-]+)` \|/gm)].map((row) => row[1]);

@@ -8,7 +8,7 @@ que el piloto mida los reales (`cine/pod/LEEME.md`).
 Regla del guion: cada plano explica algo que dice la diapositiva. Lo que solo decora se queda
 fuera (§7).
 
-Desde la narrativa del juego de las monedas (`../NARRATIVA.md`), el montaje es la diapositiva 5 y la
+Desde la narrativa del juego de las monedas (`../NARRATIVA.md`), el montaje es la diapositiva 4 y la
 montaña la 13, y las etiquetas y las notas van en palabras sencillas: «parecido» por |ρ| y «lo que puede
 hacer el azar» por el mejor falso. Mandan los textos de `index.html`; las tablas de etiquetas y las
 notas de abajo son las del render.
@@ -18,7 +18,7 @@ notas de abajo son las del render.
 **V1 ya no está en el deck.** Se renderizó y se retiró el 2026-11-23: la portada usa la escena 3D en
 tiempo real (`js/figuras/placa.js`) porque deja girar la placa en cualquier dirección. Lo que este
 guion dice de V1 como vídeo de la portada (aquí y en §1, §2, §5, §6 y §8) queda como registro. Los números
-de diapositiva son también los de entonces: hoy «Lo que medimos» es la 5 y «Qué acaba de pasar», la 13.
+de diapositiva son también los de entonces: hoy «Lo que medimos» es la 4 y «Qué acaba de pasar», la 13.
 
 | Vídeo | Diapositiva | Qué explica | Formato | Fotogramas | spp | Coste (×3) |
 |---|---|---|---|---:|---:|---:|
@@ -206,7 +206,7 @@ Por qué brilla el oro: los pads ENIG son planos y horizontales, así que al gir
 no cambia. Brillan porque la caja principal está en la dirección especular. Los destellos que se
 mueven salen de las patas, los barriles de los taladros y la carcasa del USB-C.
 
-## 3. V2 «Anatomía de una traza» · diapositiva 8 (ahora 5, «montaje»)
+## 3. V2 «Anatomía de una traza» · diapositiva 8 (ahora 4, «montaje»)
 
 **Qué explica.** Qué es una traza, siguiendo la señal: la víctima cifra, su consumo pasa por el
 shunt, el ADC toma una muestra por ciclo y el capturador manda las muestras al PC. El último paso

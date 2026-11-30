@@ -44,7 +44,7 @@
       <ul>
         <li>Saludo y equipo. Frase de entrada: «Vamos a sacar la clave de un cifrado midiendo cuánta corriente gasta el chip, sin leer su memoria y sin romper AES. Pero antes, un juego.»</li>
         <li>La placa gira sola: es el modelo 3D en tiempo real. Decir «la placa es nuestro modelo 3D: la podemos girar y ver por debajo» y arrastrarla: se le da la vuelta en cualquier dirección, también por debajo para enseñar la cara de abajo, y con la rueda se acerca.</li>
-        <li>Reparto propuesto: Juan Diego, 1 a 4 con el juego y el QR (4 min 30 s); Brian, 5 a 8 (4 min 35 s); Alberto, 9 a 13 con la demo (6 min 15 s); Roberto, 14 a 18 y las preguntas (4 min 15 s).</li>
+        <li>Reparto: Juan Diego, 1 a 4 con el juego, el índice y el montaje (4 min 50 s); Brian, 5 a 9 (4 min 45 s); Alberto, 10 a 12 con la sala y la demo (4 min 30 s); Roberto, 13 a 17 (5 min 30 s). Las preguntas, cada uno las de su parte.</li>
         <li>Unos 19 min y medio con la demo, para un hueco de 25 con las preguntas. Si hay que recortar: el juego en una sola partida, el SPA en dos pasos y, del montaje, el vídeo con una frase por paso.</li>
       </ul>
     </aside>
@@ -56,72 +56,19 @@
     <div class="escena juego" data-modulo="js/figuras/juego-monedas.js" data-3d>
       <img class="poster" src="img/escenas/monedas-paso0.png" alt="">
     </div>
-    <aside class="notas" data-quien="Juan Diego" data-tiempo="2 min">
+    <aside class="notas" data-quien="Juan Diego" data-tiempo="2 min 20 s">
       <ul>
         <li>«Empezamos con un juego. Una de estas diez monedas está trucada: sale cara el 60 % de las veces y las otras, el 50 %. Ni nosotros sabemos cuál, la sortea el ordenador. Vamos a tirar hasta que alguien sepa decir con seguridad cuál es.»</li>
         <li>Pulsar «Tirar» una vez: «Con una tirada cada moneda está en 0 % o en 100 % de caras: cualquiera parece trucada. La franja azul es lo que puede hacer el azar.»</li>
         <li>Pulsar «Seguir tirando» y preguntar cada pocas tandas: «¿Alguien lo sabe ya? Decid una letra.» Si la dicen pronto: «¿Con seguridad? Mientras su barra siga dentro de la franja, no». Si insisten, «Parar», tocar esa moneda y «Comprobar»: si acierta, el juego dice «Acertado, pero con suerte»; si falla, «No era esa», y la ↻ de arriba a la derecha empieza otra partida.</li>
         <li>Cuando una barra se salga de la franja y se quede fuera: «Parar», tocar la moneda y «Comprobar». Leer en voz alta «¡Acertado con N tiradas!»: ese N vuelve en los resultados. Si una moneda normal se asoma un momento fuera, seguid tirando: la suerte la devuelve dentro y la trucada se queda fuera.</li>
         <li>La idea que tiene que quedar: con pocas tiradas la suerte tapa la trampa; con muchas la franja se estrecha y la trucada se sale. No se ha vuelto más tramposa: la suerte ya no la tapa. Las tiradas son simuladas.</li>
-        <li>Relevo a la siguiente: «¿Y qué tiene que ver esto con un chip?»</li>
+        <li>Señalar la moneda. «¿Podríamos descubrir la clave de un chip mirando cuánta corriente consume?» Esperar cinco segundos y escuchar una o dos respuestas antes de pasar al índice.</li>
       </ul>
     </aside>
   </section>
 
-  <!-- 3 · La pregunta y la clave del público -->
-  <section class="diapo pregunta" id="pregunta" data-titulo="¿Un chip puede chivarse de su clave?" data-seccion="">
-    <div class="cabecera">
-      <h2 class="titulo">¿Un chip puede chivarse de su clave?</h2>
-      <p class="lede">Sin leer su memoria y sin romper AES.</p>
-    </div>
-    <div class="escena clave" data-modulo="js/figuras/clave.js">
-      <!-- La sala (captura.vivo --sala): cada móvil elige un byte. Sin sala se queda el formulario de la palabra. -->
-      <div class="sala" hidden>
-        <figure class="sala-qr panel">
-          <img width="420" height="420" alt="Código QR de la página para elegir un byte de la clave">
-          <figcaption class="sala-url"></figcaption>
-        </figure>
-        <div class="sala-lado">
-          <p class="sala-titulo">Escanead y elegid un byte: entre todos, la clave del chip</p>
-          <ol class="sala-bytes" aria-hidden="true"></ol>
-          <p class="sala-cuenta" aria-live="polite"><b><span class="sala-n">0</span> de 16</b> bytes elegidos · <span class="sala-moviles">0 móviles conectados</span></p>
-          <div class="sala-acciones">
-            <button type="button" class="boton sala-cerrar">Guardar en el chip</button>
-            <button type="button" class="cambiar sala-palabra">Sin móviles: una palabra</button>
-          </div>
-        </div>
-      </div>
-      <form class="clave-form" autocomplete="off">
-        <label for="clave-campo">Elegid una palabra de hasta 16 letras: será la clave del chip</label>
-        <div class="clave-fila">
-          <div class="clave-campo">
-            <input id="clave-campo" name="clave" maxlength="16" spellcheck="false" autocapitalize="off" autocorrect="off" aria-describedby="clave-ayuda">
-            <span class="clave-cuenta" aria-live="polite"><span class="clave-n">0</span>/16</span>
-          </div>
-          <button type="submit" class="boton">Guardar en el chip</button>
-          <button type="button" class="cambiar clave-qr" hidden>Con móviles</button>
-        </div>
-        <span id="clave-ayuda" hidden>Las tildes y las eñes se quitan solas: la clave son bytes ASCII.</span>
-      </form>
-      <div class="clave-guardada" hidden>
-        <span class="puntos" aria-hidden="true"></span>
-        <span class="hecho"><span class="check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Guardada para el chip</span><span class="clave-origen"></span></span>
-        <button type="button" class="cambiar">Cambiar</button>
-      </div>
-    </div>
-    <aside class="notas" data-quien="Juan Diego" data-tiempo="1 min 40 s">
-      <ul>
-        <li>«Un chip que cifra tiene una trampa parecida: en cada cifrado se delata un poquito. ¿Puede chivarse de su clave?» Callar 5 s y recoger dos respuestas sin corregirlas: se resuelven al final.</li>
-        <li>Contexto, en una frase: es un ataque de canal lateral. No ataca las matemáticas del cifrado, sino lo que el chip deja escapar mientras trabaja: el tiempo que tarda, la corriente que gasta o lo que radia. Importa en cualquier aparato con una clave dentro que otro pueda tener en la mano y medir.</li>
-        <li>El truco, como un mago con una carta: «Necesitamos una clave y la vais a poner vosotros. Escanead el código: a cada móvil le toca uno de los 16 bytes. Elegid su valor, de 00 a FF, y no se lo enseñéis a nadie, tampoco a nosotros.» Humor, si encaja: «Es el único QR de esta asignatura que podéis escanear sin miedo.»</li>
-        <li>Esperar medio minuto mientras se llenan las casillas: en pantalla se ve cuántos han elegido, no qué. Los 16 primeros móviles tienen byte; los demás miran y luego apuestan. Pulsar «Guardar en el chip»: los bytes que falten los pone el azar.</li>
-        <li>«Nosotros tampoco la hemos visto: el portátil se la pasa al chip. Guardad el móvil: cuando la placa lea vuestro byte en su consumo, se pondrá verde.» Marco ético: placa de laboratorio y una clave que no protege nada real.</li>
-        <li>Sin red, o si el QR falla: «Sin móviles: una palabra». La clase dicta una palabra de hasta 16 letras, se escribe sin leerla en voz alta y se guarda. El resto de la presentación no cambia.</li>
-      </ul>
-    </aside>
-  </section>
-
-  <!-- 4 · Índice -->
+  <!-- 3 · Índice -->
   <section class="diapo indice" id="indice" data-titulo="Índice" data-seccion="" data-partes>
     <div class="cabecera">
       <h2 class="titulo">De la fuga a la clave</h2>
@@ -130,22 +77,22 @@
     <ol class="partes">
       <li><span class="n">1</span><b>La medida</b><span>La placa y la señal que medimos</span></li>
       <li><span class="n">2</span><b>El ataque</b><span>Del consumo a la clave, byte a byte</span></li>
-      <li><span class="n">3</span><b>La demo</b><span>Vuestra apuesta y el resultado</span></li>
+      <li><span class="n">3</span><b>La demo</b><span>Vuestra clave, la apuesta y el resultado</span></li>
       <li><span class="n">4</span><b>Defensas</b><span>Qué lo encarece y cuánto</span></li>
       <li><span class="n">5</span><b>Conclusiones</b><span>Puntos fuertes y débiles</span></li>
     </ol>
     <p class="fuente en-linea">Artículo base: J. Mishra y S. K. Sahay, «Modern Hardware Security: A Review of Attacks and Countermeasures», arXiv:2501.04394, 2025.</p>
     <aside class="notas" data-quien="Juan Diego" data-tiempo="20 s">
       <ul>
-        <li>Por qué importa, en una frase: no es solo de laboratorio. Con un ataque de este tipo se sacó la clave del firmware de unas bombillas conectadas (Ronen et al., 2017) y hay variantes que leen el consumo por software (PLATYPUS, Lipp et al., 2021). Partimos del artículo de Mishra y Sahay, que está abajo.</li>
+        <li>Medir lo que el chip deja escapar mientras trabaja se llama análisis de canal lateral. Con un ataque de este tipo se sacó la clave del firmware de unas bombillas conectadas (Ronen et al., 2017) y hay variantes que leen el consumo por software (PLATYPUS, Lipp et al., 2021). Partimos del artículo de Mishra y Sahay, que está abajo.</li>
         <li>Cinco partes, en el orden de la memoria con un cambio: las defensas van después de verlo funcionar.</li>
-        <li>«Al final de la parte 2 volveremos a las monedas: veréis qué es cada pieza del juego en el ataque. En la 3, la placa ataca vuestra clave.»</li>
-        <li>Señalar la tira de abajo: «Aquí veréis siempre en qué parte estamos». A su derecha, el número de diapositiva. Relevo a Brian.</li>
+        <li>«Al final de la parte 2 volveremos a las monedas: veréis qué es cada pieza del juego en el ataque. En la tercera parte elegiréis la clave para la demo.»</li>
+        <li>Señalar la tira de abajo: «Aquí veréis siempre en qué parte estamos». A su derecha, el número de diapositiva.</li>
       </ul>
     </aside>
   </section>
 
-  <!-- 5 · Montaje -->
+  <!-- 4 · Montaje -->
   <section class="diapo montaje" id="montaje" data-titulo="Lo que medimos" data-seccion="La medida" data-pasos="7">
     <div class="cabecera">
       <h2 class="titulo">Lo que medimos</h2>
@@ -189,19 +136,19 @@
         </div>
       </div>
     </div>
-    <aside class="notas" data-quien="Brian" data-tiempo="1 min 40 s">
+    <aside class="notas" data-quien="Juan Diego" data-tiempo="1 min 40 s">
       <ul>
         <li>Paso 0, solo el chip: «Este es el chip que cifra. Queremos ver su corriente mientras cifra. ¿Con qué aparato la veríais?» Esperar a que alguien diga «un osciloscopio».</li>
         <li>Pulsar → la mesa entera: «Con un osciloscopio: una resistencia en la alimentación del chip, la sonda encima y un cable que le avisa de cuándo empieza. Es la mesa que íbamos a montar con un osciloscopio prestado.» La mesa es un esquema; en sus pantallas hay trazas nuestras, medidas con el Nano.</li>
         <li>Pulsar → la placa, delante: «Al final usamos esto: todo eso, en una placa.» Enseñar la placa de verdad, en la mano. Pulsar → empieza el vídeo y la mesa se queda arriba a la derecha: «El chip que cifra, la víctima.» Pulsar → «Su alimentación pasa por una resistencia de 27 Ω, el shunt: la tensión en ella sigue a la corriente.» Lo azul del vídeo es un esquema, no las pistas reales.</li>
         <li>Pulsar → «El medidor, un ADC de 8 bits, toma una muestra en cada ciclo del reloj del chip: 7,5 millones por segundo. En la mesa lo haría el osciloscopio: cada punto de su pantalla es una muestra de una traza nuestra, un número de 0 a 255.»</li>
         <li>Pulsar → «El capturador es el resto del osciloscopio: espera el aviso, guarda las muestras y las manda al portátil. Eso es una traza, una tirada del juego: <span data-memoria="04-resultados.tex">5000</span> muestras desde que empieza el cifrado, que cubren su principio, donde está la ronda 1.» En el recuadro, el cifrado entero, media de <span data-dato="nano-spa.json:meta.trazas">100</span> trazas: la que vamos a ver a continuación. Salen unas <span data-memoria="04-resultados.tex">18,6</span> trazas por segundo.</li>
-        <li>Pulsar → «Esto viene regalado: el chip avisa cuando empieza y el medidor va a su ritmo, así que las trazas salen alineadas. En la mesa, el aviso sería un cable más; el ritmo común, no: un osciloscopio muestrea al suyo y habría que alinearlas.» Si en vez del vídeo sale la escena 3D de la placa, las mismas frases en el orden en que salen. «Así lo medimos. Vamos a ver qué dibujo dejó un cifrado completo.»</li>
+        <li>Pulsar → «Esto viene regalado: el chip avisa cuando empieza y el medidor va a su ritmo, así que las trazas salen alineadas. En la mesa, el aviso sería un cable más; el ritmo común, no: un osciloscopio muestrea al suyo y habría que alinearlas.» Si en vez del vídeo sale la escena 3D de la placa, las mismas frases en el orden en que salen. «Así lo medimos. Vamos a ver qué dibujo dejó un cifrado completo.» Relevo a Brian.</li>
       </ul>
     </aside>
   </section>
 
-  <!-- 6 · SPA -->
+  <!-- 5 · SPA -->
   <section class="diapo spa" id="spa" data-titulo="Ver las rondas sin saber nada" data-seccion="La medida" data-pasos="3">
     <h2 class="titulo">Ver las rondas sin saber nada</h2>
     <div class="escena escena-ancha" data-modulo="js/figuras/spa.js" data-3d>
@@ -224,7 +171,7 @@
     </aside>
   </section>
 
-  <!-- 7 · Punto de ataque (la fórmula está en el anexo «anexo-cuentas») -->
+  <!-- 6 · Punto de ataque (la fórmula está en el anexo «anexo-cuentas») -->
   <section class="diapo ataque" id="punto-de-ataque" data-titulo="El punto débil: la primera ronda" data-seccion="El ataque" data-pasos="1">
     <h2 class="titulo">El punto débil: la primera ronda</h2>
     <svg class="aes" viewBox="0 0 1680 290" role="img" aria-label="AES-128: el mensaje se mezcla por XOR con la clave y pasa por la S-box en la primera ronda; después vienen más mezclas y nueve rondas más, que dan el mensaje cifrado. Se ataca la salida de la S-box de la primera ronda.">
@@ -278,7 +225,7 @@
     </aside>
   </section>
 
-  <!-- 8 · La fuga -->
+  <!-- 7 · La fuga -->
   <section class="diapo fuga" id="fuga" data-titulo="El consumo depende de los datos" data-seccion="El ataque" data-pasos="4" data-paso-pdf="3">
     <div class="cabecera">
       <h2 class="titulo">El consumo depende de los datos</h2>
@@ -300,12 +247,12 @@
         <li>Pulsar → en cada paso: un byte del mensaje y uno de la clave; el XOR los mezcla; la S-box lo cambia por otro byte; se cuentan sus unos; y con cada mensaje cambia la corriente.</li>
         <li>El ejemplo es el del FIPS-197: 0x32 ⊕ 0x2b = 0x19 y SBox(0x19) = 0xd4, con cuatro unos.</li>
         <li>La diferencia es pequeña, del orden del ruido de la medida, pero se repite igual en cada cifrado: es la trampa de la moneda, y es lo que vamos a aprovechar.</li>
-        <li>Relevo a Alberto. «El consumo cambia un poco. ¿Cómo distinguimos ese cambio de una casualidad?»</li>
+        <li>Paso a la siguiente: «El consumo cambia un poco. ¿Cómo distinguimos ese cambio de una casualidad?»</li>
       </ul>
     </aside>
   </section>
 
-  <!-- 9 · Así se nota el candidato correcto: adivinar, predecir y comparar con trazas medidas (figura nube) -->
+  <!-- 8 · Así se nota el candidato correcto: adivinar, predecir y comparar con trazas medidas (figura nube) -->
   <section class="diapo dpa-cpa" id="dpa-cpa" data-titulo="Así se nota el candidato correcto" data-seccion="El ataque" data-pasos="1">
     <h2 class="titulo">Así se nota el candidato correcto</h2>
     <div class="cuerpo">
@@ -320,7 +267,7 @@
       </div>
       <div class="escena panel nube" data-modulo="js/figuras/nube.js" data-opciones='{"byte":0}'></div>
     </div>
-    <aside class="notas" data-quien="Alberto" data-tiempo="1 min">
+    <aside class="notas" data-quien="Brian" data-tiempo="1 min">
       <ul>
         <li>Tres verbos: adivina, predice y compara. Cada punto es una traza grabada en la placa (<span data-dato="nano-tinyaes.json:traces.length">400</span>). En horizontal, cuántos unos predice un candidato; en vertical, lo que midió la placa en ese instante, un número de 0 a 255.</li>
         <li>Paso 0, un candidato falso: la nube sale plana y el parecido es casi 0, como una moneda normal en el 50 %. Antes de pulsar: «Si pruebo otro candidato, ¿cambian las medidas?» No: son las mismas, solo se recolocan.</li>
@@ -331,7 +278,7 @@
     </aside>
   </section>
 
-  <!-- 10 · Puente: qué es cada pieza del juego en el ataque. Va antes de la apuesta y de la demo: así la sala lee la demo y la montaña con las monedas en la cabeza. -->
+  <!-- 9 · Puente: qué es cada pieza del juego en el ataque. Da paso a la elección de la clave: así la sala lee la demo y la montaña con las monedas en la cabeza. -->
   <section class="diapo puente" id="puente" data-titulo="En el juego → en el ataque" data-seccion="El ataque" data-pasos="6">
     <h2 class="titulo">En el juego → en el ataque</h2>
     <div class="equivalencias" role="table" aria-label="Qué es cada pieza del juego de las monedas en el ataque">
@@ -378,14 +325,64 @@
         <p role="cell"><b>El correcto se sale</b><span>ya tenemos ese byte</span></p>
       </div>
     </div>
-    <p class="remate" data-paso="6">Con las mismas trazas se juegan 16 partidas a la vez: una por cada byte de vuestra clave.</p>
-    <aside class="notas" data-quien="Alberto" data-tiempo="50 s">
+    <p class="remate" data-paso="6">Con las mismas trazas se juegan 16 partidas a la vez: una por cada byte de la clave.</p>
+    <aside class="notas" data-quien="Brian" data-tiempo="50 s">
       <ul>
         <li>Las filas salen de una en una: la primera ya está y se pulsa al nombrar cada una de las otras cinco, y una vez más para la frase final. «Lo que habéis jugado es el ataque.» Cada moneda es un candidato: en el chip hay 256 por cada byte de la clave. Cada tirada es una traza: la corriente medida mientras el chip cifra un mensaje nuevo, no una ronda ni un ciclo. Medimos el principio del cifrado, que es donde está la fuga.</li>
         <li>El % de caras es el parecido, que va de 0 a 1: no es un porcentaje. La moneda normal se queda en el 50 %, y un candidato falso, cerca de 0: solo azar. La trampa del 60 % es la fuga: el consumo se parece a lo que predice la clave correcta.</li>
         <li>La franja azul del juego es el azar de los 255 falsos: con más trazas baja, como la franja se estrechaba con más tiradas. Cuando el correcto se sale, tenemos ese byte.</li>
-        <li>Con las mismas trazas se juegan 16 partidas a la vez, una por byte de la clave: el de cada uno de vosotros (o cada letra de la palabra, si fue sin móviles). Lo que el juego no tiene es el «cuándo»: en el chip, además, hay que mirar en el instante justo, el de la ronda 1.</li>
-        <li>Ojo: una tirada y una traza no valen lo mismo. Cuántas trazas hacen falta depende de cuánto se delate el chip, y eso lo vamos a medir. «Ya habéis jugado con las monedas. ¿Qué apostaríais ahora por el chip?»</li>
+        <li>Con las mismas trazas se juegan 16 partidas a la vez, una por byte de la clave: enseguida la clase elegirá esos bytes. Lo que el juego no tiene es el «cuándo»: en el chip, además, hay que mirar en el instante justo, el de la ronda 1.</li>
+        <li>Ojo: una tirada y una traza no valen lo mismo. Cuántas trazas hacen falta depende de cuánto se delate el chip, y eso lo vamos a medir. «Vamos a probarlo con una clave que vais a elegir vosotros.» Relevo a Alberto.</li>
+      </ul>
+    </aside>
+  </section>
+
+  <!-- 10 · La clave del público -->
+  <section class="diapo pregunta" id="pregunta" data-titulo="La clave la elegís vosotros" data-seccion="La demo">
+    <div class="cabecera">
+      <h2 class="titulo">La clave la elegís vosotros</h2>
+    </div>
+    <div class="escena clave" data-modulo="js/figuras/clave.js">
+      <!-- La sala (captura.vivo --sala): cada móvil elige un byte. Sin sala se queda el formulario de la palabra. -->
+      <div class="sala" hidden>
+        <figure class="sala-qr panel">
+          <img width="420" height="420" alt="Código QR de la página para elegir un byte de la clave">
+          <figcaption class="sala-url"></figcaption>
+        </figure>
+        <div class="sala-lado">
+          <p class="sala-titulo">Escanead y elegid un byte: entre todos, la clave del chip</p>
+          <ol class="sala-bytes" aria-hidden="true"></ol>
+          <p class="sala-cuenta" aria-live="polite"><b><span class="sala-n">0</span> de 16</b> bytes elegidos · <span class="sala-moviles">0 móviles conectados</span></p>
+          <div class="sala-acciones">
+            <button type="button" class="boton sala-cerrar">Guardar en el chip</button>
+            <button type="button" class="cambiar sala-palabra">Sin móviles: una palabra</button>
+          </div>
+        </div>
+      </div>
+      <form class="clave-form" autocomplete="off">
+        <label for="clave-campo">Elegid una palabra de hasta 16 letras: será la clave del chip</label>
+        <div class="clave-fila">
+          <div class="clave-campo">
+            <input id="clave-campo" name="clave" maxlength="16" spellcheck="false" autocapitalize="off" autocorrect="off" aria-describedby="clave-ayuda">
+            <span class="clave-cuenta" aria-live="polite"><span class="clave-n">0</span>/16</span>
+          </div>
+          <button type="submit" class="boton">Guardar en el chip</button>
+          <button type="button" class="cambiar clave-qr" hidden>Con móviles</button>
+        </div>
+        <span id="clave-ayuda" hidden>Las tildes y las eñes se quitan solas: la clave son bytes ASCII.</span>
+      </form>
+      <div class="clave-guardada" hidden>
+        <span class="puntos" aria-hidden="true"></span>
+        <span class="hecho"><span class="check"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>Guardada para el chip</span><span class="clave-origen"></span></span>
+        <button type="button" class="cambiar">Cambiar</button>
+      </div>
+    </div>
+    <aside class="notas" data-quien="Alberto" data-tiempo="1 min 20 s">
+      <ul>
+        <li>El truco, como un mago con una carta: «Necesitamos una clave y la vais a poner vosotros. Escanead el código: a cada móvil le toca uno de los 16 bytes. Elegid su valor, de 00 a FF, y no se lo enseñéis a nadie, tampoco a nosotros.» Humor, si encaja: «Es el único QR de esta asignatura que podéis escanear sin miedo.»</li>
+        <li>Esperar medio minuto mientras se llenan las casillas: en pantalla se ve cuántos han elegido, no qué. Los 16 primeros móviles tienen byte; los demás miran y luego apuestan. Mientras eligen, preguntar «¿Cuántas trazas creéis que harán falta?». Al pulsar «Guardar en el chip», el azar completa los bytes que falten.</li>
+        <li>«Nosotros tampoco la hemos visto: el portátil se la pasa al chip. Dejad esa página abierta para votar ahora. Durante la demo, el móvil os avisará cuando aparezca vuestro byte.» Marco ético: placa de laboratorio y una clave que no protege nada real.</li>
+        <li>Sin red, o si el QR falla: «Sin móviles: una palabra». La clase dicta una palabra de hasta 16 letras, se escribe sin leerla en voz alta y se guarda. El resto de la presentación no cambia.</li>
       </ul>
     </aside>
   </section>
@@ -424,11 +421,11 @@
     <div class="escena demo" data-modulo="js/demo.js"></div>
     <aside class="notas" data-quien="Alberto" data-tiempo="2 min 30 s">
       <ul>
-        <li>Antes de clase, sin decirlo: placa conectada, <code>captura.cw programar</code> (lo último cargado fue la variante con retardos, que da 0 de 16) y el servidor en marcha con <code>--sala</code>. La clave de la clase ya está guardada en la diapositiva 3.</li>
+        <li>Antes de clase, sin decirlo: placa conectada, <code>captura.cw programar</code> (lo último cargado fue la variante con retardos, que da 0 de 16) y el servidor en marcha con <code>--sala</code>. La clave de la clase ya está guardada en la diapositiva 10.</li>
         <li>Decir el modo en voz alta: «En directo, con vuestra clave». Si la placa falla: «Simulado, con vuestra clave: trazas calculadas, no medidas», y después «Grabado», las trazas del 13 de noviembre con la clave de laboratorio, que son las medidas de verdad.</li>
         <li>Antes de pulsar, qué mirar: «Cada traza es una tirada para las 256 monedas de cada byte, y para los 16 bytes a la vez. Abajo, la línea azul es el candidato correcto y la gris, lo que puede hacer el azar: el falso con más suerte. Las dos empiezan arriba, porque con pocas trazas todo parece trucado, pero la gris baja más deprisa. Cuando la azul queda por encima, el byte se pone verde. Avisad cuando veáis el primer verde.»</li>
         <li>Pulsar «Capturar» y callar hasta que estén las 16 casillas en verde (bajo «Bytes recuperados» sale con cuántas trazas, la respuesta a la apuesta): el primer verde llega en un par de segundos y la clave entera, en unos 3 con la placa (unos 5 con «Grabado»). La captura sigue un poco más, hasta el doble de esas trazas, para que se vea cómo la línea gris se separa de la azul, y para sola; el eje de la gráfica crece por escalones (50, 100, 200…). «El ataque no sabe la clave: en cada byte elige el candidato que más se parece. El verde lo ponemos nosotros con la clave real, solo para que lo veáis.» Un atacante la comprobaría cifrando uno de los mensajes capturados y comparando con lo que dio el chip.</li>
-        <li>Al acabar: «Mirad el móvil. ¿Quién lo tiene en verde? ¿Es vuestro byte?», y esperar la reacción; pedir a dos personas que lo digan en voz alta. Humor, si encaja: «Quien eligió 00 para ponérnoslo difícil: también ha salido». Relevo: «Vamos a ver despacio qué ha pasado en un byte, con trazas grabadas.»</li>
+        <li>Al acabar: «Mirad el móvil. ¿Quién lo tiene en verde? ¿Es vuestro byte?», y esperar la reacción; pedir a dos personas que lo digan en voz alta. Humor, si encaja: «Quien eligió 00 para ponérnoslo difícil: también ha salido». Relevo a Roberto: «Vamos a ver despacio qué ha pasado en un byte, con trazas grabadas.»</li>
       </ul>
     </aside>
   </section>
@@ -466,14 +463,14 @@
         <p class="clave-idea" data-paso="3">Como con las monedas: la trampa no crece, lo que baja es el azar.</p>
       </div>
     </div>
-    <aside class="notas" data-quien="Alberto" data-tiempo="1 min 15 s">
+    <aside class="notas" data-quien="Roberto" data-tiempo="1 min 15 s">
       <ul>
         <li>«Es el juego de las monedas con 256 monedas, con trazas grabadas en la placa. Cada fila es un candidato del byte 0, la altura es el parecido y el tiempo va de izquierda a derecha. El plano es lo que puede hacer el azar: hasta donde llega el falso con más suerte.»</li>
         <li>Paso 0, 5 trazas: como con cinco tiradas, 87 candidatos empatan a parecido 1. Cualquiera parece trucado.</li>
         <li>Pulsar → 20 trazas: el correcto ya va 7.º de 256, pero el azar aún lo tapa. Pulsar → 100: a las 27 trazas pasa a primero y ya no lo suelta (el puesto se pone verde).</li>
         <li>Antes del último paso: «¿Qué le pasará a la cresta azul con 400 trazas? ¿Sube?» Pulsar → no sube, incluso baja un poco: con pocas trazas la suerte también inflaba al correcto. Lo que baja de verdad es el azar. Como la moneda, que no se vuelve más tramposa: la suerte deja de taparla.</li>
         <li>Al final, de frente, se ven dos crestas azules: «La segunda es el mismo byte, otra vez: las mezclas que vienen después de la S-box lo vuelven a cargar. Acordaos de ella en las defensas.»</li>
-        <li>Relevo a Roberto: «Eso es un byte. ¿Cuántas trazas para los dieciséis?»</li>
+        <li>Paso a la siguiente: «Eso es un byte. ¿Cuántas trazas para los dieciséis?»</li>
       </ul>
     </aside>
   </section>
@@ -669,7 +666,7 @@
       <figcaption>La web, en el móvil</figcaption>
     </figure>
     <p class="fuente articulo">Artículo base: J. Mishra y S. K. Sahay, «Modern Hardware Security: A Review of Attacks and Countermeasures», arXiv:2501.04394, 2025.</p>
-    <aside class="notas" data-quien="Roberto y quien sepa la respuesta" data-tiempo="lo que quede">
+    <aside class="notas" data-quien="Los cuatro: cada uno, las de su parte" data-tiempo="lo que quede">
       <ul>
         <li>Invitar a escanear el QR: la web explica lo mismo con las trazas medidas, y se puede tocar.</li>
         <li>Para preguntas difíciles hay anexos (número + Intro): 19, peso o distancia de Hamming; 20, calidad de la captura; 21, enmascaramiento; 22, un dispositivo real; 23, AES por hardware; 24, qué es exactamente el «parecido» y por qué se mira tras la S-box.</li>
