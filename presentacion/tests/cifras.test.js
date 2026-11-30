@@ -9,6 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { SBOX, HW } from '../../web/js/model/aes.js';
+import { measures } from '../js/figuras/repeticiones.js';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const html = read('../index.html').replace(/<!--[\s\S]*?-->/g, '');
@@ -66,8 +67,8 @@ test('ningún decimal de las diapositivas va sin fuente', () => {
 });
 
 test('las cifras derivadas cuadran', () => {
-  // «6 s de captura para 112 trazas» (Resultados): 112 trazas a 18,6 trazas por segundo.
-  assert.ok(html.includes('<b><span class="roll">6</span><small>s</small></b><span>de captura para <span data-cifra="realTracesNinety">'));
+  // «unos 6 s de captura para 112 trazas» (Resultados): 112 trazas a 18,6 trazas por segundo.
+  assert.ok(html.includes('unos 6 s de captura para <span data-cifra="realTracesNinety">'));
   assert.equal(Math.round(Number(macros.realTracesNinety) / 18.6), 6);
   // «La clave entera, en unos 7» (notas de la demo): las 132 trazas con las que salen todas las repeticiones.
   assert.equal(Math.round(Number(macros.realTracesAll) / 18.6), 7);
@@ -111,6 +112,25 @@ test('las montañas de las defensas cuentan lo que dice la diapositiva', () => {
   assert.equal(meta.byte, 0);
   assert.ok(html.includes(`las tres montañas son del byte 0 con ${meta.trazas} trazas de cada versión`));
   for (const { trazas } of Object.values(variantes)) assert.equal(trazas.length, 6, 'la figura enseña seis trazas');
+});
+
+test('los candados son las repeticiones medidas', () => {
+  const curves = data('nano-curvas.json');
+  const { total, steps, goal } = measures(curves);
+  assert.equal(total, Number(macros.realOrderings));
+  // Solo medidas, sin interpolar: cada una está en los datos con su fracción.
+  const { pasos, exito } = curves.series.tinyaes;
+  for (const { traces, open } of steps) assert.ok(Math.abs(exito[pasos.indexOf(traces)] * total - open) < 1e-9, `${traces} trazas`);
+  assert.deepEqual([steps[0].open, steps.at(-1).open], [0, total], 'van de ninguna a todas');
+  assert.equal(steps.at(-1).traces, Number(macros.realTracesAll));
+  // El contador para en la cifra de la memoria, y la pantalla y las notas dicen lo medido en ella.
+  assert.equal(steps[goal].traces, Number(macros.realTracesNinety));
+  const open = (n) => steps.find((step) => step.traces === n).open;
+  assert.ok(html.includes(`<span class="roll recuento-abiertos">${steps[goal].open}</span> de cada ${total}</b></p>`));
+  assert.ok(html.includes(`trazas, ninguno. Con 81, casi la mitad. Con <span data-cifra="realTracesNinety">${steps[goal].traces}</span>, ${steps[goal].open} de cada ${total}.`));
+  assert.equal(open(50), 0);
+  assert.ok(open(81) > 0.4 * total && open(81) < 0.5 * total, 'con 81 no es «casi la mitad»');
+  assert.ok(html.includes('pasan seis medidas') && goal + 1 === 6);
 });
 
 test('el ejemplo de la fuga es el del FIPS-197', () => {

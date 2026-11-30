@@ -67,7 +67,7 @@ test('«Resultados» recuerda la partida del juego', () => {
   assert.equal(vosotros(888, true), 'Vosotros: <b>888 tiradas</b>');
   assert.equal(vosotros(40, false), 'Vosotros: <b>40 tiradas</b>, sin acertar');
   assert.equal(vosotros(38, true, true), 'Vosotros: <b>38 tiradas</b>, con suerte');
-  assert.match(html, /<span class="recuerdo-juego">[^<]*<b>[^<]+<\/b><\/span> · el ataque: unas 100 trazas/);
+  assert.match(html, /<span class="recuerdo-juego">[^<]*<b>[^<]+<\/b><\/span><br>El ataque: <b>unas 100 trazas<\/b>/);
 });
 
 test('poco texto: títulos de 8 palabras y párrafos de 25 como mucho', () => {
@@ -207,6 +207,55 @@ function closingScene(slideId, name) {
     block,
   };
 }
+
+test('la respuesta de la apuesta y su sonido salen con su panel, y no antes, con el recuento', async (t) => {
+  const panel = Number(slides.find((s) => s.attrs.id === 'resultados').body.match(/<div class="panel respuesta" data-paso="(\d+)">/)[1]);
+  const curves = JSON.parse(readFileSync(new URL('../../web/data/nano-curvas.json', import.meta.url), 'utf8'));
+  const { closestOption, mount } = await import('../js/figuras/apuesta.js');
+  const cues = [], answer = { textContent: '' };
+  let drawn = 0;
+  const icon = { classList: { toggle() {} }, cloneNode: () => icon, replaceWith() { drawn += 1; } };
+  const container = { dataset: {}, querySelector: (q) => (q === 'p' ? answer : icon) };
+  const fake = (name, value) => {
+    const before = Object.getOwnPropertyDescriptor(globalThis, name);
+    Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    t.after(() => { if (before) Object.defineProperty(globalThis, name, before); else delete globalThis[name]; });
+  };
+  fake('fetch', async () => ({ json: async () => curves }));
+  fake('sessionStorage', { getItem: () => String(closestOption(curves.series.tinyaes.n90)) }); // la clase acierta
+  fake('window', { deck: { cue: (name) => cues.push(name) } });
+
+  const inst = mount(container, { modo: 'resolver' });
+  while (!container.dataset.ready) await new Promise((r) => { setImmediate(r); });
+  inst.start();
+  // Como js/deck.js: recorta el paso a los que tiene la figura y solo la avisa si cambia.
+  let last;
+  const go = (n) => { const p = Math.min(n, inst.steps - 1); if (p !== last) inst.step(last = p); };
+  for (let n = 0; n < panel; n += 1) {
+    go(n);
+    assert.deepEqual([drawn, cues], [0, []], `la respuesta sale en el paso ${n}, con el panel aún oculto`);
+  }
+  go(panel);
+  assert.deepEqual([drawn, cues], [1, ['success']], 'al salir el panel no se dibuja el check o no suena el acierto');
+  assert.match(answer.textContent, /acertasteis/);
+});
+
+test('en los resultados, los candados y el recuento van en el mismo paso, y la respuesta, después', () => {
+  const { body, steps, sceneSteps, block } = closingScene('resultados', 'candados');
+  assert.match(block, /data-modulo="js\/figuras\/candados\.js"[^>]*data-3d/);
+  // Los dos módulos tienen un paso más que la espera: si no, con → a mitad del recuento sale ya la respuesta.
+  assert.equal(steps, 2);
+  assert.equal(sceneSteps, steps + 1);
+  assert.match(readFile('js/figuras/recuento.js'), new RegExp(`^    steps: ${steps + 1},`, 'm'));
+  assert.match(body, /<div class="escena recuento" data-paso="1" data-modulo="js\/figuras\/recuento\.js">/);
+  const answer = body.match(/<div class="panel respuesta" data-paso="2">[\s\S]*$/)?.[0] ?? '';
+  assert.match(answer, /js\/figuras\/apuesta\.js/);
+  assert.match(answer, /js\/figuras\/recuerdo\.js/);
+  // El recuento y la escena comparten el horario y las medidas.
+  for (const path of ['js/figuras/recuento.js', 'js/figuras/candados.js']) assert.match(readFile(path), /from '\.\/repeticiones\.js'/);
+  // La respuesta cambia con la apuesta de la clase: si la fila no tiene alto fijo, mueve la escena.
+  assert.match(readFile('css/deck.css'), /\.marcas \{[^}]*height: \d+px/);
+});
 
 test('en las defensas, cada montaña cae sobre su tarjeta', () => {
   const { body, steps, sceneSteps, known, labels, options, block } = closingScene('contramedidas', 'defensas');

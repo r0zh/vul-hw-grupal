@@ -476,36 +476,46 @@
   </section>
 
   <!-- 14 · Resultados -->
-  <section class="diapo resultados" id="resultados" data-titulo="Resultados" data-seccion="La demo" data-pasos="1">
-    <h2 class="titulo">¿Cuántas trazas hicieron falta?</h2>
-    <div class="cuerpo">
-      <div class="escena kpis" data-modulo="js/figuras/kpi.js">
-        <div class="kpi-heroe">
-          <span class="cifra-poster"><span class="roll" data-cifra="realTracesNinety">112</span></span>
-          <p>trazas para sacar la clave entera, 9 de cada 10 veces</p>
+  <section class="diapo resultados" id="resultados" data-titulo="Resultados" data-seccion="La demo" data-pasos="2">
+    <div class="cabecera">
+      <h2 class="titulo">¿Cuántas trazas hicieron falta?</h2>
+      <p class="lede">Cada candado, una repetición con otras trazas al azar.</p>
+    </div>
+    <!-- Cuántos candados se abren con cada número de trazas está medido (web/data/nano-curvas.json). Cuáles, no. -->
+    <div class="escena candados" data-modulo="js/figuras/candados.js" data-3d>
+      <img class="poster" src="img/escenas/candados-paso1.png" alt="">
+    </div>
+    <div class="marcas">
+      <div class="escena recuento" data-paso="1" data-modulo="js/figuras/recuento.js">
+        <div class="panel recuento-cifra">
+          <b class="roll recuento-trazas" data-cifra="realTracesNinety">112</b>
+          <p>trazas<br>clave entera en<br><b><span class="roll recuento-abiertos">96</span> de cada 100</b></p>
+          <span>unos 6 s de captura para <span data-cifra="realTracesNinety">112</span> trazas</span>
         </div>
-        <p class="kpi-explica">Repetición: el mismo ataque con otras trazas al azar. Hicimos <span data-cifra="realOrderings">100</span>.</p>
-        <div class="kpi"><b><span class="roll">6</span><small>s</small></b><span>de captura para <span data-cifra="realTracesNinety">112</span> trazas</span></div>
+        <div class="panel recuento-grafica">
+          <span>Repeticiones con la clave entera, según las trazas</span>
+          <div class="recuento-barras"></div>
+        </div>
       </div>
-      <div class="resultados-derecha">
-        <div class="escena panel curvas" data-modulo="js/figuras/curvas.js" data-opciones='{"series":["tinyaes"]}'></div>
-        <div class="escena apuesta-resuelta" data-paso="1" data-modulo="js/figuras/apuesta.js" data-opciones='{"modo":"resolver"}'>
+      <div class="panel respuesta" data-paso="2">
+        <div class="escena apuesta-resuelta" data-modulo="js/figuras/apuesta.js" data-opciones='{"modo":"resolver"}'>
           <span class="check neutro"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
           <p>La respuesta: unas 100 trazas.</p>
         </div>
         <!-- La partida del juego (diapositiva 2): sin partida, o en el PDF, se queda este texto. -->
-        <div class="escena recuerdo" data-paso="1" data-modulo="js/figuras/recuerdo.js">
-          <p><span class="recuerdo-juego">Las monedas: <b>unas 1000 tiradas</b></span> · el ataque: unas 100 trazas</p>
+        <div class="escena recuerdo" data-modulo="js/figuras/recuerdo.js">
+          <p><span class="recuerdo-juego">Las monedas: <b>unas 1000 tiradas</b></span><br>El ataque: <b>unas 100 trazas</b></p>
         </div>
       </div>
     </div>
     <aside class="notas" data-quien="Roberto" data-tiempo="1 min 15 s">
       <ul>
-        <li>Recordar la apuesta de la clase antes de enseñar nada.</li>
-        <li>«Con <span data-cifra="realTracesNinety">112</span> trazas, 9 de cada 10 repeticiones sacan la clave entera. Una repetición es el ataque con trazas escogidas al azar de las <span data-cifra="realAttackTraces">1000</span> grabadas; hicimos <span data-cifra="realOrderings">100</span>, como <span data-cifra="realOrderings">100</span> partidas.» A <span data-memoria="04-resultados.tex">18,6</span> trazas por segundo son unos 6 s de captura.</li>
-        <li>Si preguntan: es una cota. El 90 % se alcanza entre <span data-cifra="realTracesNinetyLower">96</span> y <span data-cifra="realTracesNinety">112</span> trazas, y con unas pocas más salen todas las repeticiones. Con las <span data-cifra="realAttackTraces">1000</span>, los 16 bytes; el correcto más flojo da un parecido de <span data-cifra="realRhoCorrectMin">0,586</span> y el falso con más suerte, como mucho <span data-cifra="realRhoWrongMax">0,210</span>: ni se acercan.</li>
+        <li>Recordar la apuesta de la clase antes de enseñar nada. «Cada candado es una repetición: el ataque con trazas escogidas al azar de las <span data-cifra="realAttackTraces">1000</span> que grabamos el 13 de noviembre. Hicimos <span data-cifra="realOrderings">100</span>, como <span data-cifra="realOrderings">100</span> partidas del juego. Si sale la clave entera, se abre.»</li>
+        <li>Pulsar → pasan seis medidas en unos 5 s y los candados se van abriendo. Contarlo mientras pasa: «Con 50 trazas, ninguno. Con 81, casi la mitad. Con <span data-cifra="realTracesNinety">112</span>, 96 de cada 100.» A <span data-memoria="04-resultados.tex">18,6</span> trazas por segundo son unos 6 s de captura.</li>
         <li>Pulsar → la respuesta, unas 100, y debajo las tiradas que necesitó la clase en el juego. Mirar a quienes votaron. Si salió «con suerte», decirlo: con esas tiradas aún no se podía saber.</li>
+        <li>Si en la demo en directo salió con menos de 50 trazas, decirlo sin esperar a que pregunten: «En directo ha salido antes. Son otras trazas, las de hoy, y no hemos medido a qué se debe la diferencia». La apuesta se resuelve con las <span data-cifra="realOrderings">100</span> repeticiones, no con un solo intento.</li>
         <li>Si las tiradas pasan de 100: «Menos trazas que tiradas: nuestra moneda estaba poco trucada a propósito, 60 frente a 50, y este chip sin protecciones se delata mucho más». Con la mitad de trampa harían falta unas cuatro veces más tiradas: lo que hace falta crece con el inverso del cuadrado de la trampa.</li>
+        <li>Si preguntan por otro número de trazas, pulsar su barra: los candados van a esa medida (con <span data-cifra="realTracesAll">132</span> se abren todos). Cuántos se abren está medido; cuáles, no. <span data-cifra="realTracesNinety">112</span> es una cota: el 90 % se alcanza entre <span data-cifra="realTracesNinetyLower">96</span> y <span data-cifra="realTracesNinety">112</span>. Con las <span data-cifra="realAttackTraces">1000</span>, el correcto más flojo da un parecido de <span data-cifra="realRhoCorrectMin">0,586</span> y el falso con más suerte, como mucho <span data-cifra="realRhoWrongMax">0,210</span>: ni se acercan.</li>
       </ul>
     </aside>
   </section>

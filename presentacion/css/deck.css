@@ -687,40 +687,43 @@ sup { font-size: .6em; line-height: 0; }
 .por-dentro .pie > * { font-size: 34px; line-height: 1.3; }
 .clave-idea { font-size: 30px !important; font-weight: 600; padding-top: 24px; border-top: 2px solid var(--c-linea); }
 
-/* 14 · Resultados */
-.resultados .cuerpo { flex: 1; display: grid; grid-template-columns: 640px 1fr; gap: 56px; min-height: 0; }
-.kpis { display: flex; flex-direction: column; gap: 28px; }
-.kpi-heroe .cifra-poster { color: var(--c-acento); }
-.kpi-heroe p { font-size: 30px; font-weight: 550; margin-top: 12px; max-width: 600px; }
-.kpi-fila { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
-.kpi { display: flex; flex-direction: column; gap: 6px; }
-.kpi b { font-size: 60px; line-height: 1; font-weight: 650; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
-.kpi b small { font-size: .45em; letter-spacing: -.01em; color: var(--c-tenue); font-weight: 600; margin-left: 6px; }
-.kpi > span { font-size: 25px; color: var(--c-tenue); line-height: 1.3; }
-.kpi .ok { color: var(--c-ok); }
-.kpi-explica { font-size: 28px; color: var(--c-tenue); line-height: 1.35; max-width: 600px; }
-.resultados-derecha { display: flex; flex-direction: column; gap: 24px; min-height: 0; }
-.curvas { flex: 1; padding: 24px 32px 16px; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
-.curvas-leyenda { display: flex; gap: 28px; flex-wrap: wrap; font-size: 24px; color: var(--c-tenue); font-weight: 500; }
-.curvas-leyenda[hidden] { display: none; }
-.curvas-leyenda i { display: inline-block; width: 28px; height: 5px; border-radius: 3px; margin-right: 10px; vertical-align: middle; }
-.curvas-svg { flex: 1; width: 100%; min-height: 0; overflow: visible; }
-.curvas-svg text { font-family: var(--ff-sans); font-size: 25px; font-weight: 500; fill: var(--c-eje); }
-.curvas-svg .rejilla { stroke: var(--c-linea); stroke-width: 1.2; stroke-dasharray: 3 6; }
-.curvas-svg .ref { stroke: var(--c-tenue); stroke-width: 1.6; stroke-dasharray: 8 8; }
-.curvas-svg .linea { fill: none; stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; }
-.curvas-svg .marca-n { stroke: #fff; stroke-width: 4; }
-.curvas-svg .marca-texto { font-size: 26px; font-weight: 650; }
-.curvas-svg .titulo-eje { fill: var(--c-tinta); font-weight: 550; }
-.apuesta-resuelta { display: flex; align-items: center; gap: 22px; min-height: 96px; padding: 16px 32px 16px 18px; border-radius: var(--r-pill); background: var(--c-superficie); box-shadow: var(--sh-1); align-self: flex-start; }
-.apuesta-resuelta p { font-size: 32px; font-weight: 550; }
-.apuesta-resuelta .check { width: 60px; height: 60px; }
+/* 14 · Resultados: los 100 candados a todo el ancho y, debajo, el recuento y la respuesta a la apuesta */
+.resultados { gap: 0; padding-bottom: 104px; }
+.resultados .cabecera { gap: 14px; }
+.resultados .lede { max-width: none; }
+.escena.candados { flex: 1; margin: 8px -120px 12px; }
+/* Alto fijo: la respuesta cambia con la apuesta de la clase y no puede mover la escena. */
+.marcas { display: grid; grid-template-columns: 1190px 1fr; gap: 28px; height: 242px; }
+.recuento { display: grid; grid-template-columns: 560px 1fr; gap: 28px; }
+.recuento .panel { padding: 18px 28px 16px; }
+.recuento .panel > span { font-size: 25px; line-height: 1.25; color: var(--c-tenue); }
+.recuento-cifra { display: grid; grid-template-columns: auto 1fr; gap: 10px 24px; align-items: center; }
+.recuento-cifra > span { grid-column: 1 / -1; }
+.recuento-trazas { color: var(--c-acento); font-size: 132px; line-height: 1; font-weight: 650; letter-spacing: -.05em; min-width: 2.02em; }
+.recuento-cifra p { font-size: 28px; line-height: 1.25; text-wrap: pretty; }
+.recuento-cifra p b { font-weight: 650; white-space: nowrap; }
+.recuento-grafica { display: flex; flex-direction: column; justify-content: space-between; gap: 6px; }
+.recuento-barras { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 14px; height: 158px; }
+.recuento-barras button { all: unset; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; cursor: pointer; border-radius: 8px; font-size: 24px; line-height: 1.2; font-variant-numeric: tabular-nums; opacity: 0; transition: opacity .3s var(--ease); }
+.recuento-barras button.visible { opacity: 1; }
+.recuento-barras button:disabled { cursor: default; }
+.recuento-barras button:focus-visible { outline: 3px solid var(--c-acento); outline-offset: 2px; }
+.recuento-barras i { width: 100%; height: calc(var(--alto) * 92px + 4px); border-radius: 6px; background: var(--c-linea); transform: scaleY(0); transform-origin: bottom; transition: transform .5s var(--ease), background .3s var(--ease); }
+.recuento-barras .visible i { transform: none; }
+.recuento-barras b { font-weight: 650; color: var(--c-tenue); }
+.recuento-barras span { color: var(--c-eje); }
+.recuento-barras [aria-pressed="true"] i { background: var(--c-ok-vivo); }
+.recuento-barras [aria-pressed="true"] b { color: var(--c-ok); }
+.recuento-barras [aria-pressed="true"] span { color: var(--c-tinta); font-weight: 650; }
+.respuesta { display: flex; flex-direction: column; justify-content: center; gap: 18px; padding: 20px 24px; }
+.apuesta-resuelta { display: flex; align-items: center; gap: 18px; min-height: 80px; }
+.apuesta-resuelta p { font-size: 30px; line-height: 1.22; font-weight: 600; text-wrap: balance; }
+.apuesta-resuelta .check { flex: none; width: 56px; height: 56px; }
 .apuesta-resuelta .check.neutro { background: var(--c-acento); }
-/* «Vosotros: N tiradas · el ataque: unas 100 trazas» (js/figuras/recuerdo.js), bajo la respuesta. */
-.recuerdo p { font-size: 30px; font-weight: 500; color: var(--c-tenue); padding-left: 20px; }
+/* «Vosotros: N tiradas. El ataque: unas 100 trazas» (js/figuras/recuerdo.js), bajo la respuesta. */
+.recuerdo p { font-size: 27px; line-height: 1.35; color: var(--c-tenue); }
 .recuerdo b { color: var(--c-tinta); font-weight: 650; }
 
-/* 15 · Contramedidas */
 /* 15 · Mapa conceptual (usa las cajas y las flechas de .aes, la figura de la 6) */
 .mapa-svg { margin: auto 0; }
 .mapa-svg .t-nodo { font-size: 29px; font-weight: 650; letter-spacing: -.015em; }
@@ -800,17 +803,6 @@ sup { font-size: .6em; line-height: 0; }
 .anexo .bloque p strong { color: var(--c-tinta); font-weight: 600; }
 .fuente { font-size: 24px !important; color: var(--c-tenue); margin-top: auto !important; }
 .fuente.en-linea { margin-top: 0 !important; }
-
-/* ── Figura de las curvas de éxito (curvas.js) dentro de un panel ── */
-.curvas .serie-a { stroke: var(--c-acento); }
-.curvas .serie-b { stroke: var(--c-tinta); }
-.curvas .serie-c { stroke: #a1a1a6; }
-.curvas .marca-n.serie-a { fill: var(--c-acento); }
-.curvas .marca-n.serie-b { fill: var(--c-tinta); }
-.curvas .marca-n.serie-c { fill: #a1a1a6; }
-.curvas-leyenda .serie-a { background: var(--c-acento); }
-.curvas-leyenda .serie-b { background: var(--c-tinta); }
-.curvas-leyenda .serie-c { background: #a1a1a6; }
 
 /* ── Cifras que ruedan (js/figuras/kpi.js), como un cuentakilómetros ── */
 .roll { display: inline-flex; font-variant-numeric: tabular-nums; white-space: nowrap; }

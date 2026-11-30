@@ -86,7 +86,7 @@ Lo monta [`js/figuras/juego-monedas.js`](js/figuras/juego-monedas.js), y se jueg
   las tiradas y, al volver, la partida sigue donde estaba.
 - **Recuerdo:** al comprobar se guarda la partida (`sessionStorage`, claves `juego:n`,
   `juego:acierto` y `juego:suerte`), y «Resultados» la recuerda con
-  [`js/figuras/recuerdo.js`](js/figuras/recuerdo.js): «Vosotros: N tiradas · el ataque: unas 100
+  [`js/figuras/recuerdo.js`](js/figuras/recuerdo.js): «Vosotros: N tiradas. El ataque: unas 100
   trazas», con «, con suerte» o «, sin acertar» si toca. Sin partida, y en el PDF, dice «Las monedas:
   unas 1000 tiradas».
 - **PDF:** sale en estático, con la semilla 2026: 1000 tiradas y la G trucada, revelada.
@@ -267,6 +267,34 @@ Sus escenas comparten [`js/escenas/estudio.js`](js/escenas/estudio.js): la luz c
 los rótulos en HTML, las transiciones y el ciclo de vida que pide el motor. Solo dibujan cuando algo
 cambia, y con movimiento reducido pasan de un paso a otro sin transición.
 
+### 14 · Los cien candados
+
+Cada candado es una repetición del ataque, y se abre si con esas trazas sale la clave entera. Cuántos se
+abren con cada número de trazas está medido (`web/data/nano-curvas.json`); cuáles, no, porque las
+repeticiones no se guardan una a una: el orden es al azar, siempre el mismo. Solo se paran en las medidas
+que hay, sin interpolar.
+
+| Trazas | 50 | 58 | 69 | 81 | 95 | 112 | 132 |
+|---|---|---|---|---|---|---|---|
+| Candados abiertos | 0 | 1 | 8 | 47 | 85 | 96 | 100 |
+
+| Paso | Qué se ve |
+|---|---|
+| 0 | Los cien candados cerrados, para recordar la apuesta |
+| 1 | Pasan las medidas hasta 112 en unos 5 s: el contador, una barra por medida y los candados, por tandas |
+| 2 | La respuesta a la apuesta y, debajo, las tiradas del juego |
+
+- **Tres módulos, un horario.** `js/figuras/candados.js` monta la escena (`js/escenas/candados.js`) y
+  `js/figuras/recuento.js` lleva el contador y las barras. Los dos leen las medidas y cuándo toca cada una
+  de `js/figuras/repeticiones.js`. Si no hay WebGL, el recuento funciona igual.
+- **Las barras se pueden pulsar** cuando acaba el recuento, y los candados van a esa medida. Al pasar de
+  paso vuelven a 112.
+- **Alto fijo.** La respuesta cambia con la apuesta de la clase, así que la fila de abajo (`.marcas`) tiene
+  alto fijo para no mover la escena.
+- **En directo sale con menos trazas** (entre 25 y 35 el 28 de noviembre) que en estas repeticiones, que
+  usan las grabadas el 13: con 50 no sale ninguna. No se ha medido a qué se debe. Está en las notas de la
+  14 para decirlo antes de que lo pregunten.
+
 ### 16 · Las tres montañas
 
 `js/figuras/defensas.js` monta `js/escenas/defensas.js` con las superficies de
@@ -380,11 +408,11 @@ escena no se monta o no llega a `data-ready`, porque el PDF tendría un hueco; c
 | `js/deck.js` | Motor: escenario de 1920×1080, pasos, teclado, montaje de las escenas y canal con las notas |
 | `js/paleta.js` | Colores compartidos con las escenas 3D |
 | `js/demo.js`, `js/cpa-worker.js` | La demo y su CPA (el de `web/js/model/cpa.js`) |
-| `js/escenas/` | Escenas 3D: `monedas` (las diez monedas de 1 € del juego), `placa` (la CW1101), `byte` (XOR, S-box y número de unos), `cascada` (la traza en sus diez rondas), `mesa` (la mesa de laboratorio equivalente al Nano), `montana` (\|ρ(k, t)\| de los 256 candidatos), `defensas` (esa montaña en las tres versiones de la contramedida) y `caja` (la caja fuerte de las conclusiones). `estudio.js` es lo que comparten las [escenas del cierre](#el-cierre-en-3d-diapositivas-14-a-17) |
-| `js/figuras/` | Lo que monta cada diapositiva: el juego (`juego-monedas.js`), los vídeos (`cine-v2.js` y `cine-v3.js`), la placa 3D (`placa.js`, también la de la portada), las escenas con sus datos (`mesa.js` pone trazas medidas en las pantallas de la mesa y `defensas.js`, las tres montañas) y las figuras 2D (nube, curvas, cifras, marcador, clave, apuesta y el recuerdo del juego) |
+| `js/escenas/` | Escenas 3D: `monedas` (las diez monedas de 1 € del juego), `placa` (la CW1101), `byte` (XOR, S-box y número de unos), `cascada` (la traza en sus diez rondas), `mesa` (la mesa de laboratorio equivalente al Nano), `montana` (\|ρ(k, t)\| de los 256 candidatos), `candados` (las cien repeticiones de «Resultados»), `defensas` (esa montaña en las tres versiones de la contramedida) y `caja` (la caja fuerte de las conclusiones). `estudio.js` es lo que comparten las [escenas del cierre](#el-cierre-en-3d-diapositivas-14-a-17) |
+| `js/figuras/` | Lo que monta cada diapositiva: el juego (`juego-monedas.js`), los vídeos (`cine-v2.js` y `cine-v3.js`), la placa 3D (`placa.js`, también la de la portada), las escenas con sus datos (`mesa.js` pone trazas medidas en las pantallas de la mesa y `defensas.js`, las tres montañas) y las figuras 2D (nube, recuento, marcador, clave, apuesta y el recuerdo del juego). `kpi.js` son las cifras que ruedan y `repeticiones.js`, las medidas de los candados |
 | `video/` | Los vídeos path-traced V2 y V3, con sus anclas y cifras (unos 9 MB) |
 | `img/cine/` | Fotos fijas de los vídeos, al doble del contenedor: respaldo, movimiento reducido y PDF |
-| `img/escenas/` | Pósteres de las escenas, 1600×900 (los que no, como sus contenedores: la mesa, 1800×720; las defensas, 1920×542, y la caja, 1920×514) |
+| `img/escenas/` | Pósteres de las escenas, 1600×900 (los que no, como sus contenedores: la mesa, 1800×720; los candados, 1920×474; las defensas, 1920×542, y la caja, 1920×514) |
 | `scripts/` | `exportar.mjs` (PDF), `capturas.mjs` (capturas para revisar) y `poster.html` (saca un póster) |
 | `tests/` | Cifras frente a la memoria y `web/data`, y estructura de las diapositivas |
 | `cine/` | Vídeos path-traced con Cook en una GPU de RunPod: guion, planos, render, codificación y el pod ([`cine/GUION.md`](cine/GUION.md) y [`cine/pod/LEEME.md`](cine/pod/LEEME.md)) |
@@ -413,4 +441,5 @@ juego) capturado a 1600×900 con `scripts/capturas.mjs`, esperando a `#escena[da
 se saca con la forma de su contenedor: `?m=figuras/mesa.js&step=1&w=1800&h=720`, capturado a 1800×720.
 El de las defensas lleva además sus `data-opciones`:
 `?m=figuras/defensas.js&step=3&w=1920&h=542&opciones={"separacion":569}`, y el de la caja sale con
-`?m=escenas/caja.js&step=3&w=1920&h=514`.
+`?m=escenas/caja.js&step=3&w=1920&h=514`, y el de los candados, con
+`?m=figuras/candados.js&step=1&w=1920&h=474`.
