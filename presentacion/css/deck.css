@@ -760,18 +760,22 @@ sup { font-size: .6em; line-height: 0; }
 /* La tarjeta de la versión que se está viendo destaca sobre las de antes; con las tres montañas, todas por igual. */
 .contramedidas:not(:has(.garantia.visible)) .medidas > li.visible:has(~ li.visible) { opacity: .5; }
 
-/* 16 · Conclusiones */
-.conclusiones .cuerpo { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-content: center; padding-bottom: 48px; }
-.conclusiones .lista h3 { font-size: 46px; margin-bottom: 30px; }
-.conclusiones .lista li { font-size: 36px; padding-bottom: 26px; }
-.conclusiones .lista ul { gap: 26px; }
-.lista li { padding-bottom: 22px; border-bottom: 1.5px solid var(--c-linea); }
-.lista li:last-child { border-bottom: 0; }
-.lista h3 { display: flex; align-items: center; gap: 16px; font-size: 40px; margin-bottom: 26px; }
-.lista h3 i { width: 18px; height: 18px; border-radius: 50%; flex: none; }
-.lista ul { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 22px; }
-.lista li { font-size: 32px; line-height: 1.3; padding-left: 0; }
-.lista li b { font-weight: 650; }
+/* 17 · Conclusiones: la caja fuerte a todo el ancho y, debajo, lo fuerte y lo débil */
+.conclusiones { gap: 0; padding-bottom: 104px; }
+.conclusiones .cabecera { gap: 14px; }
+.conclusiones .lede { max-width: none; }
+.escena.caja { flex: 1; margin: 0 -120px 8px; }
+/* La frase de cada paso: junto a la caja y, cuando salen todas, encima. */
+.moraleja p { position: absolute; left: 120px; top: 400px; width: 640px; font-size: 54px; line-height: 1.14; font-weight: 500; letter-spacing: -.03em; text-wrap: balance; pointer-events: none; }
+.moraleja p.arriba { width: auto; right: 120px; top: 280px; font-size: 46px; text-align: center; }
+.moraleja b { font-weight: 650; }
+.balance { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.balance .panel { padding: 20px 32px 22px; }
+.balance h3 { display: flex; align-items: center; gap: 14px; font-size: 30px; margin-bottom: 14px; }
+.balance h3 i { width: 18px; height: 18px; border-radius: 50%; flex: none; }
+.balance ul { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.balance li { font-size: 28px; line-height: 1.3; letter-spacing: -.014em; }
+.balance li b { font-weight: 650; }
 
 /* 17 · Preguntas */
 .preguntas { display: grid; grid-template-columns: 1fr 380px; grid-template-rows: auto auto; align-content: center; column-gap: 80px; row-gap: 64px; }

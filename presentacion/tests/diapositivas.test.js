@@ -220,3 +220,21 @@ test('en las defensas, cada montaña cae sobre su tarjeta', () => {
   assert.ok(Math.abs(options.separacion - (card + gap)) < 1, `separacion es ${options.separacion} y las tarjetas están a ${card + gap} px`);
   assert.equal((body.match(/<li class="panel" data-paso="\d">/g) ?? []).length, 3, 'una tarjeta por montaña');
 });
+
+test('las conclusiones responden a la pregunta del principio y dan lo fuerte y lo débil', () => {
+  const { body, steps, sceneSteps, known, labels, block } = closingScene('conclusiones', 'caja');
+  assert.match(block, /data-modulo="js\/escenas\/caja\.js"[^>]*data-3d/);
+  assert.equal(steps, sceneSteps - 1, 'data-pasos no es el número de pasos de js/escenas/caja.js');
+  assert.deepEqual(labels, known, 'los rótulos de la diapositiva no son los de la escena');
+  // La pregunta con la que se cierra el juego (2) es la del subtítulo.
+  const question = slides.find((s) => s.attrs.id === 'juego').body.match(/«(¿Podríamos descubrir[^»]+)»/)?.[1];
+  assert.ok(question, 'el juego ya no acaba con la pregunta');
+  assert.ok(text(body.match(/<p class="lede">([\s\S]*?)<\/p>/)[1]).startsWith(question), 'el subtítulo no es la pregunta del principio');
+  // Una frase por paso, y tres puntos de cada. Lo de las claves compartidas y lo del acceso físico llevan su fuente.
+  for (let k = 0; k <= steps; k++) assert.match(body, new RegExp(`<p(?: class="arriba")? data-solo="${k}">`), `falta la frase del paso ${k}`);
+  const lists = [...body.matchAll(/<h3>.*?<\/i>([^<]+)<\/h3>\s*<ul>([\s\S]*?)<\/ul>/g)];
+  assert.deepEqual(lists.map((m) => m[1]), ['Puntos fuertes', 'Puntos débiles']);
+  for (const [, name, items] of lists) assert.equal((items.match(/<li\b/g) ?? []).length, 3, `${name}: no son tres`);
+  assert.match(lists[0][2], /Clave compartida[^\n]*Ronen et al\., 2017/);
+  assert.match(lists[1][2], /Acceso físico[^\n]*Lipp et al\., 2021/);
+});

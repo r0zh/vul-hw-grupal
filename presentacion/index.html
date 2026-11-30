@@ -642,24 +642,35 @@
   </section>
 
   <!-- 17 · Conclusiones -->
-  <section class="diapo conclusiones" id="conclusiones" data-titulo="No rompe AES: rompe una implementación" data-seccion="Conclusiones">
+  <section class="diapo conclusiones" id="conclusiones" data-titulo="No rompe AES: rompe una implementación" data-seccion="Conclusiones" data-pasos="3">
     <div class="cabecera">
       <h2 class="titulo">No rompe AES: rompe una implementación</h2>
-      <p class="lede">¿Un chip puede chivarse de su clave? Sí: el nuestro, con unas 100 trazas.</p>
+      <p class="lede">¿Podríamos descubrir la clave de un chip mirando cuánta corriente consume? La del nuestro, sí.</p>
     </div>
-    <div class="cuerpo">
-      <div class="lista">
+    <!-- La caja fuerte es una ilustración, no una medida. -->
+    <div class="escena caja" data-modulo="js/escenas/caja.js" data-3d>
+      <img class="poster" src="img/escenas/caja-paso3.png" alt="">
+      <template data-etiqueta="escucha">El estetoscopio: medir la corriente</template>
+    </div>
+    <div class="moraleja">
+      <p data-solo="0">Nadie la revienta: <b>la escuchan</b></p>
+      <p data-solo="1">Byte a byte y <b>sin un rasguño</b></p>
+      <p class="arriba" data-solo="2"><b>Claves distintas:</b> solo se abre la que escuchas</p>
+      <p class="arriba" data-solo="3"><b>La misma clave:</b> basta con escuchar una</p>
+    </div>
+    <div class="balance">
+      <div class="panel" data-paso="1">
         <h3><i style="background:var(--c-ok-vivo)"></i>Puntos fuertes</h3>
         <ul>
           <li><b>Divide la clave:</b> 16 × 256 candidatos.</li>
-          <li><b>Pide poco:</b> los mensajes y la corriente.</li>
-          <li><b>Rápido:</b> unos 6 s de captura.</li>
+          <li><b>Pide poco:</b> los mensajes y unos 6 s de captura.</li>
+          <li data-paso="3"><b>Clave compartida:</b> basta con un aparato (Ronen et al., 2017).</li>
         </ul>
       </div>
-      <div class="lista">
+      <div class="panel" data-paso="2">
         <h3><i style="background:var(--c-mal)"></i>Puntos débiles</h3>
         <ul>
-          <li><b>Acceso físico:</b> casi siempre hace falta.</li>
+          <li><b>Acceso físico,</b> salvo si se mide por software (Lipp et al., 2021).</li>
           <li><b>Muchos cifrados, misma clave:</b> unos 100.</li>
           <li><b>Laboratorio:</b> disparo y reloj, regalados.</li>
         </ul>
@@ -667,11 +678,12 @@
     </div>
     <aside class="notas" data-quien="Roberto" data-tiempo="1 min">
       <ul>
-        <li>La idea que tiene que quedar: AES sigue siendo seguro; lo que falla es una implementación que deja escapar información por la corriente.</li>
-        <li>Volver a la pregunta del principio, que está arriba: «¿Un chip puede chivarse de su clave? Sí: el nuestro, con unas cien trazas y unos segundos de captura.»</li>
-        <li>Leer un punto de cada columna. Acceso físico: nuestro ataque mide la placa, pero hay variantes sin tocarla cuando el sistema publica su consumo: PLATYPUS (Lipp et al., IEEE S&amp;P 2021) lo lee con la interfaz RAPL de los procesadores Intel y saca claves de AES-NI. Lo cita el artículo base.</li>
-        <li>Si sale el tema: un enmascaramiento bien hecho frena este ataque, pero no es invulnerable (anexo 21).</li>
-        <li>Pausa antes del QR y las preguntas.</li>
+        <li>Leer la pregunta del principio, que está arriba: «La del nuestro, sí». «AES es una buena caja fuerte: nadie la revienta, la escuchan». El estetoscopio es medir la corriente. La caja se puede girar con el ratón.</li>
+        <li>Pulsar → el dial se para en cada byte, se encienden las 16 luces y la puerta se abre sin un rasguño, con su propia clave. «AES sigue siendo seguro: lo que falla es una implementación que deja escapar información por la corriente». Leer un punto fuerte.</li>
+        <li>Pulsar → «No es el fin del mundo: este ataque necesita tener el aparato delante y, con una clave distinta en cada uno, solo cae el que escuchas». Leer un punto débil.</li>
+        <li>Pulsar → «Pero si todos comparten clave, basta con uno. Les pasó a unas bombillas conectadas: la clave de su firmware era la misma en todo un modelo. La lección: una clave distinta en cada aparato». Pausa antes del QR y las preguntas.</li>
+        <li>Si preguntan si siempre hay que tener el aparato delante: en nuestro ataque, sí; en todos, no. PLATYPUS (Lipp et al., IEEE S&amp;P 2021) lee el consumo por software, con la interfaz RAPL de los procesadores Intel, y saca claves de AES-NI. Lo cita el artículo base.</li>
+        <li>Si preguntan por las bombillas (Ronen et al., IEEE S&amp;P 2017): es otro CPA, más complicado que el nuestro, contra un AES por hardware. Con la clave prepararon firmware que aceptaban las demás del mismo modelo; para saltar de una a otra hizo falta, además, un fallo de Touchlink (ZigBee). Enmascaramiento: anexo 21. La caja es una ilustración, no una medida.</li>
       </ul>
     </aside>
   </section>

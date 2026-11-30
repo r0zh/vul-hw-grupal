@@ -120,3 +120,8 @@ test('el ejemplo de la fuga es el del FIPS-197', () => {
   assert.equal(HW[0xd4], 4);
   assert.ok(html.includes('0x32 ⊕ 0x2b = 0x19 y SBox(0x19) = 0xd4, con cuatro unos'));
 });
+
+test('el dial de la caja fuerte se para en la clave de laboratorio', () => {
+  const key = read('../js/escenas/caja.js').match(/^const KEY = \[([^\]]+)\];/m)[1];
+  assert.equal(key.replace(/0x|[,\s]/g, ''), data('nano-tinyaes.json').key);
+});

@@ -289,6 +289,26 @@ sitio.
   `tests/diapositivas.test.js` la coteja con `css/deck.css`.
 - **Sin WebGL** se quedan el póster de las tres montañas (`img/escenas/defensas-paso3.png`) y las tarjetas.
 
+### 17 · La caja fuerte
+
+`js/escenas/caja.js` es una comparación, no una medida: AES es una buena caja fuerte, y nadie la
+revienta, la escuchan. El tubo del estetoscopio va en azul, como la medida en las demás escenas, y las
+luces en verde, como los bytes recuperados. Mientras hay una sola caja, se puede girar con el ratón.
+
+| Paso | Qué se ve | Debajo |
+|---|---|---|
+| 0 | La caja cerrada y el estetoscopio, que se posa en la puerta | — |
+| 1 | El dial se para en cada byte de la clave de laboratorio; con las 16 luces, la puerta se abre sin un rasguño | Puntos fuertes |
+| 2 | La cámara se aleja: hay nueve cajas y, con una clave distinta en cada una, solo se abre la que se escucha | Puntos débiles |
+| 3 | Con la misma clave en todas, se abren en cadena desde la del centro | Clave compartida (Ronen et al., 2017) |
+
+- **Las nueve cajas** son copias de un molde: `replicate`, en `estudio.js`, usa una `InstancedMesh` por
+  pieza.
+- **Las frases** (`.moraleja`) cambian con el paso y se entienden solas, porque el PDF solo enseña la
+  última.
+- **Sin WebGL** se quedan el póster de las nueve cajas abiertas (`img/escenas/caja-paso3.png`), las
+  frases y los puntos.
+
 ## Vídeos path-traced
 
 Dos diapositivas llevan un vídeo renderizado con Cook, el path tracer de Crucible, en una RTX 3070 de
@@ -360,11 +380,11 @@ escena no se monta o no llega a `data-ready`, porque el PDF tendría un hueco; c
 | `js/deck.js` | Motor: escenario de 1920×1080, pasos, teclado, montaje de las escenas y canal con las notas |
 | `js/paleta.js` | Colores compartidos con las escenas 3D |
 | `js/demo.js`, `js/cpa-worker.js` | La demo y su CPA (el de `web/js/model/cpa.js`) |
-| `js/escenas/` | Escenas 3D: `monedas` (las diez monedas de 1 € del juego), `placa` (la CW1101), `byte` (XOR, S-box y número de unos), `cascada` (la traza en sus diez rondas), `mesa` (la mesa de laboratorio equivalente al Nano), `montana` (\|ρ(k, t)\| de los 256 candidatos) y `defensas` (esa montaña en las tres versiones de la contramedida). `estudio.js` es lo que comparten las [escenas del cierre](#el-cierre-en-3d-diapositivas-14-a-17) |
+| `js/escenas/` | Escenas 3D: `monedas` (las diez monedas de 1 € del juego), `placa` (la CW1101), `byte` (XOR, S-box y número de unos), `cascada` (la traza en sus diez rondas), `mesa` (la mesa de laboratorio equivalente al Nano), `montana` (\|ρ(k, t)\| de los 256 candidatos), `defensas` (esa montaña en las tres versiones de la contramedida) y `caja` (la caja fuerte de las conclusiones). `estudio.js` es lo que comparten las [escenas del cierre](#el-cierre-en-3d-diapositivas-14-a-17) |
 | `js/figuras/` | Lo que monta cada diapositiva: el juego (`juego-monedas.js`), los vídeos (`cine-v2.js` y `cine-v3.js`), la placa 3D (`placa.js`, también la de la portada), las escenas con sus datos (`mesa.js` pone trazas medidas en las pantallas de la mesa y `defensas.js`, las tres montañas) y las figuras 2D (nube, curvas, cifras, marcador, clave, apuesta y el recuerdo del juego) |
 | `video/` | Los vídeos path-traced V2 y V3, con sus anclas y cifras (unos 9 MB) |
 | `img/cine/` | Fotos fijas de los vídeos, al doble del contenedor: respaldo, movimiento reducido y PDF |
-| `img/escenas/` | Pósteres de las escenas, 1600×900 (el de la mesa, 1800×720, y el de las defensas, 1920×542, como sus contenedores) |
+| `img/escenas/` | Pósteres de las escenas, 1600×900 (los que no, como sus contenedores: la mesa, 1800×720; las defensas, 1920×542, y la caja, 1920×514) |
 | `scripts/` | `exportar.mjs` (PDF), `capturas.mjs` (capturas para revisar) y `poster.html` (saca un póster) |
 | `tests/` | Cifras frente a la memoria y `web/data`, y estructura de las diapositivas |
 | `cine/` | Vídeos path-traced con Cook en una GPU de RunPod: guion, planos, render, codificación y el pod ([`cine/GUION.md`](cine/GUION.md) y [`cine/pod/LEEME.md`](cine/pod/LEEME.md)) |
@@ -392,4 +412,5 @@ Si se cambia una escena, se rehacen sus pósteres desde su modo estático:
 juego) capturado a 1600×900 con `scripts/capturas.mjs`, esperando a `#escena[data-ready]`. El de la mesa
 se saca con la forma de su contenedor: `?m=figuras/mesa.js&step=1&w=1800&h=720`, capturado a 1800×720.
 El de las defensas lleva además sus `data-opciones`:
-`?m=figuras/defensas.js&step=3&w=1920&h=542&opciones={"separacion":569}`.
+`?m=figuras/defensas.js&step=3&w=1920&h=542&opciones={"separacion":569}`, y el de la caja sale con
+`?m=escenas/caja.js&step=3&w=1920&h=514`.
