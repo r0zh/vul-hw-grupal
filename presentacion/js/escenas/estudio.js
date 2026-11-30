@@ -372,6 +372,7 @@ export function createStudio(container, options, config) {
   const studio = {
     THREE, scene, camera, renderer, floor, key, state, isStatic, view, go, schedule,
     get step() { return current; },
+    get still() { return still(); },      // sin transiciones: modo estático o movimiento reducido
     get width() { return width; },
     get height() { return height; },
     // Falso mientras la escena espera sus datos: data-ready no llega hasta que los dibuja.

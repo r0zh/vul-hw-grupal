@@ -69,7 +69,7 @@ elige la clave, vota con el móvil y ve el resultado en la demo. Roberto explica
 | 12 | `demo` | En directo | «Capturar» | «Avisad del primer verde»; al acabar, los móviles en verde | Alberto | 2 min 30 s | 11:35 |
 | 13 | `por-dentro` | Qué acaba de pasar | → 3 veces (vídeo V3) | «¿Subirá la cresta?» | Roberto | 1 min 15 s | 14:05 |
 | 14 | `resultados` | ¿Cuántas trazas hicieron falta? | → 2 veces: se abren los candados y la respuesta (opcional: pulsar una barra) | Se resuelve la apuesta y vuelven las tiradas del juego | Roberto | 1 min 15 s | 15:20 |
-| 15 | `mapa` | El ataque es una cadena | → 1 vez | «Si fuerais el fabricante, ¿qué flecha cortaríais?» | Roberto | 50 s | 16:35 |
+| 15 | `mapa` | El ataque es una cadena | Clic en el eslabón que digan (opcional) y → 1 vez | «Si fuerais el fabricante, ¿qué eslabón cortaríais?» | Roberto | 50 s | 16:35 |
 | 16 | `contramedidas` | Defensas: esconder la trampa | → 3 veces: barajar, esperas y las tres montañas juntas (opcional: girarla con el ratón) | — | Roberto | 1 min 10 s | 17:25 |
 | 17 | `conclusiones` | No rompe AES: rompe una implementación | → 3 veces: se abre la caja fuerte, salen las demás y se abren todas (opcional: girar la primera con el ratón) | Vuelta a la pregunta del principio, con la caja fuerte | Roberto | 1 min | 18:35 |
 | 18 | `preguntas` | ¿Preguntas? | Número + Intro para un anexo | Preguntas y QR | Los cuatro: cada uno, las de su parte | lo que quede | 19:35 |
@@ -130,6 +130,8 @@ No se dice:
   16 tiradas.
 - Que la segunda cresta sigue «en su sitio»: con el orden barajado sale 192 muestras más tarde, porque
   barajar lleva su tiempo. Sigue ahí porque cae en el mismo instante en todas las trazas.
+- Que el pulso del mapa (15) mide algo. Es un esquema: lo que se debilita en cada eslabón no está medido.
+- Que una defensa corta la cadena: la debilita.
 - Que lo que se ve entre dos montañas de la 16 es una medida. Las tres montañas sí lo son (byte 0, 1000
   trazas de cada versión); al pasar de una a otra, la animación es solo una transición.
 - En la 14, medidas que no están en sus barras (50, 58, 69, 81, 95, 112 y 132 trazas), ni «con 95, la
@@ -166,7 +168,7 @@ y se saltan si va justo de tiempo.
 | La apuesta de trazas | 11 | «¿Más o menos que vuestras tiradas?»: los móviles votan (o manos) y se pulsa la más votada | En la 14, paso 2: «unas 100» y, debajo, las tiradas de la clase |
 | El primer verde | 12 | «Avisad cuando veáis el primer byte en verde» | En la propia demo |
 | ¿Sube la cresta? | 13, antes del paso 3 | Predicción a mano alzada | En el paso 3: no sube, baja el azar |
-| Esconder la moneda | 15, paso 0 | «¿Qué flecha cortaríais?»: dos o tres ideas del público | Las cuatro familias, cada una bajo la flecha que corta |
+| Cortar un eslabón | 15, paso 0 | «¿Qué eslabón cortaríais?» (está escrito): una o dos ideas del público, y se pulsa el que digan | Sale su defensa y el pulso sigue, más flojo. En el paso 1, las que falten |
 | El QR de la web | 18 | Escanear la web | — |
 
 **Humor.** La rúbrica lo valora y va en las notas, marcado como opcional: el QR «que se puede escanear

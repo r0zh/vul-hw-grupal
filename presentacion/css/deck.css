@@ -724,17 +724,35 @@ sup { font-size: .6em; line-height: 0; }
 .recuerdo p { font-size: 27px; line-height: 1.35; color: var(--c-tenue); }
 .recuerdo b { color: var(--c-tinta); font-weight: 650; }
 
-/* 15 · Mapa conceptual (usa las cajas y las flechas de .aes, la figura de la 6) */
-.mapa-svg { margin: auto 0; }
+/* 15 · Mapa conceptual: la cadena en 3D (js/figuras/mapa.js) y, encima, los nombres y las frases. Todo va en los
+   píxeles de la escena, que mide 1920 × 440: entre dos eslabones hay 372. */
+.mapa { gap: 0; padding-bottom: 104px; }
+.mapa .cabecera { gap: 14px; }
+.mapa-lienzo { position: relative; flex: 1; margin: 28px -120px 0; }
+.mapa-lienzo > .escena, .mapa-svg { position: absolute; left: 0; top: 0; width: 1920px; height: 440px; }
+.mapa-svg { pointer-events: none; }
 .mapa-svg .t-nodo { font-size: 29px; font-weight: 650; letter-spacing: -.015em; }
 .mapa-svg .t-tenue { font-size: 25px; }
-.mapa-svg .t-marca { font-size: 24px; font-weight: 650; }
+.mapa-svg .t-frase { font-size: 24px; }
 .mapa-svg .fondo { fill: var(--c-fondo); }
 .mapa-svg .punta-acento { fill: var(--c-acento); }
-.mapa-svg .corte { stroke: var(--c-ok); stroke-width: 3; fill: none; stroke-dasharray: 3 9; stroke-linecap: round; }
-.mapa-svg .corte.tope { stroke-width: 6; stroke-dasharray: none; }
-.mapa-svg .caja-ok { fill: var(--c-ok-suave); stroke: var(--c-ok); stroke-width: 2.5; }
-.mapa-svg .t-ok { fill: var(--c-ok); }
+.mapa-svg .destello { stroke-width: 9; stroke-linecap: round; stroke-dasharray: 7 200; opacity: 0; }
+.eslabon { all: unset; position: absolute; left: calc(316px + var(--k) * 372px); top: 226px; width: 172px; height: 184px; border-radius: 20px; cursor: pointer; transition: background-color .2s; }
+.eslabon:hover { background: rgba(0, 113, 227, .07); }
+.eslabon:focus-visible { outline: 3px solid var(--c-acento); }
+.eslabon:disabled { background: none; cursor: default; }
+/* La pregunta a la sala, donde salen después las defensas: se va con la primera. */
+.mapa-pregunta { position: absolute; left: 0; right: 0; top: 500px; text-align: center; font-size: 54px; line-height: 1.14; font-weight: 500; letter-spacing: -.03em; pointer-events: none; }
+.mapa-pregunta b { font-weight: 650; }
+.diapo .mapa-lienzo:has(.elegida) > .mapa-pregunta { opacity: 0; }
+.mapa-defensas { position: absolute; left: 226px; top: 452px; width: 1468px; margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.mapa-defensas li { position: relative; display: flex; flex-direction: column; gap: 6px; min-height: 172px; padding: 18px 20px; text-align: center; }
+/* Del eslabón a su tarjeta. */
+.mapa-defensas li::before { content: ""; position: absolute; left: 50%; bottom: 100%; height: 40px; margin-left: -2px; border-left: 4px dotted var(--c-ok); }
+.diapo.mapa .mapa-defensas > li.elegida { opacity: 1; visibility: visible; transform: none; }
+.mapa-defensas h3 { font-size: 29px; line-height: 1.2; letter-spacing: -.02em; color: var(--c-ok); white-space: nowrap; }
+.mapa-defensas p { font-size: 25px; line-height: 1.26; color: var(--c-eje); text-wrap: balance; }
+.mapa-defensas .t-marca { font-size: 24px; font-weight: 650; color: var(--c-acento); }
 
 /* 16 · Contramedidas: la montaña a todo el ancho y, debajo, una tarjeta por versión, cada una bajo la suya */
 .contramedidas { gap: 0; padding-bottom: 104px; }

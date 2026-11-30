@@ -66,8 +66,9 @@ const DESCRIPTIONS = [
 
 const rowZ = (k) => -Z + (DEPTH * k) / (ROWS - 1);
 
-// Un bloque: peana, campo de agujas, la fila del correcto y el plano de lo que puede hacer el azar.
-function makeBlock(columns, materials) {
+// Un bloque: peana, campo de agujas, la fila del correcto y el plano de lo que puede hacer el azar. La escena «cadena»
+// lo usa en pequeño.
+export function makeBlock(columns, materials) {
   const group = new THREE.Group();
   const xs = Float32Array.from({ length: columns }, (_, j) => -X + (WIDTH * j) / (columns - 1));
   const base = new THREE.Mesh(new RoundedBoxGeometry(WIDTH + 0.6, BASE, DEPTH + LIP + 0.35, 4, 0.1), materials.base);

@@ -197,6 +197,8 @@ function closingScene(slideId, name) {
   const body = withoutNotes(slide.body);
   const block = body.match(new RegExp(`<div class="escena ${name}"[^>]*>[\\s\\S]*?</div>`))?.[0] ?? '';
   const scene = readFile(`js/escenas/${name}.js`);
+  // El contenedor se llama como la escena: una regla suelta para otra cosa con ese nombre lo descoloca.
+  assert.doesNotMatch(readFile('css/deck.css'), new RegExp(`^\\.${name}(?![\\w-])`, 'm'), `en deck.css hay reglas de «.${name}» fuera de «.escena.${name}»`);
   return {
     body,
     steps: Number(slide.attrs['data-pasos'] ?? 0),
@@ -255,6 +257,26 @@ test('en los resultados, los candados y el recuento van en el mismo paso, y la r
   for (const path of ['js/figuras/recuento.js', 'js/figuras/candados.js']) assert.match(readFile(path), /from '\.\/repeticiones\.js'/);
   // La respuesta cambia con la apuesta de la clase: si la fila no tiene alto fijo, mueve la escena.
   assert.match(readFile('css/deck.css'), /\.marcas \{[^}]*height: \d+px/);
+});
+
+test('en el mapa, cada eslabón tiene su defensa y los textos van en los píxeles de la escena', () => {
+  const { body, steps, sceneSteps, block } = closingScene('mapa', 'cadena');
+  assert.match(block, /data-modulo="js\/figuras\/mapa\.js"[^>]*data-3d/);
+  assert.equal(steps, sceneSteps - 1, 'data-pasos no es el número de pasos de js/escenas/cadena.js');
+  const scene = readFile('js/escenas/cadena.js'), css = readFile('css/deck.css');
+  const chains = Number(scene.match(/\bCHAINS = (\d+);/)[1]);
+  assert.deepEqual([...body.matchAll(/<button type="button" class="eslabon" style="--k:(\d)"/g)].map((m) => Number(m[1])),
+    Array.from({ length: chains }, (_, k) => k), 'un botón por cadena, en su orden');
+  assert.equal((body.match(/<li class="panel" data-paso="1"><h3>/g) ?? []).length, chains, 'una defensa por cadena');
+  // 100 px por unidad: la distancia entre dos peanas es la que hay entre dos eslabones.
+  const gap = Math.round(100 * Number(scene.match(/^const GAP = ([\d.]+);/m)[1]));
+  assert.match(css, new RegExp(`\\.eslabon \\{[^}]*var\\(--k\\) \\* ${gap}px`));
+  assert.match(css, /\.mapa-lienzo > \.escena, \.mapa-svg \{[^}]*width: 1920px; height: 440px;/);
+  assert.match(body, /<svg class="aes mapa-svg" viewBox="0 0 1920 440"/);
+  // Los bytes de las miniaturas son los de la diapositiva 7.
+  const [, message, key] = scene.match(/^const MESSAGE = (0x\w\w), KEY = (0x\w\w),/m);
+  const example = readFile('js/escenas/byte.js');
+  assert.ok(example.includes(`const KEY = ${key};`) && example.includes(`const SEQUENCE = [${message},`));
 });
 
 test('en las defensas, cada montaña cae sobre su tarjeta', () => {

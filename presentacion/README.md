@@ -265,7 +265,8 @@ portátil salen trazas medidas con el Nano (`js/figuras/mesa.js` las lee de `web
 
 Sus escenas comparten [`js/escenas/estudio.js`](js/escenas/estudio.js): la luz con su sombra, la cámara,
 los rótulos en HTML, las transiciones y el ciclo de vida que pide el motor. Solo dibujan cuando algo
-cambia, y con movimiento reducido pasan de un paso a otro sin transición.
+cambia (la cadena de la 15, siempre, porque el pulso no para), y con movimiento reducido pasan de un paso
+a otro sin transición.
 
 ### 14 · Los cien candados
 
@@ -294,6 +295,30 @@ que hay, sin interpolar.
 - **En directo sale con menos trazas** (entre 25 y 35 el 28 de noviembre) que en estas repeticiones, que
   usan las grabadas el 13: con 50 no sale ninguna. No se ha medido a qué se debe. Está en las notas de la
   14 para decirlo antes de que lo pregunten.
+
+### 15 · La cadena
+
+El mapa conceptual: cinco peanas con su miniatura y una cadena entre cada dos, por la que corre un pulso.
+Los nombres, las frases y la flecha de vuelta van encima, en un `<svg>` con la descripción del mapa. La
+cámara no se mueve: 100 px del escenario son una unidad de la escena, y `tests/diapositivas.test.js`
+coteja las distancias con `css/deck.css`.
+
+Al pulsar un eslabón (la cadena o su frase) sale su defensa, y otro clic la quita. Con → salen las cuatro.
+El eslabón adelgaza y desde ahí el pulso va más flojo, pero llega, también al volver por la flecha. Cuánto
+baja es un esquema, no una medida. Cada defensa cambia además su miniatura:
+
+| Eslabón | Defensa | Qué cambia |
+|---|---|---|
+| se mezcla con el mensaje | Enmascarar | El byte intermedio sale distinto en cada vuelta |
+| sus unos lo cambian | Balancear o meter ruido | La barra del consumo ya no dice cuántos unos tiene |
+| la placa lo mide | Ocultar (la medida en la 16) | Las trazas dejan de coincidir |
+| se comparan con los 256 | Renovar la clave | Solo quedan tres de las seis trazas |
+
+- **Medidas.** `js/figuras/mapa.js` le pasa a `js/escenas/cadena.js` seis trazas seguidas y la montaña del
+  byte 0 con las 400 de `web/data/nano-tinyaes.json`, la de la 13. La montaña es la de la 16 en pequeño
+  (`makeBlock`, en `js/escenas/defensas.js`). Los dos bytes son los del ejemplo de la 7.
+- **Sin WebGL** se queda el póster (`img/escenas/cadena-paso1.png`) con los textos encima, y → saca las
+  tarjetas.
 
 ### 16 · Las tres montañas
 
@@ -408,11 +433,11 @@ escena no se monta o no llega a `data-ready`, porque el PDF tendría un hueco; c
 | `js/deck.js` | Motor: escenario de 1920×1080, pasos, teclado, montaje de las escenas y canal con las notas |
 | `js/paleta.js` | Colores compartidos con las escenas 3D |
 | `js/demo.js`, `js/cpa-worker.js` | La demo y su CPA (el de `web/js/model/cpa.js`) |
-| `js/escenas/` | Escenas 3D: `monedas` (las diez monedas de 1 € del juego), `placa` (la CW1101), `byte` (XOR, S-box y número de unos), `cascada` (la traza en sus diez rondas), `mesa` (la mesa de laboratorio equivalente al Nano), `montana` (\|ρ(k, t)\| de los 256 candidatos), `candados` (las cien repeticiones de «Resultados»), `defensas` (esa montaña en las tres versiones de la contramedida) y `caja` (la caja fuerte de las conclusiones). `estudio.js` es lo que comparten las [escenas del cierre](#el-cierre-en-3d-diapositivas-14-a-17) |
-| `js/figuras/` | Lo que monta cada diapositiva: el juego (`juego-monedas.js`), los vídeos (`cine-v2.js` y `cine-v3.js`), la placa 3D (`placa.js`, también la de la portada), las escenas con sus datos (`mesa.js` pone trazas medidas en las pantallas de la mesa y `defensas.js`, las tres montañas) y las figuras 2D (nube, recuento, marcador, clave, apuesta y el recuerdo del juego). `kpi.js` son las cifras que ruedan y `repeticiones.js`, las medidas de los candados |
+| `js/escenas/` | Escenas 3D: `monedas` (las diez monedas de 1 € del juego), `placa` (la CW1101), `byte` (XOR, S-box y número de unos), `cascada` (la traza en sus diez rondas), `mesa` (la mesa de laboratorio equivalente al Nano), `montana` (\|ρ(k, t)\| de los 256 candidatos), `candados` (las cien repeticiones de «Resultados»), `cadena` (el mapa conceptual), `defensas` (esa montaña en las tres versiones de la contramedida) y `caja` (la caja fuerte de las conclusiones). `estudio.js` es lo que comparten las [escenas del cierre](#el-cierre-en-3d-diapositivas-14-a-17) |
+| `js/figuras/` | Lo que monta cada diapositiva: el juego (`juego-monedas.js`), los vídeos (`cine-v2.js` y `cine-v3.js`), la placa 3D (`placa.js`, también la de la portada), las escenas con sus datos (`mesa.js` pone trazas medidas en las pantallas de la mesa `mapa.js`, las miniaturas del mapa, y `defensas.js`, las tres montañas) y las figuras 2D (nube, recuento, marcador, clave, apuesta y el recuerdo del juego). `kpi.js` son las cifras que ruedan y `repeticiones.js`, las medidas de los candados |
 | `video/` | Los vídeos path-traced V2 y V3, con sus anclas y cifras (unos 9 MB) |
 | `img/cine/` | Fotos fijas de los vídeos, al doble del contenedor: respaldo, movimiento reducido y PDF |
-| `img/escenas/` | Pósteres de las escenas, 1600×900 (los que no, como sus contenedores: la mesa, 1800×720; los candados, 1920×474; las defensas, 1920×542, y la caja, 1920×514) |
+| `img/escenas/` | Pósteres de las escenas, 1600×900 (los que no, como sus contenedores: la mesa, 1800×720; los candados, 1920×474; la cadena, 1920×440; las defensas, 1920×542, y la caja, 1920×514) |
 | `scripts/` | `exportar.mjs` (PDF), `capturas.mjs` (capturas para revisar) y `poster.html` (saca un póster) |
 | `tests/` | Cifras frente a la memoria y `web/data`, y estructura de las diapositivas |
 | `cine/` | Vídeos path-traced con Cook en una GPU de RunPod: guion, planos, render, codificación y el pod ([`cine/GUION.md`](cine/GUION.md) y [`cine/pod/LEEME.md`](cine/pod/LEEME.md)) |
@@ -441,5 +466,5 @@ juego) capturado a 1600×900 con `scripts/capturas.mjs`, esperando a `#escena[da
 se saca con la forma de su contenedor: `?m=figuras/mesa.js&step=1&w=1800&h=720`, capturado a 1800×720.
 El de las defensas lleva además sus `data-opciones`:
 `?m=figuras/defensas.js&step=3&w=1920&h=542&opciones={"separacion":569}`, y el de la caja sale con
-`?m=escenas/caja.js&step=3&w=1920&h=514`, y el de los candados, con
-`?m=figuras/candados.js&step=1&w=1920&h=474`.
+`?m=escenas/caja.js&step=3&w=1920&h=514`; el de los candados, con
+`?m=figuras/candados.js&step=1&w=1920&h=474`, y el de la cadena, con `?m=figuras/mapa.js&step=1&w=1920&h=440`.
