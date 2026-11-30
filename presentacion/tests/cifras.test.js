@@ -84,7 +84,7 @@ test('las cifras derivadas cuadran', () => {
 });
 
 test('el ejemplo de la fuga es el del FIPS-197', () => {
-  // Notas de la diapositiva 4: 0x32 ⊕ 0x2b = 0x19 y SBox(0x19) = 0xd4, con cuatro unos.
+  // Notas de «El consumo depende de los datos»: 0x32 ⊕ 0x2b = 0x19 y SBox(0x19) = 0xd4, con cuatro unos.
   assert.equal(0x32 ^ 0x2b, 0x19);
   assert.equal(SBOX[0x19], 0xd4);
   assert.equal(HW[0xd4], 4);

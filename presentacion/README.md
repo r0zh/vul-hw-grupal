@@ -3,7 +3,7 @@
 Presentación oral del trabajo: 24 diapositivas (18 y 6 anexos para las preguntas) que abren con un
 juego de monedas ([más abajo](#el-juego-de-las-monedas-diapositiva-2)), con escenas 3D, dos vídeos
 path-traced ([más abajo](#vídeos-path-traced)), una demo del ataque en directo sobre una clave que elige el público desde el móvil
-([más abajo](#la-sala-la-clave-la-pone-el-público-diapositiva-3)) y notas del ponente. El
+([más abajo](#la-sala-la-clave-la-pone-el-público-diapositiva-10)) y notas del ponente. El
 guion del equipo (orden, tiempos, vocabulario y prueba de comprensión) está en
 [`NARRATIVA.md`](NARRATIVA.md). HTML, CSS y módulos ES sin paso de build. Three.js 0.187, las fuentes, los sonidos y los
 vídeos van en el repositorio ([`vendor/`](vendor/README.md) y [`video/`](video/)), así que funciona sin
@@ -94,9 +94,9 @@ Lo monta [`js/figuras/juego-monedas.js`](js/figuras/juego-monedas.js), y se jueg
 - **Para ensayarlo suelto:** [`juego.html`](juego.html) admite `?trucada=0..9&semilla=<entero>` para
   fijar la partida y `&static=1` para ver el estado del PDF.
 
-## La sala: la clave la pone el público (diapositiva 3)
+## La sala: la clave la pone el público (diapositiva 10)
 
-Con `--sala`, la diapositiva 3 enseña un código QR. Cada móvil que lo abre recibe uno de los 16 bytes
+Con `--sala`, la diapositiva 10 enseña un código QR. Cada móvil que lo abre recibe uno de los 16 bytes
 de la clave y elige su valor, de 00 a FF. En pantalla solo se ve cuántos han elegido; al pulsar
 «Guardar en el chip» el azar pone los bytes que falten y la clave queda para la demo. Nadie la ve
 entera: cada persona conoce su byte, y cuando el ataque lo saca del consumo su móvil se pone verde.
@@ -120,10 +120,10 @@ Cómo está hecho, y qué sale a internet:
 - **No se guardan datos de nadie:** cada móvil lleva un identificador al azar y de él solo se apunta
   su posición, su byte y su apuesta, en memoria, hasta que se para el servidor.
 - Los **16 primeros** móviles tienen byte; los demás (hasta 300) miran y apuestan. «Cambiar», en la
-  diapositiva 3, empieza otra ronda.
+  diapositiva 10, empieza otra ronda.
 - A un móvil se le avisa cuando su byte lleva tres cálculos seguidos en primer puesto, o al acabar la
   captura. En «Grabado» no se avisa a nadie: esas trazas son de la clave de laboratorio.
-- **Sin sala** (sin `--sala`, sin `cloudflared`, sin red o con otro servidor) la diapositiva 3 se
+- **Sin sala** (sin `--sala`, sin `cloudflared`, sin red o con otro servidor) la diapositiva 10 se
   queda con el formulario de la palabra de la clase, y todo lo demás funciona igual. Con sala, el
   enlace «Sin móviles: una palabra» lleva al mismo formulario.
 
@@ -137,7 +137,7 @@ antes de clase, con un móvil con datos y otro en la wifi del aula.
 
 ## La demo (diapositiva 12)
 
-La clave sale de la diapositiva 3: la de la sala o, sin ella, la palabra de la clase (las tildes y las
+La clave sale de la diapositiva 10: la de la sala o, sin ella, la palabra de la clase (las tildes y las
 eñes se quitan solas y se rellena hasta 16 bytes con espacios; la de la sala se enseña en hexadecimal).
 La demo la lee al pulsar «Capturar», y el
 CPA se hace en un Web Worker sin mirarla: la clave real solo sirve para pintar de verde los bytes
@@ -171,7 +171,7 @@ Para ensayar sin el deck, [`demo.html`](demo.html) admite
    los móviles, diciendo que las trazas son simuladas; y después «Grabado», diciendo que son las
    trazas medidas el 13-11-2026 con la clave de laboratorio.
 2. **El QR no sale, el túnel se cae o no hay cobertura:** «Sin móviles: una palabra» en la
-   diapositiva 3 y la apuesta, a mano alzada. Si el túnel se cae después de guardar la clave, la demo
+   diapositiva 10 y la apuesta, a mano alzada. Si el túnel se cae después de guardar la clave, la demo
    funciona igual; solo dejan de ponerse verdes los móviles.
 3. **El servidor de la demo no arranca:** `python3 -m http.server 8000 --bind 127.0.0.1` desde la
    raíz. La demo reproduce las 400 trazas de `web/data/nano-tinyaes.json` como «Grabado».
@@ -203,7 +203,7 @@ Antes de clase, en el portátil que irá conectado (detalles en
    que falta `cloudflared` o que no hay dirección, se arregla la red o se va sin sala.
 6. **La sala, con dos móviles** (uno con datos y otro en la wifi del aula): escanear el QR desde el
    fondo del aula, elegir un byte en cada uno, «Guardar en el chip», apostar en la 11 y capturar. Los
-   dos tienen que acabar en verde. Después, «Cambiar» en la 3 para dejar la ronda limpia.
+   dos tienen que acabar en verde. Después, «Cambiar» en la 10 para dejar la ronda limpia.
 7. **Captura de prueba** con una palabra cualquiera: tiene que parar sola poco después de los 16 bytes. Con las trazas grabadas, el 90 %
    de las ordenaciones da la clave con 112 trazas; en directo debería ser del mismo orden, pero con la
    placa en el aula no se ha probado.
@@ -230,12 +230,12 @@ Antes de clase, en el portátil que irá conectado (detalles en
 - Ensayar la sala con los móviles del equipo (`--sala`, o `--sala-url http://127.0.0.1:8001/` y la
   página abierta en el propio portátil) y cronometrar cuánto tarda la sala en llenar las casillas.
 - Comprobar las animaciones y los vídeos en el portátil de clase: solo se han probado con WebGL y
-  decodificación por software, así que los 60 fps están sin medir. La mesa de laboratorio de la 5 es la
+  decodificación por software, así que los 60 fps están sin medir. La mesa de laboratorio de la 4 es la
   escena con más piezas y la única con sombras: es la primera que hay que mirar.
 - Tras tocar una diapositiva: `node --test 'presentacion/tests/*.test.js'` (cifras con su fuente, pasos, notas y
   poco texto) y, si se toca el servidor, `uv run python -m captura.vivo --comprobar`.
 
-## La mesa de laboratorio (diapositiva 5)
+## La mesa de laboratorio (diapositiva 4)
 
 «Lo que medimos» empieza por lo que la sala ya conoce: una mesa de laboratorio en 3D
 (`js/escenas/mesa.js`, a escala, en mm) que haría lo mismo que el ChipWhisperer-Nano. Es un montaje
@@ -270,7 +270,7 @@ placa llevan el rótulo «Modelo 3D simplificado de la placa CW1101».
 | Diapositiva | Vídeo | Módulo | Qué enseña |
 |---|---|---|---|
 | 1 · Portada | Ninguno: V1 se retiró del deck (su plano sigue en `cine/planos/v1.mjs`) | `js/figuras/placa.js`, la escena 3D en tiempo real | La placa gira sola; arrastrando se le da la vuelta en cualquier dirección, también por debajo, y la rueda la acerca. V1 solo giraba en horizontal |
-| 5 · Lo que medimos | `video/v2.mp4` y `video/v2-bucle.mp4`, 1152×724 | `js/figuras/cine-v2.js` | Desde el paso 3, un trozo por paso: víctima, shunt, ADC, capturador y, en bucle, reloj y señal de inicio. Antes va la [mesa de laboratorio](#la-mesa-de-laboratorio-diapositiva-5), que después lo acompaña en un recuadro |
+| 4 · Lo que medimos | `video/v2.mp4` y `video/v2-bucle.mp4`, 1152×724 | `js/figuras/cine-v2.js` | Desde el paso 3, un trozo por paso: víctima, shunt, ADC, capturador y, en bucle, reloj y señal de inicio. Antes va la [mesa de laboratorio](#la-mesa-de-laboratorio-diapositiva-4), que después lo acompaña en un recuadro |
 | 13 · Qué acaba de pasar | `video/v3.mp4`, 1200×826 | `js/figuras/cine-v3.js` | La montaña con las trazas medidas: cada fotograma es un N real, de 5 a 400 |
 
 - **Pasos.** Un paso adelante reproduce su trozo; un paso atrás o un salto enseña el último fotograma
@@ -282,7 +282,7 @@ placa llevan el rótulo «Modelo 3D simplificado de la placa CW1101».
   como la franja del juego. En la 13, `js/figuras/marcador.js` pone el número de trazas y el puesto del
   correcto con el evento `cine-fotograma` (con empates, «empate con 86 falsos»).
 - **Respaldo.** Si un vídeo no carga, su módulo lanza `cine-respaldo` y el motor monta en su sitio la
-  escena Three.js de `data-respaldo` (`placa.js` en la 5, con los trozos en el orden del vídeo;
+  escena Three.js de `data-respaldo` (`placa.js` en la 4, con los trozos en el orden del vídeo;
   `por-dentro.js` en la 13), que anuncia las mismas cifras. Sin WebGL se quedan las fotos fijas de
   `img/cine/` con sus etiquetas, igual que con `prefers-reduced-motion` y en el PDF. Las fotos van al
   doble del contenedor, con 512 muestras.
