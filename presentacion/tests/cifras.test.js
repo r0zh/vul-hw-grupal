@@ -66,8 +66,8 @@ test('ningún decimal de las diapositivas va sin fuente', () => {
 });
 
 test('las cifras derivadas cuadran', () => {
-  // «unos 6 s de captura para 112 trazas»: 112 trazas a 18,6 trazas por segundo.
-  assert.ok(html.includes('unos 6 s de captura para <span data-cifra="realTracesNinety">'));
+  // «6 s de captura para 112 trazas» (Resultados): 112 trazas a 18,6 trazas por segundo.
+  assert.ok(html.includes('<b><span class="roll">6</span><small>s</small></b><span>de captura para <span data-cifra="realTracesNinety">'));
   assert.equal(Math.round(Number(macros.realTracesNinety) / 18.6), 6);
   // «La clave entera, en unos 7» (notas de la demo): las 132 trazas con las que salen todas las repeticiones.
   assert.equal(Math.round(Number(macros.realTracesAll) / 18.6), 7);

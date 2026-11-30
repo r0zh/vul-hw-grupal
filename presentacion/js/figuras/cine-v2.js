@@ -31,7 +31,6 @@ const TEXTOS = {
     + '<li data-trazo="reloj">reloj</li><li data-trazo="disparo">señal de inicio</li></ul>'
     + '<small>esquema; el reloj de verdad va a 7,5 MHz</small>',
 };
-const NOTA = 'Modelo 3D simplificado de la placa CW1101';
 // Muestras de los cuatro trazos del vídeo para la leyenda (SVG de 40 × 14).
 const TRAZOS = {
   medida: '<line x1="3" y1="7" x2="37" y2="7" stroke-width="4.5" stroke-linecap="round"/>',
@@ -67,8 +66,6 @@ function estilo() {
       font-size:19px; color:${css(PALETA.tenue)}; letter-spacing:0; }
     .cine-v2 .cine-leyenda li { display:flex; align-items:center; gap:10px; white-space:nowrap; }
     .cine-v2 .cine-leyenda svg { width:40px; height:14px; flex:none; stroke:${css(PALETA.acento)}; fill:${css(PALETA.acento)}; }
-    .cine-v2 .cine-nota { position:absolute; right:2.2%; bottom:2.6%; margin:0; font:inherit; font-size:16px; line-height:1.3;
-      color:${css(PALETA.tenue)}; pointer-events:none; }
   `;
   document.head.append(sheet);
 }
@@ -94,9 +91,6 @@ export function mount(container, options = {}) {
   const guides = document.createElementNS(ns, 'svg');
   guides.setAttribute('class', 'cine-guias');
   guides.setAttribute('aria-hidden', 'true');
-  const note = document.createElement('p');
-  note.className = 'cine-nota';
-  note.textContent = NOTA;
   stage.append(photo);
 
   // Vídeos: el de los trozos y el del bucle, precargado para que el paso 4 enlace sin espera.
@@ -113,7 +107,7 @@ export function mount(container, options = {}) {
     }
     stage.append(main, loop);
   }
-  stage.append(guides, note);
+  stage.append(guides);
   container.append(stage);
 
   let data = null, cards = [], selected = null, mode = fixed || reduced ? 'fotos' : 'video';
@@ -195,7 +189,7 @@ export function mount(container, options = {}) {
     }
     container.dataset.fotograma = frame; // el fotograma que se ve (global), para las pruebas
     const current = cards.find((label) => label.paso === selected);
-    const description = `${NOTA}. ${current ? current.card.textContent : ''}`.trim();
+    const description = `Vídeo de la placa CW1101. ${current ? current.card.textContent : ''}`.trim();
     if (container.getAttribute('aria-label') !== description) container.setAttribute('aria-label', description);
   }
 

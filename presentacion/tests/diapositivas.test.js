@@ -121,8 +121,8 @@ test('hay un mapa conceptual y las fuentes principales salen en pantalla', () =>
   const before = slides.slice(0, slides.findIndex((s) => s.attrs.id === 'montaje')).map((s) => withoutNotes(s.body)).join(' ');
   assert.match(before, /Mishra y S\. K\. Sahay/, 'el artículo base se cita antes de empezar el desarrollo');
   const cpa = withoutNotes(slides.find((s) => s.attrs.id === 'dpa-cpa').body);
-  assert.match(cpa, /Brier, Clavier y Olivier, 2004/);
-  assert.match(cpa, /Kocher, Jaffe y Jun, 1999/);
+  assert.match(cpa, /Brier et al\., 2004/);
+  assert.match(cpa, /Kocher et al\., 1999/);
 });
 
 test('la página del móvil (sala.html) no carga nada de fuera y ofrece las apuestas de la diapositiva', () => {
@@ -175,16 +175,15 @@ test('en el montaje, la mesa de laboratorio va antes que el vídeo y después lo
   assert.ok(Math.abs(fw - mask[1] / size[1]) < 0.001 && Math.abs(fh - mask[2] / size[2]) < 0.001,
     `la ventana de data-opciones (${fw} × ${fh}) no es la de deck.css (${mask[1]} × ${mask[2]} de ${size[1]} × ${size[2]})`);
   // Los rótulos de index.html son de los que la escena sabe colocar.
-  const known = new Set([...scene.matchAll(/^  \{ id: '(\w+)', steps:/gm)].map((m) => m[1]).concat('nota'));
+  const known = new Set([...scene.matchAll(/^  \{ id: '(\w+)', steps:/gm)].map((m) => m[1]));
   const labels = [...bench.matchAll(/<template data-etiqueta="(\w+)">/g)].map((m) => m[1]);
   assert.ok(labels.length >= known.size, 'faltan rótulos de la mesa');
   for (const id of labels) assert.ok(known.has(id), `js/escenas/mesa.js no tiene el rótulo «${id}»`);
-  assert.match(bench, /<template data-etiqueta="nota">[^<]*esquema[^<]*medidas con el ChipWhisperer-Nano/, 'la nota dice que la mesa es un esquema y de dónde salen las trazas');
   // La pregunta a la sala, con el chip solo; y bajo el recuadro, una frase por paso del vídeo.
   assert.match(body, /<p class="mesa-pregunta" data-solo="0">¿[^<]+\?<\/p>/);
-  const side = body.match(/<div class="montaje-lado"[^>]*>[\s\S]*?<\/figure>/)?.[0] ?? '';
+  const side = body.match(/<div class="montaje-lado"[^>]*>[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? '';
   assert.match(side, new RegExp(`^<div class="montaje-lado" data-paso="${wait}">`), 'la columna del recuadro sale con el vídeo');
   for (let k = 0; k <= steps; k++) {
-    assert.equal(side.includes(`<p data-solo="${k}">En la mesa: `), k >= wait, `pie del recuadro en el paso ${k}`);
+    assert.equal(side.includes(`<p data-solo="${k}">`), k >= wait, `frase bajo el recuadro en el paso ${k}`);
   }
 });

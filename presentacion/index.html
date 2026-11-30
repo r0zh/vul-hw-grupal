@@ -36,7 +36,6 @@
         <li>Alberto Bartolomé Iruela</li>
         <li>Roberto Sánchez Martín</li>
       </ul>
-      <p class="asignatura">Vulnerabilidades Hardware<br>ETSI Informática, Universidad de Málaga</p>
     </div>
     <div class="escena portada-placa" data-modulo="js/figuras/placa.js" data-opciones='{"desde":0,"hasta":0}' data-3d>
       <img class="poster" src="img/escenas/placa-paso0.png" alt="">
@@ -110,7 +109,6 @@
         <button type="button" class="cambiar">Cambiar</button>
       </div>
     </div>
-    <p class="nota-etica">Hardware de laboratorio y una clave que no protege nada real.</p>
     <aside class="notas" data-quien="Juan Diego" data-tiempo="1 min 40 s">
       <ul>
         <li>«Un chip que cifra tiene una trampa parecida: en cada cifrado se delata un poquito. ¿Puede chivarse de su clave?» Callar 5 s y recoger dos respuestas sin corregirlas: se resuelven al final.</li>
@@ -178,22 +176,17 @@
         <template data-etiqueta="disparo"><strong>Cable de disparo</strong>: avisa de cuándo empieza</template>
         <template data-etiqueta="portatil"><strong>Portátil</strong>: guarda las trazas</template>
         <template data-etiqueta="nano"><strong>ChipWhisperer-Nano</strong>: todo eso, en esta placa</template>
-        <template data-etiqueta="nota">Mesa de laboratorio equivalente (esquema). En las pantallas, trazas medidas con el ChipWhisperer-Nano.</template>
       </div>
       </div>
       <p class="mesa-pregunta" data-solo="0">¿Con qué aparato la veríais?</p>
       <div class="montaje-lado" data-paso="3">
         <div class="mesa-pie">
-          <p data-solo="3">En la mesa: el chip, en su placa de pruebas.</p>
-          <p data-solo="4">En la mesa: una resistencia, con la sonda encima.</p>
-          <p data-solo="5">En la mesa: el osciloscopio. Cada punto, una muestra.</p>
-          <p data-solo="6">En la mesa: también el osciloscopio, que guarda la traza.</p>
-          <p data-solo="7">En la mesa: un cable de disparo. El reloj común, no.</p>
+          <p data-solo="3">El chip, en su placa de pruebas.</p>
+          <p data-solo="4">Una resistencia, con la sonda encima.</p>
+          <p data-solo="5">El osciloscopio. Cada punto, una muestra.</p>
+          <p data-solo="6">También el osciloscopio, que guarda la traza.</p>
+          <p data-solo="7">Un cable de disparo. El reloj común, no.</p>
         </div>
-        <figure class="foto-real">
-          <img src="img/placa-real.jpg" width="1094" height="553" alt="Foto cenital de nuestra ChipWhisperer-Nano, con el USB-C a la izquierda y la parte víctima a la derecha">
-          <figcaption>La placa real: toda la mesa, en una pieza</figcaption>
-        </figure>
       </div>
     </div>
     <aside class="notas" data-quien="Brian" data-tiempo="1 min 40 s">
@@ -271,8 +264,8 @@
       <text x="331" y="280" text-anchor="middle" class="t-acento" style="font-size:30px;font-weight:650">aquí atacamos</text>
     </svg>
     <ul class="razones dos-col" data-paso="1">
-      <li><span>Aquí cada byte depende solo de un byte del mensaje, que mandamos nosotros, y de uno de la clave.</span></li>
-      <li><span>Byte a byte, como un PIN cifra a cifra: 16 × 256 candidatos, no todas las claves.</span></li>
+      <li><span>Cada byte depende de uno del mensaje, que conocemos, y de uno de la clave.</span></li>
+      <li><span>Byte a byte: 16 × 256 candidatos en vez de 2<sup>128</sup> claves.</span></li>
     </ul>
     <aside class="notas" data-quien="Brian" data-tiempo="50 s">
       <ul>
@@ -289,7 +282,6 @@
   <section class="diapo fuga" id="fuga" data-titulo="El consumo depende de los datos" data-seccion="El ataque" data-pasos="4" data-paso-pdf="3">
     <div class="cabecera">
       <h2 class="titulo">El consumo depende de los datos</h2>
-      <p class="lede">En media, un byte con más unos gasta algo más de corriente.</p>
     </div>
     <div class="escena escena-ancha" data-modulo="js/figuras/fuga.js" data-3d>
       <img class="poster" src="img/escenas/byte-paso3.png" alt="">
@@ -319,12 +311,12 @@
     <div class="cuerpo">
       <div class="metodos">
         <ol class="pasos-cpa">
-          <li><b>Adivina</b><span>un valor para un byte de la clave: un candidato.</span></li>
-          <li><b>Predice</b><span>con cada mensaje, cuántos unos saldrán de la S-box.</span></li>
-          <li><b>Compara</b><span>con lo que midió la placa. ¿Se parecen?</span></li>
+          <li><b>Adivina</b><span>un byte de la clave: un candidato</span></li>
+          <li><b>Predice</b><span>con cada mensaje, cuántos unos salen de la S-box</span></li>
+          <li><b>Compara</b><span>con lo que midió la placa</span></li>
         </ol>
-        <p class="nota">Cada punto es una traza grabada: <span data-dato="nano-tinyaes.json:traces.length">400</span> en total, en el instante en que el chip pasa el byte 0 por la S-box.</p>
-        <p class="nota">Esto es el CPA (Brier, Clavier y Olivier, 2004). Su antecesor, el DPA (Kocher, Jaffe y Jun, 1999), solo miraba un bit.</p>
+        <p class="nota">Cada punto, una traza medida.</p>
+        <p class="nota">CPA (Brier et al., 2004), heredero del DPA (Kocher et al., 1999)</p>
       </div>
       <div class="escena panel nube" data-modulo="js/figuras/nube.js" data-opciones='{"byte":0}'></div>
     </div>
@@ -340,7 +332,7 @@
   </section>
 
   <!-- 10 · Puente: qué es cada pieza del juego en el ataque. Va antes de la apuesta y de la demo: así la sala lee la demo y la montaña con las monedas en la cabeza. -->
-  <section class="diapo puente" id="puente" data-titulo="En el juego → en el ataque" data-seccion="El ataque">
+  <section class="diapo puente" id="puente" data-titulo="En el juego → en el ataque" data-seccion="El ataque" data-pasos="6">
     <h2 class="titulo">En el juego → en el ataque</h2>
     <div class="equivalencias" role="table" aria-label="Qué es cada pieza del juego de las monedas en el ataque">
       <div class="eq" role="row">
@@ -350,35 +342,35 @@
         <svg viewBox="0 0 64 64" aria-hidden="true"><circle class="trazo" cx="17" cy="32" r="10"/><path class="trazo" d="M27 32H58M48 32V41M56 32V39"/></svg>
         <p role="cell"><b>Un candidato</b><span>uno de los 256 valores de un byte de la clave</span></p>
       </div>
-      <div class="eq" role="row">
+      <div class="eq" role="row" data-paso="1">
         <svg viewBox="0 0 64 64" aria-hidden="true"><path class="estela" d="M6 60C8 44 14 34 24 28"/><g transform="rotate(-24 40 22)"><ellipse class="oro" cx="40" cy="22" rx="21" ry="9.5"/><ellipse class="plata" cx="40" cy="22" rx="13" ry="5.5"/></g><path class="giro" d="M52 4c5 2 8 6 9 11M24 41c-4-2-6-5-7-9"/></svg>
         <p role="cell"><b>Una tirada</b></p>
         <span class="flecha" aria-hidden="true">→</span>
         <svg viewBox="0 0 64 64" aria-hidden="true"><path class="trazo" d="M3 36H10L14 20L19 46L24 26L29 40L34 14L39 48L44 30L49 38L54 33H61"/></svg>
         <p role="cell"><b>Una traza</b><span>la corriente mientras cifra un mensaje nuevo</span></p>
       </div>
-      <div class="eq" role="row">
+      <div class="eq" role="row" data-paso="2">
         <svg viewBox="0 0 64 64" aria-hidden="true"><rect class="hueco" x="21" y="4" width="22" height="56" rx="11"/><rect class="lleno" x="21" y="32" width="22" height="28" rx="11"/><path class="media" d="M6 32H58"/></svg>
         <p role="cell"><b>El % de caras</b><span>50 % si es normal</span></p>
         <span class="flecha" aria-hidden="true">→</span>
         <svg viewBox="0 0 64 64" aria-hidden="true"><g class="pg"><circle cx="9" cy="22" r="3.5"/><circle cx="15" cy="44" r="3.5"/><circle cx="22" cy="30" r="3.5"/><circle cx="28" cy="48" r="3.5"/><circle cx="33" cy="17" r="3.5"/><circle cx="40" cy="38" r="3.5"/><circle cx="46" cy="24" r="3.5"/><circle cx="51" cy="46" r="3.5"/><circle cx="57" cy="30" r="3.5"/></g><path class="gris" d="M4 33H60"/></svg>
         <p role="cell"><b>El parecido con el consumo</b><span>de 0 a 1; cerca de 0 si es falso</span></p>
       </div>
-      <div class="eq" role="row">
+      <div class="eq" role="row" data-paso="3">
         <svg viewBox="0 0 64 64" aria-hidden="true"><rect class="hueco" x="21" y="4" width="22" height="56" rx="11"/><rect class="verde" x="21" y="26" width="22" height="34" rx="11"/><path class="media" d="M6 32H58"/></svg>
         <p role="cell"><b>La trampa</b><span>sale cara el 60 %</span></p>
         <span class="flecha" aria-hidden="true">→</span>
         <svg viewBox="0 0 64 64" aria-hidden="true"><g class="pa"><circle cx="9" cy="50" r="3.5"/><circle cx="15" cy="42" r="3.5"/><circle cx="21" cy="46" r="3.5"/><circle cx="27" cy="34" r="3.5"/><circle cx="33" cy="38" r="3.5"/><circle cx="39" cy="26" r="3.5"/><circle cx="45" cy="30" r="3.5"/><circle cx="51" cy="18" r="3.5"/><circle cx="57" cy="14" r="3.5"/></g><path class="azul" d="M4 54L60 10"/></svg>
         <p role="cell"><b>La fuga</b><span>el consumo se parece a lo que predice la clave correcta</span></p>
       </div>
-      <div class="eq" role="row">
+      <div class="eq" role="row" data-paso="4">
         <svg viewBox="0 0 64 64" aria-hidden="true"><path class="banda" d="M4 6L60 24V40L4 58Z"/><path class="borde" d="M4 6L60 24M4 58L60 40"/><path class="media" d="M4 32H60"/></svg>
         <p role="cell"><b>Lo que puede hacer el azar</b><span>se estrecha con más tiradas</span></p>
         <span class="flecha" aria-hidden="true">→</span>
         <svg viewBox="0 0 64 64" aria-hidden="true"><path class="eje" d="M6 6V58H60"/><path class="gris" d="M10 12C18 34 30 44 58 50"/></svg>
         <p role="cell"><b>El azar de los 255 falsos</b><span>baja con más trazas</span></p>
       </div>
-      <div class="eq" role="row">
+      <div class="eq" role="row" data-paso="5">
         <svg viewBox="0 0 64 64" aria-hidden="true"><rect class="banda" x="2" y="25" width="60" height="14"/><rect class="lleno" x="7" y="30" width="12" height="30" rx="6"/><rect class="verde" x="26" y="9" width="12" height="51" rx="6"/><rect class="lleno" x="45" y="33" width="12" height="27" rx="6"/><path class="borde" d="M2 25H62M2 39H62"/></svg>
         <p role="cell"><b>La trucada se sale</b></p>
         <span class="flecha" aria-hidden="true">→</span>
@@ -386,10 +378,10 @@
         <p role="cell"><b>El correcto se sale</b><span>ya tenemos ese byte</span></p>
       </div>
     </div>
-    <p class="remate">Con las mismas trazas se juegan 16 partidas a la vez: una por cada byte de vuestra clave.</p>
+    <p class="remate" data-paso="6">Con las mismas trazas se juegan 16 partidas a la vez: una por cada byte de vuestra clave.</p>
     <aside class="notas" data-quien="Alberto" data-tiempo="50 s">
       <ul>
-        <li>«Lo que habéis jugado es el ataque.» Cada moneda es un candidato: en el chip hay 256 por cada byte de la clave. Cada tirada es una traza: la corriente medida mientras el chip cifra un mensaje nuevo, no una ronda ni un ciclo. Medimos el principio del cifrado, que es donde está la fuga.</li>
+        <li>Las filas salen de una en una: la primera ya está y se pulsa al nombrar cada una de las otras cinco, y una vez más para la frase final. «Lo que habéis jugado es el ataque.» Cada moneda es un candidato: en el chip hay 256 por cada byte de la clave. Cada tirada es una traza: la corriente medida mientras el chip cifra un mensaje nuevo, no una ronda ni un ciclo. Medimos el principio del cifrado, que es donde está la fuga.</li>
         <li>El % de caras es el parecido, que va de 0 a 1: no es un porcentaje. La moneda normal se queda en el 50 %, y un candidato falso, cerca de 0: solo azar. La trampa del 60 % es la fuga: el consumo se parece a lo que predice la clave correcta.</li>
         <li>La franja azul del juego es el azar de los 255 falsos: con más trazas baja, como la franja se estrechaba con más tiradas. Cuando el correcto se sale, tenemos ese byte.</li>
         <li>Con las mismas trazas se juegan 16 partidas a la vez, una por byte de la clave: el de cada uno de vosotros (o cada letra de la palabra, si fue sin móviles). Lo que el juego no tiene es el «cuándo»: en el chip, además, hay que mirar en el instante justo, el de la ronda 1.</li>
@@ -493,10 +485,10 @@
       <div class="escena kpis" data-modulo="js/figuras/kpi.js">
         <div class="kpi-heroe">
           <span class="cifra-poster"><span class="roll" data-cifra="realTracesNinety">112</span></span>
-          <p>trazas: con ellas, 9 de cada 10 repeticiones sacan la clave entera</p>
+          <p>trazas para sacar la clave entera, 9 de cada 10 veces</p>
         </div>
-        <p class="kpi-explica">Una repetición es el ataque con trazas escogidas al azar de las <span data-cifra="realAttackTraces">1000</span> grabadas. Hicimos <span data-cifra="realOrderings">100</span>, como <span data-cifra="realOrderings">100</span> partidas del juego.</p>
-        <div class="kpi"><b><span class="roll" data-memoria="04-resultados.tex">18,6</span><small>trazas/s</small></b><span>unos 6 s de captura para <span data-cifra="realTracesNinety">112</span> trazas</span></div>
+        <p class="kpi-explica">Repetición: el mismo ataque con otras trazas al azar. Hicimos <span data-cifra="realOrderings">100</span>.</p>
+        <div class="kpi"><b><span class="roll">6</span><small>s</small></b><span>de captura para <span data-cifra="realTracesNinety">112</span> trazas</span></div>
       </div>
       <div class="resultados-derecha">
         <div class="escena panel curvas" data-modulo="js/figuras/curvas.js" data-opciones='{"series":["tinyaes"]}'></div>
@@ -607,15 +599,15 @@
   <section class="diapo contramedidas" id="contramedidas" data-titulo="Defensas: esconder la trampa" data-seccion="Defensas" data-pasos="1">
     <div class="cabecera">
       <h2 class="titulo">Defensas: esconder la trampa</h2>
-      <p class="lede">Ocultar, medido en nuestra placa con tres versiones de un AES propio.</p>
+      <p class="lede">Ocultar, medido en nuestra placa.</p>
     </div>
     <div class="medido">
       <div class="cuerpo">
         <div class="escena panel curvas" data-modulo="js/figuras/curvas.js" data-opciones='{"series":["cm-base","cm-barajado","cm-retardos"],"nombres":{"cm-base":"sin defensa (AES propio)","cm-barajado":"orden barajado","cm-retardos":"esperas al azar"}}'></div>
         <ul class="medidas">
-          <li><b>×<span data-cifra="realShuffleFactor">3,6</span></b><span>trazas al barajar: <span data-cifra="realShuffleTracesNinety">475</span> en vez de <span data-cifra="realBaseTracesNinety">132</span>, para acertar 9 de cada 10 veces</span><span class="porque">Solo barajamos la S-box: la segunda cresta seguía en su sitio.</span></li>
-          <li><b><span data-cifra="realDelayBytes">0</span> de 16</b><span>bytes con esperas al azar, ni con <span data-cifra="realDelayTraces">2000</span> ni con <span data-cifra="realDelayFullTraces">20&#8239;000</span> trazas</span></li>
-          <li><b><span data-cifra="realWindowWideBytes">7</span> de 16</b><span>si el atacante suma ventanas de <span data-cifra="realWindowWide">300</span> muestras, como una foto de exposición larga, con esas <span data-cifra="realDelayFullTraces">20&#8239;000</span></span></li>
+          <li><b>×<span data-cifra="realShuffleFactor">3,6</span></b><span>trazas al barajar: <span data-cifra="realShuffleTracesNinety">475</span> en vez de <span data-cifra="realBaseTracesNinety">132</span></span></li>
+          <li><b><span data-cifra="realDelayBytes">0</span> de 16</b><span>bytes con esperas al azar, ni con <span data-cifra="realDelayFullTraces">20&#8239;000</span> trazas</span></li>
+          <li><b><span data-cifra="realWindowWideBytes">7</span> de 16</b><span>si el atacante suma ventanas de <span data-cifra="realWindowWide">300</span> muestras</span></li>
         </ul>
       </div>
     </div>
@@ -640,17 +632,17 @@
       <div class="lista">
         <h3><i style="background:var(--c-ok-vivo)"></i>Puntos fuertes</h3>
         <ul>
-          <li><b>Divide la clave:</b> 16 búsquedas de 256 candidatos.</li>
-          <li><b>Pide poco:</b> conocer los mensajes y medir la corriente, con una placa y un portátil.</li>
-          <li><b>Rápido:</b> unos segundos de captura.</li>
+          <li><b>Divide la clave:</b> 16 × 256 candidatos.</li>
+          <li><b>Pide poco:</b> los mensajes y la corriente.</li>
+          <li><b>Rápido:</b> unos 6 s de captura.</li>
         </ul>
       </div>
       <div class="lista">
         <h3><i style="background:var(--c-mal)"></i>Puntos débiles</h3>
         <ul>
-          <li><b>Acceso físico:</b> hace falta, salvo que el sistema exponga su consumo al software.</li>
-          <li><b>Muchos cifrados, misma clave:</b> aquí, del orden de cien.</li>
-          <li><b>Laboratorio:</b> la señal de inicio y el reloj venían regalados.</li>
+          <li><b>Acceso físico:</b> casi siempre hace falta.</li>
+          <li><b>Muchos cifrados, misma clave:</b> unos 100.</li>
+          <li><b>Laboratorio:</b> disparo y reloj, regalados.</li>
         </ul>
       </div>
     </div>
@@ -696,11 +688,11 @@
     <div class="cuerpo">
       <div class="bloque">
         <h3>Peso</h3>
-        <p>Cuenta los unos del valor: es la distancia a una referencia cero.</p>
+        <p>Cuenta los unos del valor.</p>
       </div>
       <div class="bloque">
         <h3>Distancia</h3>
-        <p>Cuenta los bits que cambian respecto al valor anterior. Es la propuesta general de Brier et al.</p>
+        <p>Cuenta los bits que cambian respecto al valor anterior (Brier et al.).</p>
       </div>
       <div class="bloque">
         <h3>Lo que dicen las medidas</h3>
@@ -721,23 +713,23 @@
   <section class="diapo anexo" id="anexo-captura" data-titulo="Anexo: calidad de la captura" data-seccion="Anexos" style="--cols:3">
     <div class="cabecera">
       <h2 class="titulo">¿Están bien las trazas?</h2>
-      <p class="lede">Sí: alineadas al ciclo, con ruido de un escalón del ADC y sin saturar la zona de la fuga.</p>
+      <p class="lede">Sí: alineadas, con poco ruido y sin saturar.</p>
     </div>
     <div class="cuerpo">
       <div class="bloque">
         <b class="grande"><span data-cifra="realAlignmentCentred">500</span>/<span data-cifra="realFixedTextTraces">500</span></b>
         <h3>Alineación</h3>
-        <p>Trazas de un mismo texto claro que caen a desplazamiento cero de la media, sin procesarlas.</p>
+        <p>Trazas del mismo texto, sin desplazamiento y sin procesar.</p>
       </div>
       <div class="bloque">
         <b class="grande"><span data-cifra="realNoiseMedian">0,0044</span></b>
         <h3>Ruido</h3>
-        <p>Mediana de la desviación típica por muestra: un escalón del ADC, <span data-memoria="04-resultados.tex">1/256</span> ≈ <span data-memoria="04-resultados.tex">0,0039</span>.</p>
+        <p>Un escalón del ADC: <span data-memoria="04-resultados.tex">1/256</span> ≈ <span data-memoria="04-resultados.tex">0,0039</span>.</p>
       </div>
       <div class="bloque">
         <b class="grande"><span data-cifra="realSaturatedSamples">91</span></b>
         <h3>Saturación</h3>
-        <p>Muestras en el mínimo del ADC, de <span data-cifra="realTotalSamples">1&#8239;500&#8239;000</span>. Ninguna en la zona de la fuga.</p>
+        <p>Muestras saturadas de <span data-cifra="realTotalSamples">1&#8239;500&#8239;000</span>; ninguna en la fuga.</p>
       </div>
     </div>
     <p class="fuente">Medidas reales del 13 de noviembre de 2026. Memoria, sección 4.2.</p>
@@ -754,20 +746,20 @@
   <section class="diapo anexo" id="anexo-mascaras" data-titulo="Anexo: límites del enmascaramiento" data-seccion="Anexos" style="--cols:3">
     <div class="cabecera">
       <h2 class="titulo">Límites del enmascaramiento</h2>
-      <p class="lede">Si está bien implementado, frena el CPA de primer orden. Pero no es invulnerable.</p>
+      <p class="lede">Frena el CPA de primer orden, pero no es invulnerable.</p>
     </div>
     <div class="cuerpo">
       <div class="bloque">
         <h3>Primer orden</h3>
-        <p>En el modelo ideal, con v <span class="xor">⊕</span> m y m aleatoria, cada valor por separado no depende de la clave.</p>
+        <p>Con v <span class="xor">⊕</span> m y m aleatoria, ningún valor depende de la clave.</p>
       </div>
       <div class="bloque">
         <h3>Segundo orden</h3>
-        <p>Combinar dos instantes, el de la máscara y el del valor enmascarado, recupera la dependencia (Messerges, 2000).</p>
+        <p>Combinar dos instantes lo rompe (Messerges, 2000).</p>
       </div>
       <div class="bloque">
         <h3>En software, ojo</h3>
-        <p>Si una parte sobrescribe a otra, la transición las combina. Balasch et al.: orden d solo garantiza ⌊d/2⌋.</p>
+        <p>Las transiciones combinan partes: orden d solo garantiza ⌊d/2⌋ (Balasch et al.).</p>
       </div>
     </div>
     <p class="fuente">No lo hemos medido. Memoria, sección 3.1.</p>
@@ -784,25 +776,25 @@
   <section class="diapo anexo" id="anexo-real" data-titulo="Anexo: ¿y en un dispositivo real?" data-seccion="Anexos" style="--cols:3">
     <div class="cabecera">
       <h2 class="titulo">¿Y en un dispositivo real?</h2>
-      <p class="lede">No lo hemos medido: depende sobre todo del ruido y de la alineación.</p>
+      <p class="lede">No lo hemos medido: depende del ruido y de la alineación.</p>
     </div>
     <div class="cuerpo">
       <div class="bloque">
         <b class="grande"><span data-cifra="realTracesNinety">112</span></b>
         <h3>Lo medido</h3>
-        <p>Los picos medidos dan una SNR de <span data-cifra="realSnrMin">0,523</span> a <span data-cifra="realSnrMax">0,712</span>. Para esa SNR, el modelo simulado predecía de <span data-memoria="04-resultados.tex">77</span> a <span data-memoria="04-resultados.tex">151</span> trazas.</p>
+        <p>SNR de <span data-cifra="realSnrMin">0,523</span> a <span data-cifra="realSnrMax">0,712</span>; la simulación predecía de <span data-memoria="04-resultados.tex">77</span> a <span data-memoria="04-resultados.tex">151</span> trazas.</p>
       </div>
       <div class="bloque">
         <b class="grande">×<span data-memoria="03-mitigaciones.tex">7,5</span></b>
         <h3>Trazas con más ruido</h3>
-        <p>En simulación, de SNR <span data-memoria="03-mitigaciones.tex">0,2</span> a <span data-memoria="03-mitigaciones.tex">0,02</span> se pasa de <span data-memoria="03-mitigaciones.tex">295</span> a <span data-memoria="03-mitigaciones.tex">2220</span> trazas.</p>
+        <p>Simulado: de SNR <span data-memoria="03-mitigaciones.tex">0,2</span> a <span data-memoria="03-mitigaciones.tex">0,02</span>, de <span data-memoria="03-mitigaciones.tex">295</span> a <span data-memoria="03-mitigaciones.tex">2220</span> trazas.</p>
       </div>
       <div class="bloque">
         <h3>Lo que aquí venía hecho</h3>
-        <p>El disparo lo da el firmware y el ADC comparte reloj con el chip. Un atacante real tendría que alinear las trazas por su cuenta.</p>
+        <p>Disparo del firmware y reloj compartido: un atacante real tendría que alinear.</p>
       </div>
     </div>
-    <p class="fuente">Una placa, una clave y una sesión: las cifras no se trasladan sin más. Memoria, secciones 3.4, 4.3 y 4.5.</p>
+    <p class="fuente">Una placa, una clave y una sesión. Memoria, secciones 3.4, 4.3 y 4.5.</p>
     <aside class="notas" data-quien="quien responda" data-tiempo="solo si preguntan">
       <ul>
         <li>No sabemos cuántas trazas harían falta en un producto: no lo hemos medido.</li>
@@ -821,15 +813,15 @@
     <div class="cuerpo">
       <div class="bloque">
         <h3>Fuera del alcance</h3>
-        <p>Atacamos un AES en software. Los AES por hardware quedaron fuera del trabajo, igual que los ataques electromagnéticos.</p>
+        <p>Solo AES en software; ni hardware ni electromagnético.</p>
       </div>
       <div class="bloque">
         <h3>Defensa de circuito</h3>
-        <p>La lógica balanceada, como WDDL, equilibra el consumo de cada bit. Se decide al diseñar el chip.</p>
+        <p>Lógica balanceada (WDDL): se decide al diseñar el chip.</p>
       </div>
       <div class="bloque">
         <h3>El método es general</h3>
-        <p>Vale para cualquier cifrado en el que un paso no lineal mezcle un dato conocido con un trozo pequeño de la clave.</p>
+        <p>Vale si un paso no lineal mezcla un dato conocido con un trozo pequeño de la clave.</p>
       </div>
     </div>
     <p class="fuente">Memoria, secciones 1.3, 3.3 y 5.1.</p>
@@ -846,7 +838,7 @@
   <section class="diapo anexo" id="anexo-cuentas" data-titulo="Anexo: qué es el parecido" data-seccion="Anexos" style="--cols:3">
     <div class="cabecera">
       <h2 class="titulo">¿Qué es exactamente el «parecido»?</h2>
-      <p class="lede">La correlación de Pearson, en valor absoluto, entre lo que predice cada candidato y lo medido. Gana el mayor en algún instante.</p>
+      <p class="lede">La correlación de Pearson, en valor absoluto. Gana el candidato con el mayor.</p>
     </div>
     <div class="formula" aria-label="ro de k y t igual a la correlación entre el peso de Hamming de SBox de p xor k y la traza en el instante t">
       <span>ρ(k, t) = corr(</span>
@@ -858,18 +850,18 @@
     <div class="cuerpo">
       <div class="bloque">
         <h3>¿Por qué tras la S-box?</h3>
-        <p>Justo tras el XOR, el candidato con los bits al revés predice lo contrario y empata en <span class="nw">|ρ|</span>. La S-box rompe el empate.</p>
+        <p>Tras el XOR, el candidato con los bits al revés empata en <span class="nw">|ρ|</span>; la S-box rompe el empate.</p>
       </div>
       <div class="bloque">
         <h3>El azar</h3>
-        <p>Un falso da del orden de 1/√N: con cuatro veces más trazas, la mitad. El correcto no baja así.</p>
+        <p>Un falso da del orden de 1/√N; el correcto no baja así.</p>
       </div>
       <div class="bloque">
         <h3>Lo medido</h3>
         <p>Con <span data-cifra="realAttackTraces">1000</span> trazas, el correcto da entre <strong><span data-cifra="realRhoCorrectMin">0,586</span> y <span data-cifra="realRhoCorrectMax">0,645</span></strong>; el mejor falso, entre <span data-cifra="realRhoWrongMin">0,154</span> y <span data-cifra="realRhoWrongMax">0,210</span>.</p>
       </div>
     </div>
-    <p class="fuente">Las monedas, simuladas, siguen la misma ley: su franja del azar se estrecha como 1/√N. Memoria, secciones 2.1, 2.4 y 4.3.</p>
+    <p class="fuente">Memoria, secciones 2.1, 2.4 y 4.3.</p>
     <aside class="notas" data-quien="quien responda" data-tiempo="solo si preguntan">
       <ul>
         <li>El parecido es la correlación de Pearson entre la predicción (los unos tras la S-box) y la muestra, en valor absoluto. El valor absoluto se usa porque el signo depende del montaje: de qué lado de la alimentación va la resistencia.</li>

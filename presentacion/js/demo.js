@@ -276,7 +276,6 @@ const TEMPLATE = `
     <div class="demo-bytes" role="group" aria-label="Clave que deduce el ataque, byte a byte">
       ${Array.from({ length: 16 }, (_, j) => `<button type="button" class="demo-byte" data-j="${j}" aria-pressed="${j === 0}"><b>·</b><small></small><i class="demo-check">${CHECK}</i></button>`).join('')}
     </div>
-    <p class="demo-nota">Verde: el ataque acierta el byte. La clave real solo se usa para colorear.</p>
   </section>
   <div class="demo-cuerpo">
     <div class="demo-izq">

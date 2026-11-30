@@ -1,7 +1,7 @@
 // Escena «mesa»: la mesa de laboratorio que haría lo mismo que el ChipWhisperer-Nano, en 3D y a escala (mm).
 // Un chip en una placa de pruebas, una resistencia en su alimentación con la sonda de un osciloscopio encima, el
 // cable de disparo, el portátil y, delante, la CW1101 de escenas/placa.js: toda la mesa en una placa.
-// Es un montaje equivalente, no el nuestro: lo dice la nota de la escena.
+// Es un montaje equivalente, no el nuestro: lo dicen las notas del ponente.
 //
 // mount(container, { static, step, ventana }) → { steps: 8, start, stop, step(n), update(datos), dispose }
 //   Pasos 0 a 2, la historia, a todo el contenedor y con rótulos:
@@ -84,7 +84,6 @@ const TEXTOS = {
   disparo: '<strong>Cable de disparo</strong>: avisa de cuándo empieza',
   portatil: '<strong>Portátil</strong>: guarda las trazas',
   nano: '<strong>ChipWhisperer-Nano</strong>: todo eso, en esta placa',
-  nota: 'Mesa de laboratorio equivalente (esquema). En las pantallas, trazas medidas con el ChipWhisperer-Nano.',
 };
 // Rótulos: en qué pasos salen, hacia dónde se apartan de su ancla (px) y por qué lado se enganchan.
 const LABELS = [
@@ -95,7 +94,6 @@ const LABELS = [
   { id: 'portatil', steps: [1], side: 'abajo', dx: 0, dy: 52 },
   { id: 'nano', steps: [2], side: 'derecha', dx: 150, dy: -20 },
 ];
-const NOTED = [1, 2];     // pasos con la nota: los que enseñan las pantallas
 const DESCRIPTIONS = [
   'Mesa de laboratorio en 3D: un chip en una placa de pruebas.',
   'Mesa de laboratorio equivalente: el chip en su placa de pruebas, una resistencia en su alimentación con la sonda de un osciloscopio encima, el cable de disparo y un portátil.',
@@ -541,15 +539,13 @@ function installStyle() {
     .mesa3d > canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
     .mesa3d-rotulos { position:absolute; inset:0; pointer-events:none; }
     .mesa3d-rotulos > svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
-    .mesa3d-rotulos g, .mesa3d-rotulo, .mesa3d-nota { opacity:0; transition:opacity .18s; }
-    .mesa3d-rotulos g.visible, .mesa3d-rotulo.visible, .mesa3d-nota.visible { opacity:1; transition-duration:.3s; }
+    .mesa3d-rotulos g, .mesa3d-rotulo { opacity:0; transition:opacity .18s; }
+    .mesa3d-rotulos g.visible, .mesa3d-rotulo.visible { opacity:1; transition-duration:.3s; }
     .mesa3d-rotulo { position:absolute; left:0; top:0; box-sizing:border-box; font:inherit; font-size:24px; line-height:1.28;
       letter-spacing:-.012em; font-weight:400; color:${css(PALETA.tinta)}; padding:12px 18px 13px; border-radius:12px;
       background:${css(PALETA.superficie)}; box-shadow:0 0 0 1px ${css(PALETA.tinta)}0d, 0 6px 22px -8px ${css(PALETA.tinta)}40;
       width:max-content; max-width:400px; text-wrap:balance; }
     .mesa3d-rotulo strong { font-weight:650; }
-    .mesa3d-nota { position:absolute; left:calc(2.2% + 24px); top:calc(2.6% + 34px); max-width:300px; margin:0; font:inherit;
-      font-size:16px; line-height:1.35; letter-spacing:0; color:${css(PALETA.tenue)}; }
   `;
   document.head.append(sheet);
 }
@@ -580,10 +576,6 @@ function makeLabels(stage, text) {
     layer.append(card);
     return { ...spec, card, guide };
   });
-  const note = document.createElement('p');
-  note.className = 'mesa3d-nota';
-  note.innerHTML = text('nota');
-  layer.append(note);
   stage.append(layer);
   const projected = new THREE.Vector3();
   let timer = 0;
@@ -615,7 +607,6 @@ function makeLabels(stage, text) {
           item.card.classList.toggle('visible', on);
           item.guide.classList.toggle('visible', on);
         }
-        if (!(only && NOTED.includes(step))) note.classList.toggle('visible', NOTED.includes(step));
       };
       if (delay > 0) { set(true); timer = setTimeout(set, delay); } else set(false);
     },

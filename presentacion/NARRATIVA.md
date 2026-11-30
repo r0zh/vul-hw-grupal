@@ -59,7 +59,7 @@ muestra la comparación con las medidas y vuelve al juego de las monedas justo a
 | 7 | `punto-de-ataque` | El punto débil: la primera ronda | → 1 vez | — | Brian | 50 s | 7:00 |
 | 8 | `fuga` | El consumo depende de los datos | → 4 veces | «¿Qué gasta más, ceros o unos?» | Brian | 1 min 15 s | 7:50 |
 | 9 | `dpa-cpa` | Así se nota el candidato correcto | → 1 vez | «¿Cambian las medidas?» | Alberto | 1 min | 9:05 |
-| 10 | `puente` | En el juego → en el ataque | — | — | Alberto | 50 s | 10:05 |
+| 10 | `puente` | En el juego → en el ataque | Una fila por pulsación y, al final, las 16 partidas | — | Alberto | 50 s | 10:05 |
 | 11 | `apuesta` | ¿Cuántas trazas harán falta? | La opción más votada | Los móviles apuestan (o manos): ¿más o menos que vuestras tiradas? | Alberto | 40 s | 10:55 |
 | 12 | `demo` | En directo | «Capturar» | «Avisad del primer verde»; al acabar, los móviles en verde | Alberto | 2 min 30 s | 11:35 |
 | 13 | `por-dentro` | Qué acaba de pasar | → 3 veces (vídeo V3) | «¿Subirá la cresta?» | Alberto | 1 min 15 s | 14:05 |

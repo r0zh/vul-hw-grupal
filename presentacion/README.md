@@ -264,8 +264,8 @@ portátil salen trazas medidas con el Nano (`js/figuras/mesa.js` las lee de `web
 
 Dos diapositivas llevan un vídeo renderizado con Cook, el path tracer de Crucible, en una RTX 3070 de
 RunPod. Qué explica cada plano, con qué cámara, luces y datos, está en [`cine/GUION.md`](cine/GUION.md),
-y el flujo del pod, en [`cine/pod/LEEME.md`](cine/pod/LEEME.md). Son un modelo, no una foto: los de la
-placa llevan el rótulo «Modelo 3D simplificado de la placa CW1101».
+y el flujo del pod, en [`cine/pod/LEEME.md`](cine/pod/LEEME.md). Son un modelo, no una foto, y lo
+dicen las notas del ponente.
 
 | Diapositiva | Vídeo | Módulo | Qué enseña |
 |---|---|---|---|

@@ -251,13 +251,6 @@ export function mount(container, options = {}) {
   renderer.domElement.style.cssText = 'display:block;width:100%;height:100%';
   viewport.append(renderer.domElement, overlay.domElement);
 
-  const note = document.createElement('div');
-  Object.assign(note.style, {
-    position: 'absolute', right: '3%', bottom: '3%', font: 'inherit',
-    fontSize: 'calc(16px * var(--cascada-label-scale))', color: css(PALETA.tenue),
-    pointerEvents: 'none',
-  });
-  viewport.append(note);
 
   const originalPosition = container.style.position;
   const originalRole = container.getAttribute('role');
@@ -518,7 +511,6 @@ export function mount(container, options = {}) {
     complete.label.element.textContent = `El cifrado completo: ${formatCount(spa.end)} ciclos`;
     period.label.element.textContent = `una ronda cada ${formatCount(spa.period)} ciclos`;
     flatLabels.forEach(({ label }, i) => { label.element.textContent = i ? String(cards[i].round) : 'inicio'; });
-    note.textContent = `Medida real · media de ${formatCount(spa.traces)} trazas`;
     container.setAttribute('aria-label',
       `Traza de consumo de AES-128, media de ${formatCount(spa.traces)} trazas. ` +
       `${formatCount(spa.end)} ciclos, diez rondas y la zona de la primera ronda donde más fuga.`);

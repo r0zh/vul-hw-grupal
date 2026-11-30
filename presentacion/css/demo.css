@@ -136,7 +136,6 @@
 }
 .demo-byte .demo-check svg { width: 16px; height: 16px; stroke-width: 3; }
 .demo-byte.ok .demo-check { transform: scale(1); }
-.demo-nota { font-size: 19px; color: var(--tenue); }
 
 /* ── Cifras, gráfica y montaña ────────────────────────────────────────── */
 /* La montaña 3D, más ancha: sus etiquetas piden ~240 px a la derecha de la superficie. */

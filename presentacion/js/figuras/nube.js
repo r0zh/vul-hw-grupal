@@ -37,7 +37,7 @@ export function mount(container, options = {}) {
     </div>
     <svg class="nube-svg" aria-hidden="true"></svg>
     <div class="nube-nota">
-      <span><svg width="18" height="18" viewBox="-11 -11 22 22" aria-hidden="true"><path d="M0 -11L11 0L0 11L-11 0Z" fill="#1d1d1f"/></svg> media de cada columna</span>
+      <span><svg width="18" height="18" viewBox="-11 -11 22 22" aria-hidden="true"><path d="M0 -11L11 0L0 11L-11 0Z" fill="#1d1d1f"/></svg> media</span>
       <span class="falso"></span>
     </div>`;
   container.setAttribute('role', 'img');
@@ -77,11 +77,11 @@ export function mount(container, options = {}) {
     }
     for (let w = 0; w <= 8; w++) svg.append(el('text', { x: X(w), y: H - B + 38, 'text-anchor': 'middle' }, String(w)));
     const xTitle = el('text', { x: (L + W - R) / 2, y: H - 8, 'text-anchor': 'middle' });
-    xTitle.textContent = 'cuántos unos predice el candidato (de 0 a 8)';
+    xTitle.textContent = 'cuántos unos predice el candidato';
     svg.append(xTitle);
     const offset = c.meta?.muestras?.[0] ?? 0;
     // Las lecturas son códigos del medidor de 8 bits; la muestra exacta va en la etiqueta accesible.
-    svg.append(el('text', { x: L - 46, y: T - 18 }, 'lo que midió la placa (un número de 0 a 255)'));
+    svg.append(el('text', { x: L - 46, y: T - 18 }, 'lo que midió la placa'));
 
     const dots = Array.from({ length: c.n }, (_, i) => {
       const d = el('circle', { class: 'punto', r: 6, cx: 0, cy: 0 });
