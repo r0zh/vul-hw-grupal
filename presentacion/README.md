@@ -153,7 +153,7 @@ de 112 para los 16 bytes (todas los tienen con 132), y el 2026-11-28 «Grabado»
 
 | Modo | Trazas | Clave | Dónde para (2026-11-28) |
 |---|---|---|---|
-| **En directo** | Capturadas ahora en el Nano, a unas 18,6 trazas/s, muestras 440 a 740 de cada cifrado | La de la clase | Clave con 25 a 40 trazas: acaba hacia la 80, en unos 4 s (sin medir aún con la parada automática) |
+| **En directo** | Capturadas ahora en el Nano, a unas 18,6 trazas/s, muestras 440 a 740 de cada cifrado | La de la clase | Clave con 25 a 35 trazas (tres intentos, en un PC de sobremesa): acaba hacia la 80, en unos 4 s (sin medir aún con la parada automática) |
 | **Grabado** | Las primeras 400 de las 1000 trazas de `datos/20261113-nano-tinyaes-respaldo`, reproducidas a 18,6 trazas/s | La de laboratorio (no se puede elegir) | Clave con 85 trazas: acaba en la 170, a los 9 s |
 | **Simulado** | Sintéticas (`analisis/simulate.py`) con SNR 0,5, del orden de la medida (0,52 a 0,71) | La de la clase | Clave con 70 a 85 trazas: acaba entre la 140 y la 170 |
 
