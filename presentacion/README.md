@@ -41,7 +41,7 @@ se escala a cualquier pantalla.
 | → ↓ AvPág Espacio Intro | Paso siguiente o diapositiva siguiente |
 | ← ↑ RePág | Paso anterior; al volver se cae en el último paso de la diapositiva anterior |
 | Inicio, Fin | Primera y última diapositiva |
-| Número + Intro | Salta a esa diapositiva (los anexos son la 18 a la 23) |
+| Número + Intro | Salta a esa diapositiva (los anexos van del 19 al 24) |
 | F | Pantalla completa |
 | B o «.» | Pantalla en negro; Esc la quita |
 | N | Abre la vista del ponente |
@@ -230,12 +230,12 @@ Antes de clase, en el portátil que irá conectado (detalles en
 - Ensayar la sala con los móviles del equipo (`--sala`, o `--sala-url http://127.0.0.1:8001/` y la
   página abierta en el propio portátil) y cronometrar cuánto tarda la sala en llenar las casillas.
 - Comprobar las animaciones y los vídeos en el portátil de clase: solo se han probado con WebGL y
-  decodificación por software, así que los 60 fps están sin medir. La mesa de laboratorio de la 10 es la
+  decodificación por software, así que los 60 fps están sin medir. La mesa de laboratorio de la 5 es la
   escena con más piezas y la única con sombras: es la primera que hay que mirar.
 - Tras tocar una diapositiva: `node --test 'presentacion/tests/*.test.js'` (cifras con su fuente, pasos, notas y
   poco texto) y, si se toca el servidor, `uv run python -m captura.vivo --comprobar`.
 
-## La mesa de laboratorio (diapositiva 10)
+## La mesa de laboratorio (diapositiva 5)
 
 «Lo que medimos» empieza por lo que la sala ya conoce: una mesa de laboratorio en 3D
 (`js/escenas/mesa.js`, a escala, en mm) que haría lo mismo que el ChipWhisperer-Nano. Es un montaje
@@ -270,7 +270,7 @@ placa llevan el rótulo «Modelo 3D simplificado de la placa CW1101».
 | Diapositiva | Vídeo | Módulo | Qué enseña |
 |---|---|---|---|
 | 1 · Portada | Ninguno: V1 se retiró del deck (su plano sigue en `cine/planos/v1.mjs`) | `js/figuras/placa.js`, la escena 3D en tiempo real | La placa gira sola; arrastrando se le da la vuelta en cualquier dirección, también por debajo, y la rueda la acerca. V1 solo giraba en horizontal |
-| 10 · Lo que medimos | `video/v2.mp4` y `video/v2-bucle.mp4`, 1152×724 | `js/figuras/cine-v2.js` | Desde el paso 3, un trozo por paso: víctima, shunt, ADC, capturador y, en bucle, reloj y señal de inicio. Antes va la [mesa de laboratorio](#la-mesa-de-laboratorio-diapositiva-10), que después lo acompaña en un recuadro |
+| 5 · Lo que medimos | `video/v2.mp4` y `video/v2-bucle.mp4`, 1152×724 | `js/figuras/cine-v2.js` | Desde el paso 3, un trozo por paso: víctima, shunt, ADC, capturador y, en bucle, reloj y señal de inicio. Antes va la [mesa de laboratorio](#la-mesa-de-laboratorio-diapositiva-5), que después lo acompaña en un recuadro |
 | 13 · Qué acaba de pasar | `video/v3.mp4`, 1200×826 | `js/figuras/cine-v3.js` | La montaña con las trazas medidas: cada fotograma es un N real, de 5 a 400 |
 
 - **Pasos.** Un paso adelante reproduce su trozo; un paso atrás o un salto enseña el último fotograma
@@ -282,7 +282,7 @@ placa llevan el rótulo «Modelo 3D simplificado de la placa CW1101».
   como la franja del juego. En la 13, `js/figuras/marcador.js` pone el número de trazas y el puesto del
   correcto con el evento `cine-fotograma` (con empates, «empate con 86 falsos»).
 - **Respaldo.** Si un vídeo no carga, su módulo lanza `cine-respaldo` y el motor monta en su sitio la
-  escena Three.js de `data-respaldo` (`placa.js` en la 10, con los trozos en el orden del vídeo;
+  escena Three.js de `data-respaldo` (`placa.js` en la 5, con los trozos en el orden del vídeo;
   `por-dentro.js` en la 13), que anuncia las mismas cifras. Sin WebGL se quedan las fotos fijas de
   `img/cine/` con sus etiquetas, igual que con `prefers-reduced-motion` y en el PDF. Las fotos van al
   doble del contenedor, con 512 muestras.

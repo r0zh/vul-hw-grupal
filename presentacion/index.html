@@ -45,7 +45,7 @@
       <ul>
         <li>Saludo y equipo. Frase de entrada: «Vamos a sacar la clave de un cifrado midiendo cuánta corriente gasta el chip, sin leer su memoria y sin romper AES. Pero antes, un juego.»</li>
         <li>La placa gira sola: es el modelo 3D en tiempo real. Decir «la placa es nuestro modelo 3D: la podemos girar y ver por debajo» y arrastrarla: se le da la vuelta en cualquier dirección, también por debajo para enseñar la cara de abajo, y con la rueda se acerca.</li>
-        <li>Reparto propuesto: Juan Diego, 1 a 4 con el juego y el QR (4 min 30 s); Brian, 5 a 9 (4 min 45 s); Alberto, 10 a 13 con la demo (6 min 5 s); Roberto, 14 a 18 y las preguntas (4 min 15 s).</li>
+        <li>Reparto propuesto: Juan Diego, 1 a 4 con el juego y el QR (4 min 30 s); Brian, 5 a 8 (4 min 35 s); Alberto, 9 a 13 con la demo (6 min 15 s); Roberto, 14 a 18 y las preguntas (4 min 15 s).</li>
         <li>Unos 19 min y medio con la demo, para un hueco de 25 con las preguntas. Si hay que recortar: el juego en una sola partida, el SPA en dos pasos y, del montaje, el vídeo con una frase por paso.</li>
       </ul>
     </aside>
@@ -130,9 +130,9 @@
       <p class="lede">Importa: ya ha salido del laboratorio, de bombillas a procesadores (Ronen et al., 2017; Lipp et al., 2021).</p>
     </div>
     <ol class="partes">
-      <li><span class="n">1</span><b>La fuga</b><span>Por qué el consumo delata los datos</span></li>
-      <li><span class="n">2</span><b>El ataque</b><span>Dónde mirar y cómo ganarle al azar</span></li>
-      <li><span class="n">3</span><b>En la placa</b><span>El montaje, la demo y cuántas trazas</span></li>
+      <li><span class="n">1</span><b>La medida</b><span>La placa y la señal que medimos</span></li>
+      <li><span class="n">2</span><b>El ataque</b><span>Del consumo a la clave, byte a byte</span></li>
+      <li><span class="n">3</span><b>La demo</b><span>Vuestra apuesta y el resultado</span></li>
       <li><span class="n">4</span><b>Defensas</b><span>Qué lo encarece y cuánto</span></li>
       <li><span class="n">5</span><b>Conclusiones</b><span>Puntos fuertes y débiles</span></li>
     </ol>
@@ -147,196 +147,8 @@
     </aside>
   </section>
 
-  <!-- 5 · La fuga -->
-  <section class="diapo fuga" id="fuga" data-titulo="El consumo depende de los datos" data-seccion="La fuga" data-pasos="4" data-paso-pdf="3">
-    <div class="cabecera">
-      <h2 class="titulo">El consumo depende de los datos</h2>
-      <p class="lede">En media, un byte con más unos gasta algo más de corriente.</p>
-    </div>
-    <div class="escena escena-ancha" data-modulo="js/figuras/fuga.js" data-3d>
-      <img class="poster" src="img/escenas/byte-paso3.png" alt="">
-    </div>
-    <div class="pie">
-      <p data-solo="0">Un byte del mensaje (el texto claro) y uno de la clave.</p>
-      <p data-solo="1">AES los mezcla con un XOR, bit a bit.</p>
-      <p data-solo="2">Una tabla fija, la S-box, lo cambia por otro byte.</p>
-      <p data-solo="3">Cuantos más unos tiene ese byte, más corriente gasta.</p>
-      <p data-solo="4">Con cada mensaje cambia ese byte, y con él la corriente.</p>
-    </div>
-    <aside class="notas" data-quien="Brian" data-tiempo="1 min 15 s">
-      <ul>
-        <li>Una sola idea: el chip gasta un poco más de corriente cuando maneja un byte con más unos. Es un modelo (se llama peso de Hamming; aquí, «número de unos»). Lo que nuestras medidas confirman es que la corriente cambia con el número de unos; hacia qué lado se mueve la lectura depende del montaje.</li>
-        <li>Antes del paso 3: «¿Qué creéis que gasta más, un byte todo a ceros o uno todo a unos?» Se contesta solo al pulsar: en media, el de unos.</li>
-        <li>Pulsar → en cada paso: un byte del mensaje y uno de la clave; el XOR los mezcla; la S-box lo cambia por otro byte; se cuentan sus unos; y con cada mensaje cambia la corriente.</li>
-        <li>El ejemplo es el del FIPS-197: 0x32 ⊕ 0x2b = 0x19 y SBox(0x19) = 0xd4, con cuatro unos.</li>
-        <li>La diferencia es pequeña, del orden del ruido de la medida, pero se repite igual en cada cifrado: es la trampa de la moneda, y es lo que vamos a aprovechar.</li>
-      </ul>
-    </aside>
-  </section>
-
-  <!-- 6 · Punto de ataque (la fórmula está en el anexo «anexo-cuentas») -->
-  <section class="diapo ataque" id="punto-de-ataque" data-titulo="El punto débil: la primera ronda" data-seccion="La fuga" data-pasos="1">
-    <h2 class="titulo">El punto débil: la primera ronda</h2>
-    <svg class="aes" viewBox="0 0 1680 290" role="img" aria-label="AES-128: el mensaje se mezcla por XOR con la clave y pasa por la S-box en la primera ronda; después vienen más mezclas y nueve rondas más, que dan el mensaje cifrado. Se ataca la salida de la S-box de la primera ronda.">
-      <defs>
-        <marker id="punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta" d="M0 0L10 5L0 10z"/></marker>
-      </defs>
-      <!-- Las cajas, con las palabras de la diapositiva 5. En AES: AddRoundKey (el XOR), SubBytes (la S-box) y,
-           en «más mezclas», ShiftRows, MixColumns y AddRoundKey; «9 rondas más» son las rondas 2 a 10. -->
-      <!-- mensaje -->
-      <rect class="caja" x="1" y="70" width="150" height="110" rx="16"/>
-      <text x="76" y="134" text-anchor="middle">mensaje</text>
-      <path class="flecha" d="M151 125H184" marker-end="url(#punta)"/>
-      <!-- el XOR con la clave: la clave entra por arriba; el XOR se dibuja (Inter no trae ⊕) -->
-      <text x="222" y="30" text-anchor="middle" class="t-acento" style="font-weight:650">clave</text>
-      <path class="llave" d="M222 42V91"/>
-      <circle class="caja-acento-suave" cx="222" cy="125" r="32"/>
-      <path class="llave" d="M207 125H237M222 110V140"/>
-      <text x="222" y="214" text-anchor="middle" class="t-tenue">XOR</text>
-      <path class="flecha" d="M254 125H284" marker-end="url(#punta)"/>
-      <!-- ronda 1 -->
-      <rect class="caja-ronda" x="290" y="52" width="730" height="146" rx="22"/>
-      <text x="306" y="40" class="t-tenue">ronda 1</text>
-      <rect class="caja-acento" x="304" y="70" width="168" height="110" rx="14"/>
-      <text x="388" y="134" text-anchor="middle" class="t-blanco">S-box</text>
-      <rect class="caja" x="482" y="70" width="524" height="110" rx="14"/>
-      <text x="744" y="134" text-anchor="middle" class="t-tenue" style="font-size:25px">más mezclas</text>
-      <path class="flecha" d="M1020 125H1054" marker-end="url(#punta)"/>
-      <!-- rondas 2 a 10 -->
-      <rect class="caja" x="1060" y="70" width="410" height="110" rx="16"/>
-      <text x="1265" y="134" text-anchor="middle" class="t-tenue" style="font-size:25px">9 rondas más</text>
-      <path class="flecha" d="M1470 125H1504" marker-end="url(#punta)"/>
-      <rect class="caja" x="1510" y="70" width="169" height="110" rx="16"/>
-      <text x="1594" y="120" text-anchor="middle">mensaje</text>
-      <text x="1594" y="152" text-anchor="middle">cifrado</text>
-      <!-- lo que se ataca -->
-      <path class="llave" d="M190 228V240H472V228"/>
-      <text x="331" y="280" text-anchor="middle" class="t-acento" style="font-size:30px;font-weight:650">aquí atacamos</text>
-    </svg>
-    <ul class="razones dos-col" data-paso="1">
-      <li><span>Aquí cada byte depende solo de un byte del mensaje, que mandamos nosotros, y de uno de la clave.</span></li>
-      <li><span>Byte a byte, como un PIN cifra a cifra: 16 × 256 candidatos, no todas las claves.</span></li>
-    </ul>
-    <aside class="notas" data-quien="Brian" data-tiempo="50 s">
-      <ul>
-        <li>AES no se ataca entero. Al principio mezcla cada byte de la clave con un byte del mensaje, con el XOR de la diapositiva anterior, y lo pasa por la S-box: ahí miramos. El mensaje lo conocemos porque lo mandamos nosotros; después, las mezclas lo revuelven todo.</li>
-        <li>Pulsar → cada byte de la clave tiene 256 valores posibles, los «candidatos», y se prueban por separado: 16 × 256 = 4096 pruebas en vez de 2<sup>128</sup> claves. Es como adivinar un PIN cifra a cifra en vez de entero.</li>
-        <li>Cada candidato predice cuántos unos saldrán de la S-box con cada mensaje. Solo el correcto acierta: es la moneda trucada entre 256.</li>
-        <li>Si preguntan: se mira a la salida de la S-box y no justo tras el XOR porque ahí el candidato con todos los bits al revés predeciría lo contrario y empataría; la S-box rompe ese empate (anexo 23). Las «más mezclas» son ShiftRows, MixColumns y AddRoundKey.</li>
-        <li>Pregunta puente: «Vale, pero ¿en qué momento del cifrado hay que mirar?»</li>
-      </ul>
-    </aside>
-  </section>
-
-  <!-- 7 · SPA -->
-  <section class="diapo spa" id="spa" data-titulo="Ver las rondas sin saber nada" data-seccion="El ataque" data-pasos="3">
-    <h2 class="titulo">Ver las rondas sin saber nada</h2>
-    <div class="escena escena-ancha" data-modulo="js/figuras/spa.js" data-3d>
-      <img class="poster" src="img/escenas/cascada-paso3.png" alt="">
-    </div>
-    <div class="pie">
-      <p data-solo="0">Una traza: la corriente del chip mientras cifra. Aquí, la media de <span data-dato="nano-spa.json:meta.trazas">100</span>.</p>
-      <p data-solo="1">Un dibujo que se repite cada <span data-dato="nano-spa.json:rondas.periodo">1014</span> ciclos: son las rondas.</p>
-      <p data-solo="2">Con cualquier clave, el dibujo es el mismo: mirar no basta.</p>
-      <p data-solo="3">Pero dice dónde mirar: al principio de la ronda 1.</p>
-    </div>
-    <aside class="notas" data-quien="Brian" data-tiempo="50 s">
-      <ul>
-        <li>«Una traza es la corriente del chip mientras cifra un mensaje, medida en la placa: en el juego, una tirada. Esta es la media de <span data-dato="nano-spa.json:meta.trazas">100</span>, de principio a fin del cifrado.»</li>
-        <li>Pulsar → un dibujo que se repite cada <span data-dato="nano-spa.json:rondas.periodo">1014</span> ciclos: las diez rondas de AES. Esto es el SPA: mirar la traza y reconocer el algoritmo.</li>
-        <li>Pulsar → mirar no basta: con cualquier clave el dibujo es el mismo, porque el chip ejecuta lo mismo.</li>
-        <li>Pulsar → pero dice dónde mirar: al principio de la ronda 1. Para eso no hace falta la clave, basta ver dónde empieza el cifrado. Nosotros, que sí la sabemos, comprobamos que ahí la fuga es fuerte (parecido por encima de <span data-memoria="02-descripcion.tex">0,6</span> entre las muestras <span data-dato="nano-spa.json:rondas.ronda1.0">463</span> y <span data-dato="nano-spa.json:rondas.ronda1.1">730</span>; cada muestra es un punto de la traza, una por ciclo de reloj). Por eso el ataque solo mira el principio de cada traza.</li>
-      </ul>
-    </aside>
-  </section>
-
-  <!-- 8 · Así se nota el candidato correcto: adivinar, predecir y comparar con trazas medidas (figura nube) -->
-  <section class="diapo dpa-cpa" id="dpa-cpa" data-titulo="Así se nota el candidato correcto" data-seccion="El ataque" data-pasos="1">
-    <h2 class="titulo">Así se nota el candidato correcto</h2>
-    <div class="cuerpo">
-      <div class="metodos">
-        <ol class="pasos-cpa">
-          <li><b>Adivina</b><span>un valor para un byte de la clave: un candidato.</span></li>
-          <li><b>Predice</b><span>con cada mensaje, cuántos unos saldrán de la S-box.</span></li>
-          <li><b>Compara</b><span>con lo que midió la placa. ¿Se parecen?</span></li>
-        </ol>
-        <p class="nota">Cada punto es una traza grabada: <span data-dato="nano-tinyaes.json:traces.length">400</span> en total, en el instante en que el chip pasa el byte 0 por la S-box.</p>
-        <p class="nota">Esto es el CPA (Brier, Clavier y Olivier, 2004). Su antecesor, el DPA (Kocher, Jaffe y Jun, 1999), solo miraba un bit.</p>
-      </div>
-      <div class="escena panel nube" data-modulo="js/figuras/nube.js" data-opciones='{"byte":0}'></div>
-    </div>
-    <aside class="notas" data-quien="Brian" data-tiempo="1 min">
-      <ul>
-        <li>Tres verbos: adivina, predice y compara. Cada punto es una traza grabada en la placa (<span data-dato="nano-tinyaes.json:traces.length">400</span>). En horizontal, cuántos unos predice un candidato; en vertical, lo que midió la placa en ese instante, un número de 0 a 255.</li>
-        <li>Paso 0, un candidato falso: la nube sale plana y el parecido es casi 0, como una moneda normal en el 50 %. Antes de pulsar: «Si pruebo otro candidato, ¿cambian las medidas?» No: son las mismas, solo se recolocan.</li>
-        <li>Pulsar → el correcto: los mismos puntos se ordenan y la nube sube. Esa es la trampa: el consumo se parece a lo que predice la clave correcta. El número de arriba es el parecido: 0 es nada y 1, idéntico.</li>
-        <li>Esto se llama CPA (Brier, Clavier y Olivier, 2004). Su antecesor, el DPA (Kocher, Jaffe y Jun, 1999), partía las trazas en dos montones según un bit y comparaba sus medias.</li>
-        <li>Relevo al puente: «Aquí sabíamos cuál era el correcto y teníamos 400 trazas. Sin saberlo, ¿cómo lo distinguimos de la suerte? Como en el juego.»</li>
-      </ul>
-    </aside>
-  </section>
-
-  <!-- 9 · Puente: qué es cada pieza del juego en el ataque. Va antes del montaje y de la demo: así la sala lee la demo y la montaña con las monedas en la cabeza. -->
-  <section class="diapo puente" id="puente" data-titulo="En el juego → en el ataque" data-seccion="El ataque">
-    <h2 class="titulo">En el juego → en el ataque</h2>
-    <div class="equivalencias" role="table" aria-label="Qué es cada pieza del juego de las monedas en el ataque">
-      <div class="eq" role="row">
-        <svg viewBox="0 0 64 64" aria-hidden="true"><circle class="oro" cx="32" cy="32" r="27"/><circle class="plata" cx="32" cy="32" r="17"/><text class="uno" x="32" y="39.5" text-anchor="middle">1</text></svg>
-        <p role="cell"><b>Una moneda</b></p>
-        <span class="flecha" aria-hidden="true">→</span>
-        <svg viewBox="0 0 64 64" aria-hidden="true"><circle class="trazo" cx="17" cy="32" r="10"/><path class="trazo" d="M27 32H58M48 32V41M56 32V39"/></svg>
-        <p role="cell"><b>Un candidato</b><span>uno de los 256 valores de un byte de la clave</span></p>
-      </div>
-      <div class="eq" role="row">
-        <svg viewBox="0 0 64 64" aria-hidden="true"><path class="estela" d="M6 60C8 44 14 34 24 28"/><g transform="rotate(-24 40 22)"><ellipse class="oro" cx="40" cy="22" rx="21" ry="9.5"/><ellipse class="plata" cx="40" cy="22" rx="13" ry="5.5"/></g><path class="giro" d="M52 4c5 2 8 6 9 11M24 41c-4-2-6-5-7-9"/></svg>
-        <p role="cell"><b>Una tirada</b></p>
-        <span class="flecha" aria-hidden="true">→</span>
-        <svg viewBox="0 0 64 64" aria-hidden="true"><path class="trazo" d="M3 36H10L14 20L19 46L24 26L29 40L34 14L39 48L44 30L49 38L54 33H61"/></svg>
-        <p role="cell"><b>Una traza</b><span>la corriente mientras cifra un mensaje nuevo</span></p>
-      </div>
-      <div class="eq" role="row">
-        <svg viewBox="0 0 64 64" aria-hidden="true"><rect class="hueco" x="21" y="4" width="22" height="56" rx="11"/><rect class="lleno" x="21" y="32" width="22" height="28" rx="11"/><path class="media" d="M6 32H58"/></svg>
-        <p role="cell"><b>El % de caras</b><span>50 % si es normal</span></p>
-        <span class="flecha" aria-hidden="true">→</span>
-        <svg viewBox="0 0 64 64" aria-hidden="true"><g class="pg"><circle cx="9" cy="22" r="3.5"/><circle cx="15" cy="44" r="3.5"/><circle cx="22" cy="30" r="3.5"/><circle cx="28" cy="48" r="3.5"/><circle cx="33" cy="17" r="3.5"/><circle cx="40" cy="38" r="3.5"/><circle cx="46" cy="24" r="3.5"/><circle cx="51" cy="46" r="3.5"/><circle cx="57" cy="30" r="3.5"/></g><path class="gris" d="M4 33H60"/></svg>
-        <p role="cell"><b>El parecido con el consumo</b><span>de 0 a 1; cerca de 0 si es falso</span></p>
-      </div>
-      <div class="eq" role="row">
-        <svg viewBox="0 0 64 64" aria-hidden="true"><rect class="hueco" x="21" y="4" width="22" height="56" rx="11"/><rect class="verde" x="21" y="26" width="22" height="34" rx="11"/><path class="media" d="M6 32H58"/></svg>
-        <p role="cell"><b>La trampa</b><span>sale cara el 60 %</span></p>
-        <span class="flecha" aria-hidden="true">→</span>
-        <svg viewBox="0 0 64 64" aria-hidden="true"><g class="pa"><circle cx="9" cy="50" r="3.5"/><circle cx="15" cy="42" r="3.5"/><circle cx="21" cy="46" r="3.5"/><circle cx="27" cy="34" r="3.5"/><circle cx="33" cy="38" r="3.5"/><circle cx="39" cy="26" r="3.5"/><circle cx="45" cy="30" r="3.5"/><circle cx="51" cy="18" r="3.5"/><circle cx="57" cy="14" r="3.5"/></g><path class="azul" d="M4 54L60 10"/></svg>
-        <p role="cell"><b>La fuga</b><span>el consumo se parece a lo que predice la clave correcta</span></p>
-      </div>
-      <div class="eq" role="row">
-        <svg viewBox="0 0 64 64" aria-hidden="true"><path class="banda" d="M4 6L60 24V40L4 58Z"/><path class="borde" d="M4 6L60 24M4 58L60 40"/><path class="media" d="M4 32H60"/></svg>
-        <p role="cell"><b>Lo que puede hacer el azar</b><span>se estrecha con más tiradas</span></p>
-        <span class="flecha" aria-hidden="true">→</span>
-        <svg viewBox="0 0 64 64" aria-hidden="true"><path class="eje" d="M6 6V58H60"/><path class="gris" d="M10 12C18 34 30 44 58 50"/></svg>
-        <p role="cell"><b>El azar de los 255 falsos</b><span>baja con más trazas</span></p>
-      </div>
-      <div class="eq" role="row">
-        <svg viewBox="0 0 64 64" aria-hidden="true"><rect class="banda" x="2" y="25" width="60" height="14"/><rect class="lleno" x="7" y="30" width="12" height="30" rx="6"/><rect class="verde" x="26" y="9" width="12" height="51" rx="6"/><rect class="lleno" x="45" y="33" width="12" height="27" rx="6"/><path class="borde" d="M2 25H62M2 39H62"/></svg>
-        <p role="cell"><b>La trucada se sale</b></p>
-        <span class="flecha" aria-hidden="true">→</span>
-        <svg viewBox="0 0 64 64" aria-hidden="true"><path class="eje" d="M6 6V58H60"/><path class="gris" d="M10 12C18 34 30 44 58 50"/><path class="azul" d="M10 14C16 24 26 26 58 24"/></svg>
-        <p role="cell"><b>El correcto se sale</b><span>ya tenemos ese byte</span></p>
-      </div>
-    </div>
-    <p class="remate">Con las mismas trazas se juegan 16 partidas a la vez: una por cada byte de vuestra clave.</p>
-    <aside class="notas" data-quien="Brian" data-tiempo="50 s">
-      <ul>
-        <li>«Lo que habéis jugado es el ataque.» Cada moneda es un candidato: en el chip hay 256 por cada byte de la clave. Cada tirada es una traza: la corriente medida mientras el chip cifra un mensaje nuevo, no una ronda ni un ciclo. Medimos el principio del cifrado, que es donde está la fuga.</li>
-        <li>El % de caras es el parecido, que va de 0 a 1: no es un porcentaje. La moneda normal se queda en el 50 %, y un candidato falso, cerca de 0: solo azar. La trampa del 60 % es la fuga: el consumo se parece a lo que predice la clave correcta.</li>
-        <li>La franja azul del juego es el azar de los 255 falsos: con más trazas baja, como la franja se estrechaba con más tiradas. Cuando el correcto se sale, tenemos ese byte.</li>
-        <li>Con las mismas trazas se juegan 16 partidas a la vez, una por byte de la clave: el de cada uno de vosotros (o cada letra de la palabra, si fue sin móviles). Lo que el juego no tiene es el «cuándo»: en el chip, además, hay que mirar en el instante justo, el de la ronda 1.</li>
-        <li>Ojo: una tirada y una traza no valen lo mismo. Cuántas trazas hacen falta depende de cuánto se delate el chip, y eso lo vamos a medir. Relevo a Alberto: «Ahora, de verdad: así medimos cada tirada.»</li>
-      </ul>
-    </aside>
-  </section>
-
-  <!-- 10 · Montaje -->
-  <section class="diapo montaje" id="montaje" data-titulo="Lo que medimos" data-seccion="En la placa" data-pasos="7">
+  <!-- 5 · Montaje -->
+  <section class="diapo montaje" id="montaje" data-titulo="Lo que medimos" data-seccion="La medida" data-pasos="7">
     <div class="cabecera">
       <h2 class="titulo">Lo que medimos</h2>
       <p class="lede">Una traza es la corriente del chip mientras cifra un mensaje.</p>
@@ -384,20 +196,210 @@
         </figure>
       </div>
     </div>
-    <aside class="notas" data-quien="Alberto" data-tiempo="1 min 40 s">
+    <aside class="notas" data-quien="Brian" data-tiempo="1 min 40 s">
       <ul>
         <li>Paso 0, solo el chip: «Este es el chip que cifra. Queremos ver su corriente mientras cifra. ¿Con qué aparato la veríais?» Esperar a que alguien diga «un osciloscopio».</li>
         <li>Pulsar → la mesa entera: «Con un osciloscopio: una resistencia en la alimentación del chip, la sonda encima y un cable que le avisa de cuándo empieza. Es la mesa que íbamos a montar con un osciloscopio prestado.» La mesa es un esquema; en sus pantallas hay trazas nuestras, medidas con el Nano.</li>
         <li>Pulsar → la placa, delante: «Al final usamos esto: todo eso, en una placa.» Enseñar la placa de verdad, en la mano. Pulsar → empieza el vídeo y la mesa se queda arriba a la derecha: «El chip que cifra, la víctima.» Pulsar → «Su alimentación pasa por una resistencia de 27 Ω, el shunt: la tensión en ella sigue a la corriente.» Lo azul del vídeo es un esquema, no las pistas reales.</li>
         <li>Pulsar → «El medidor, un ADC de 8 bits, toma una muestra en cada ciclo del reloj del chip: 7,5 millones por segundo. En la mesa lo haría el osciloscopio: cada punto de su pantalla es una muestra de una traza nuestra, un número de 0 a 255.»</li>
-        <li>Pulsar → «El capturador es el resto del osciloscopio: espera el aviso, guarda las muestras y las manda al portátil. Eso es una traza, una tirada del juego: <span data-memoria="04-resultados.tex">5000</span> muestras desde que empieza el cifrado, que cubren su principio, donde está la ronda 1.» En el recuadro, el cifrado entero, media de <span data-dato="nano-spa.json:meta.trazas">100</span> trazas: la de antes, con sus diez rondas. Salen unas <span data-memoria="04-resultados.tex">18,6</span> trazas por segundo.</li>
-        <li>Pulsar → «Esto viene regalado: el chip avisa cuando empieza y el medidor va a su ritmo, así que las trazas salen alineadas. En la mesa, el aviso sería un cable más; el ritmo común, no: un osciloscopio muestrea al suyo y habría que alinearlas.» Si en vez del vídeo sale la escena 3D de la placa, las mismas frases en el orden en que salen.</li>
+        <li>Pulsar → «El capturador es el resto del osciloscopio: espera el aviso, guarda las muestras y las manda al portátil. Eso es una traza, una tirada del juego: <span data-memoria="04-resultados.tex">5000</span> muestras desde que empieza el cifrado, que cubren su principio, donde está la ronda 1.» En el recuadro, el cifrado entero, media de <span data-dato="nano-spa.json:meta.trazas">100</span> trazas: la que vamos a ver a continuación. Salen unas <span data-memoria="04-resultados.tex">18,6</span> trazas por segundo.</li>
+        <li>Pulsar → «Esto viene regalado: el chip avisa cuando empieza y el medidor va a su ritmo, así que las trazas salen alineadas. En la mesa, el aviso sería un cable más; el ritmo común, no: un osciloscopio muestrea al suyo y habría que alinearlas.» Si en vez del vídeo sale la escena 3D de la placa, las mismas frases en el orden en que salen. «Así lo medimos. Vamos a ver qué dibujo dejó un cifrado completo.»</li>
+      </ul>
+    </aside>
+  </section>
+
+  <!-- 6 · SPA -->
+  <section class="diapo spa" id="spa" data-titulo="Ver las rondas sin saber nada" data-seccion="La medida" data-pasos="3">
+    <h2 class="titulo">Ver las rondas sin saber nada</h2>
+    <div class="escena escena-ancha" data-modulo="js/figuras/spa.js" data-3d>
+      <img class="poster" src="img/escenas/cascada-paso3.png" alt="">
+    </div>
+    <div class="pie">
+      <p data-solo="0">Una traza: la corriente del chip mientras cifra. Aquí, la media de <span data-dato="nano-spa.json:meta.trazas">100</span>.</p>
+      <p data-solo="1">Un dibujo que se repite cada <span data-dato="nano-spa.json:rondas.periodo">1014</span> ciclos: son las rondas.</p>
+      <p data-solo="2">Con cualquier clave, el dibujo es el mismo: mirar no basta.</p>
+      <p data-solo="3">Pero dice dónde mirar: al principio de la ronda 1.</p>
+    </div>
+    <aside class="notas" data-quien="Brian" data-tiempo="50 s">
+      <ul>
+        <li>«Una traza es la corriente del chip mientras cifra un mensaje, medida en la placa: en el juego, una tirada. Esta es la media de <span data-dato="nano-spa.json:meta.trazas">100</span>, de principio a fin del cifrado.»</li>
+        <li>Pulsar → un dibujo que se repite cada <span data-dato="nano-spa.json:rondas.periodo">1014</span> ciclos: las diez rondas de AES. Esto es el SPA: mirar la traza y reconocer el algoritmo.</li>
+        <li>Pulsar → mirar no basta: con cualquier clave el dibujo es el mismo, porque el chip ejecuta lo mismo.</li>
+        <li>Pulsar → pero dice dónde mirar: al principio de la ronda 1. Para eso no hace falta la clave, basta ver dónde empieza el cifrado. Nosotros, que sí la sabemos, comprobamos que ahí la fuga es fuerte (parecido por encima de <span data-memoria="02-descripcion.tex">0,6</span> entre las muestras <span data-dato="nano-spa.json:rondas.ronda1.0">463</span> y <span data-dato="nano-spa.json:rondas.ronda1.1">730</span>; cada muestra es un punto de la traza, una por ciclo de reloj). Por eso el ataque solo mira el principio de cada traza.</li>
+        <li>«Aquí se ven las diez rondas. Si pudierais mirar solo una, ¿cuál elegiríais?»</li>
+      </ul>
+    </aside>
+  </section>
+
+  <!-- 7 · Punto de ataque (la fórmula está en el anexo «anexo-cuentas») -->
+  <section class="diapo ataque" id="punto-de-ataque" data-titulo="El punto débil: la primera ronda" data-seccion="El ataque" data-pasos="1">
+    <h2 class="titulo">El punto débil: la primera ronda</h2>
+    <svg class="aes" viewBox="0 0 1680 290" role="img" aria-label="AES-128: el mensaje se mezcla por XOR con la clave y pasa por la S-box en la primera ronda; después vienen más mezclas y nueve rondas más, que dan el mensaje cifrado. Se ataca la salida de la S-box de la primera ronda.">
+      <defs>
+        <marker id="punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="punta" d="M0 0L10 5L0 10z"/></marker>
+      </defs>
+      <!-- Las cajas, con las palabras de la diapositiva del byte. En AES: AddRoundKey (el XOR), SubBytes (la S-box) y,
+           en «más mezclas», ShiftRows, MixColumns y AddRoundKey; «9 rondas más» son las rondas 2 a 10. -->
+      <!-- mensaje -->
+      <rect class="caja" x="1" y="70" width="150" height="110" rx="16"/>
+      <text x="76" y="134" text-anchor="middle">mensaje</text>
+      <path class="flecha" d="M151 125H184" marker-end="url(#punta)"/>
+      <!-- el XOR con la clave: la clave entra por arriba; el XOR se dibuja (Inter no trae ⊕) -->
+      <text x="222" y="30" text-anchor="middle" class="t-acento" style="font-weight:650">clave</text>
+      <path class="llave" d="M222 42V91"/>
+      <circle class="caja-acento-suave" cx="222" cy="125" r="32"/>
+      <path class="llave" d="M207 125H237M222 110V140"/>
+      <text x="222" y="214" text-anchor="middle" class="t-tenue">XOR</text>
+      <path class="flecha" d="M254 125H284" marker-end="url(#punta)"/>
+      <!-- ronda 1 -->
+      <rect class="caja-ronda" x="290" y="52" width="730" height="146" rx="22"/>
+      <text x="306" y="40" class="t-tenue">ronda 1</text>
+      <rect class="caja-acento" x="304" y="70" width="168" height="110" rx="14"/>
+      <text x="388" y="134" text-anchor="middle" class="t-blanco">S-box</text>
+      <rect class="caja" x="482" y="70" width="524" height="110" rx="14"/>
+      <text x="744" y="134" text-anchor="middle" class="t-tenue" style="font-size:25px">más mezclas</text>
+      <path class="flecha" d="M1020 125H1054" marker-end="url(#punta)"/>
+      <!-- rondas 2 a 10 -->
+      <rect class="caja" x="1060" y="70" width="410" height="110" rx="16"/>
+      <text x="1265" y="134" text-anchor="middle" class="t-tenue" style="font-size:25px">9 rondas más</text>
+      <path class="flecha" d="M1470 125H1504" marker-end="url(#punta)"/>
+      <rect class="caja" x="1510" y="70" width="169" height="110" rx="16"/>
+      <text x="1594" y="120" text-anchor="middle">mensaje</text>
+      <text x="1594" y="152" text-anchor="middle">cifrado</text>
+      <!-- lo que se ataca -->
+      <path class="llave" d="M190 228V240H472V228"/>
+      <text x="331" y="280" text-anchor="middle" class="t-acento" style="font-size:30px;font-weight:650">aquí atacamos</text>
+    </svg>
+    <ul class="razones dos-col" data-paso="1">
+      <li><span>Aquí cada byte depende solo de un byte del mensaje, que mandamos nosotros, y de uno de la clave.</span></li>
+      <li><span>Byte a byte, como un PIN cifra a cifra: 16 × 256 candidatos, no todas las claves.</span></li>
+    </ul>
+    <aside class="notas" data-quien="Brian" data-tiempo="50 s">
+      <ul>
+        <li>AES no se ataca entero. Al principio mezcla cada byte de la clave con un byte del mensaje, con la operación XOR, y lo pasa por la S-box: ahí miramos. El mensaje lo conocemos porque lo mandamos nosotros; después, las mezclas lo revuelven todo.</li>
+        <li>Pulsar → cada byte de la clave tiene 256 valores posibles, los «candidatos», y se prueban por separado: 16 × 256 = 4096 pruebas en vez de 2<sup>128</sup> claves. Es como adivinar un PIN cifra a cifra en vez de entero.</li>
+        <li>Cada candidato predice cuántos unos saldrán de la S-box con cada mensaje. Solo el correcto acierta: es la moneda trucada entre 256.</li>
+        <li>Si preguntan: se mira a la salida de la S-box y no justo tras el XOR porque ahí el candidato con todos los bits al revés predeciría lo contrario y empataría; la S-box rompe ese empate (anexo 24). Las «más mezclas» son ShiftRows, MixColumns y AddRoundKey.</li>
+        <li>«Vamos a seguir uno de esos bytes.»</li>
+      </ul>
+    </aside>
+  </section>
+
+  <!-- 8 · La fuga -->
+  <section class="diapo fuga" id="fuga" data-titulo="El consumo depende de los datos" data-seccion="El ataque" data-pasos="4" data-paso-pdf="3">
+    <div class="cabecera">
+      <h2 class="titulo">El consumo depende de los datos</h2>
+      <p class="lede">En media, un byte con más unos gasta algo más de corriente.</p>
+    </div>
+    <div class="escena escena-ancha" data-modulo="js/figuras/fuga.js" data-3d>
+      <img class="poster" src="img/escenas/byte-paso3.png" alt="">
+    </div>
+    <div class="pie">
+      <p data-solo="0">Un byte del mensaje (el texto claro) y uno de la clave.</p>
+      <p data-solo="1">AES los mezcla con un XOR, bit a bit.</p>
+      <p data-solo="2">Una tabla fija, la S-box, lo cambia por otro byte.</p>
+      <p data-solo="3">Cuantos más unos tiene ese byte, más corriente gasta.</p>
+      <p data-solo="4">Con cada mensaje cambia ese byte, y con él la corriente.</p>
+    </div>
+    <aside class="notas" data-quien="Brian" data-tiempo="1 min 15 s">
+      <ul>
+        <li>Una sola idea: el chip gasta un poco más de corriente cuando maneja un byte con más unos. Es un modelo (se llama peso de Hamming; aquí, «número de unos»). Lo que nuestras medidas confirman es que la corriente cambia con el número de unos; hacia qué lado se mueve la lectura depende del montaje.</li>
+        <li>Antes del paso 3: «¿Qué creéis que gasta más, un byte todo a ceros o uno todo a unos?» Se contesta solo al pulsar: en media, el de unos.</li>
+        <li>Pulsar → en cada paso: un byte del mensaje y uno de la clave; el XOR los mezcla; la S-box lo cambia por otro byte; se cuentan sus unos; y con cada mensaje cambia la corriente.</li>
+        <li>El ejemplo es el del FIPS-197: 0x32 ⊕ 0x2b = 0x19 y SBox(0x19) = 0xd4, con cuatro unos.</li>
+        <li>La diferencia es pequeña, del orden del ruido de la medida, pero se repite igual en cada cifrado: es la trampa de la moneda, y es lo que vamos a aprovechar.</li>
+        <li>Relevo a Alberto. «El consumo cambia un poco. ¿Cómo distinguimos ese cambio de una casualidad?»</li>
+      </ul>
+    </aside>
+  </section>
+
+  <!-- 9 · Así se nota el candidato correcto: adivinar, predecir y comparar con trazas medidas (figura nube) -->
+  <section class="diapo dpa-cpa" id="dpa-cpa" data-titulo="Así se nota el candidato correcto" data-seccion="El ataque" data-pasos="1">
+    <h2 class="titulo">Así se nota el candidato correcto</h2>
+    <div class="cuerpo">
+      <div class="metodos">
+        <ol class="pasos-cpa">
+          <li><b>Adivina</b><span>un valor para un byte de la clave: un candidato.</span></li>
+          <li><b>Predice</b><span>con cada mensaje, cuántos unos saldrán de la S-box.</span></li>
+          <li><b>Compara</b><span>con lo que midió la placa. ¿Se parecen?</span></li>
+        </ol>
+        <p class="nota">Cada punto es una traza grabada: <span data-dato="nano-tinyaes.json:traces.length">400</span> en total, en el instante en que el chip pasa el byte 0 por la S-box.</p>
+        <p class="nota">Esto es el CPA (Brier, Clavier y Olivier, 2004). Su antecesor, el DPA (Kocher, Jaffe y Jun, 1999), solo miraba un bit.</p>
+      </div>
+      <div class="escena panel nube" data-modulo="js/figuras/nube.js" data-opciones='{"byte":0}'></div>
+    </div>
+    <aside class="notas" data-quien="Alberto" data-tiempo="1 min">
+      <ul>
+        <li>Tres verbos: adivina, predice y compara. Cada punto es una traza grabada en la placa (<span data-dato="nano-tinyaes.json:traces.length">400</span>). En horizontal, cuántos unos predice un candidato; en vertical, lo que midió la placa en ese instante, un número de 0 a 255.</li>
+        <li>Paso 0, un candidato falso: la nube sale plana y el parecido es casi 0, como una moneda normal en el 50 %. Antes de pulsar: «Si pruebo otro candidato, ¿cambian las medidas?» No: son las mismas, solo se recolocan.</li>
+        <li>Pulsar → el correcto: los mismos puntos se ordenan y la nube sube. Esa es la trampa: el consumo se parece a lo que predice la clave correcta. El número de arriba es el parecido: 0 es nada y 1, idéntico.</li>
+        <li>Esto se llama CPA (Brier, Clavier y Olivier, 2004). Su antecesor, el DPA (Kocher, Jaffe y Jun, 1999), partía las trazas en dos montones según un bit y comparaba sus medias.</li>
+        <li>Relevo al puente: «Aquí sabíamos cuál era el correcto y teníamos 400 trazas. Sin saberlo, ¿cómo lo distinguimos de la suerte? Como en el juego.»</li>
+      </ul>
+    </aside>
+  </section>
+
+  <!-- 10 · Puente: qué es cada pieza del juego en el ataque. Va antes de la apuesta y de la demo: así la sala lee la demo y la montaña con las monedas en la cabeza. -->
+  <section class="diapo puente" id="puente" data-titulo="En el juego → en el ataque" data-seccion="El ataque">
+    <h2 class="titulo">En el juego → en el ataque</h2>
+    <div class="equivalencias" role="table" aria-label="Qué es cada pieza del juego de las monedas en el ataque">
+      <div class="eq" role="row">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><circle class="oro" cx="32" cy="32" r="27"/><circle class="plata" cx="32" cy="32" r="17"/><text class="uno" x="32" y="39.5" text-anchor="middle">1</text></svg>
+        <p role="cell"><b>Una moneda</b></p>
+        <span class="flecha" aria-hidden="true">→</span>
+        <svg viewBox="0 0 64 64" aria-hidden="true"><circle class="trazo" cx="17" cy="32" r="10"/><path class="trazo" d="M27 32H58M48 32V41M56 32V39"/></svg>
+        <p role="cell"><b>Un candidato</b><span>uno de los 256 valores de un byte de la clave</span></p>
+      </div>
+      <div class="eq" role="row">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path class="estela" d="M6 60C8 44 14 34 24 28"/><g transform="rotate(-24 40 22)"><ellipse class="oro" cx="40" cy="22" rx="21" ry="9.5"/><ellipse class="plata" cx="40" cy="22" rx="13" ry="5.5"/></g><path class="giro" d="M52 4c5 2 8 6 9 11M24 41c-4-2-6-5-7-9"/></svg>
+        <p role="cell"><b>Una tirada</b></p>
+        <span class="flecha" aria-hidden="true">→</span>
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path class="trazo" d="M3 36H10L14 20L19 46L24 26L29 40L34 14L39 48L44 30L49 38L54 33H61"/></svg>
+        <p role="cell"><b>Una traza</b><span>la corriente mientras cifra un mensaje nuevo</span></p>
+      </div>
+      <div class="eq" role="row">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><rect class="hueco" x="21" y="4" width="22" height="56" rx="11"/><rect class="lleno" x="21" y="32" width="22" height="28" rx="11"/><path class="media" d="M6 32H58"/></svg>
+        <p role="cell"><b>El % de caras</b><span>50 % si es normal</span></p>
+        <span class="flecha" aria-hidden="true">→</span>
+        <svg viewBox="0 0 64 64" aria-hidden="true"><g class="pg"><circle cx="9" cy="22" r="3.5"/><circle cx="15" cy="44" r="3.5"/><circle cx="22" cy="30" r="3.5"/><circle cx="28" cy="48" r="3.5"/><circle cx="33" cy="17" r="3.5"/><circle cx="40" cy="38" r="3.5"/><circle cx="46" cy="24" r="3.5"/><circle cx="51" cy="46" r="3.5"/><circle cx="57" cy="30" r="3.5"/></g><path class="gris" d="M4 33H60"/></svg>
+        <p role="cell"><b>El parecido con el consumo</b><span>de 0 a 1; cerca de 0 si es falso</span></p>
+      </div>
+      <div class="eq" role="row">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><rect class="hueco" x="21" y="4" width="22" height="56" rx="11"/><rect class="verde" x="21" y="26" width="22" height="34" rx="11"/><path class="media" d="M6 32H58"/></svg>
+        <p role="cell"><b>La trampa</b><span>sale cara el 60 %</span></p>
+        <span class="flecha" aria-hidden="true">→</span>
+        <svg viewBox="0 0 64 64" aria-hidden="true"><g class="pa"><circle cx="9" cy="50" r="3.5"/><circle cx="15" cy="42" r="3.5"/><circle cx="21" cy="46" r="3.5"/><circle cx="27" cy="34" r="3.5"/><circle cx="33" cy="38" r="3.5"/><circle cx="39" cy="26" r="3.5"/><circle cx="45" cy="30" r="3.5"/><circle cx="51" cy="18" r="3.5"/><circle cx="57" cy="14" r="3.5"/></g><path class="azul" d="M4 54L60 10"/></svg>
+        <p role="cell"><b>La fuga</b><span>el consumo se parece a lo que predice la clave correcta</span></p>
+      </div>
+      <div class="eq" role="row">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path class="banda" d="M4 6L60 24V40L4 58Z"/><path class="borde" d="M4 6L60 24M4 58L60 40"/><path class="media" d="M4 32H60"/></svg>
+        <p role="cell"><b>Lo que puede hacer el azar</b><span>se estrecha con más tiradas</span></p>
+        <span class="flecha" aria-hidden="true">→</span>
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path class="eje" d="M6 6V58H60"/><path class="gris" d="M10 12C18 34 30 44 58 50"/></svg>
+        <p role="cell"><b>El azar de los 255 falsos</b><span>baja con más trazas</span></p>
+      </div>
+      <div class="eq" role="row">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><rect class="banda" x="2" y="25" width="60" height="14"/><rect class="lleno" x="7" y="30" width="12" height="30" rx="6"/><rect class="verde" x="26" y="9" width="12" height="51" rx="6"/><rect class="lleno" x="45" y="33" width="12" height="27" rx="6"/><path class="borde" d="M2 25H62M2 39H62"/></svg>
+        <p role="cell"><b>La trucada se sale</b></p>
+        <span class="flecha" aria-hidden="true">→</span>
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path class="eje" d="M6 6V58H60"/><path class="gris" d="M10 12C18 34 30 44 58 50"/><path class="azul" d="M10 14C16 24 26 26 58 24"/></svg>
+        <p role="cell"><b>El correcto se sale</b><span>ya tenemos ese byte</span></p>
+      </div>
+    </div>
+    <p class="remate">Con las mismas trazas se juegan 16 partidas a la vez: una por cada byte de vuestra clave.</p>
+    <aside class="notas" data-quien="Alberto" data-tiempo="50 s">
+      <ul>
+        <li>«Lo que habéis jugado es el ataque.» Cada moneda es un candidato: en el chip hay 256 por cada byte de la clave. Cada tirada es una traza: la corriente medida mientras el chip cifra un mensaje nuevo, no una ronda ni un ciclo. Medimos el principio del cifrado, que es donde está la fuga.</li>
+        <li>El % de caras es el parecido, que va de 0 a 1: no es un porcentaje. La moneda normal se queda en el 50 %, y un candidato falso, cerca de 0: solo azar. La trampa del 60 % es la fuga: el consumo se parece a lo que predice la clave correcta.</li>
+        <li>La franja azul del juego es el azar de los 255 falsos: con más trazas baja, como la franja se estrechaba con más tiradas. Cuando el correcto se sale, tenemos ese byte.</li>
+        <li>Con las mismas trazas se juegan 16 partidas a la vez, una por byte de la clave: el de cada uno de vosotros (o cada letra de la palabra, si fue sin móviles). Lo que el juego no tiene es el «cuándo»: en el chip, además, hay que mirar en el instante justo, el de la ronda 1.</li>
+        <li>Ojo: una tirada y una traza no valen lo mismo. Cuántas trazas hacen falta depende de cuánto se delate el chip, y eso lo vamos a medir. «Ya habéis jugado con las monedas. ¿Qué apostaríais ahora por el chip?»</li>
       </ul>
     </aside>
   </section>
 
   <!-- 11 · Apuesta -->
-  <section class="diapo apuesta" id="apuesta" data-titulo="¿Cuántas trazas harán falta?" data-seccion="En la placa">
+  <section class="diapo apuesta" id="apuesta" data-titulo="¿Cuántas trazas harán falta?" data-seccion="La demo">
     <div class="cuerpo">
       <div class="cabecera">
         <h2 class="titulo">¿Cuántas trazas harán falta?</h2>
@@ -425,7 +427,7 @@
   </section>
 
   <!-- 12 · Demo en directo -->
-  <section class="diapo completa" id="demo" data-titulo="En directo" data-seccion="En la placa">
+  <section class="diapo completa" id="demo" data-titulo="En directo" data-seccion="La demo">
     <h2 class="titulo">En directo</h2>
     <div class="escena demo" data-modulo="js/demo.js"></div>
     <aside class="notas" data-quien="Alberto" data-tiempo="2 min 30 s">
@@ -440,7 +442,7 @@
   </section>
 
   <!-- 13 · Por dentro -->
-  <section class="diapo por-dentro" id="por-dentro" data-titulo="Qué acaba de pasar" data-seccion="En la placa" data-pasos="3">
+  <section class="diapo por-dentro" id="por-dentro" data-titulo="Qué acaba de pasar" data-seccion="La demo" data-pasos="3">
     <h2 class="titulo">Qué acaba de pasar</h2>
     <div class="cuerpo">
       <!-- Vídeo V3 (cine/GUION.md §4): cada fotograma es un N real; si no carga, la escena 3D con los mismos pasos. -->
@@ -485,7 +487,7 @@
   </section>
 
   <!-- 14 · Resultados -->
-  <section class="diapo resultados" id="resultados" data-titulo="Resultados" data-seccion="En la placa" data-pasos="1">
+  <section class="diapo resultados" id="resultados" data-titulo="Resultados" data-seccion="La demo" data-pasos="1">
     <h2 class="titulo">¿Cuántas trazas hicieron falta?</h2>
     <div class="cuerpo">
       <div class="escena kpis" data-modulo="js/figuras/kpi.js">

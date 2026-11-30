@@ -1,7 +1,6 @@
 # Narrativa de la presentación
 
-Guion del equipo para la rama `presentacion` (2026-11-23), revisado el 2026-11-24 con la rúbrica de
-la exposición ([`docs/enunciado.md`](../docs/enunciado.md)): la clave la pone el público con el móvil,
+Guion del equipo con el orden aprobado el 2026-11-30. Sigue la [rúbrica de la exposición](../docs/enunciado.md): la clave la pone el público con el móvil,
 hay un mapa conceptual y se ve siempre en qué parte estamos. Aquí va el hilo, el orden con tiempos, el
 vocabulario común, los momentos de participación y la prueba de comprensión. Lo que se dice en cada
 diapositiva está en sus notas del ponente (`aside.notas` de [`index.html`](index.html), tecla **N**), y
@@ -30,23 +29,22 @@ moneda trucada destaca tras muchas tiradas.
 
 | En el juego | En el ataque | Dónde se ve |
 |---|---|---|
-| Diez monedas, una trucada | 256 candidatos por byte de la clave, uno correcto; y 16 bytes a la vez con las mismas trazas | 2, 9 y 13 |
-| Una tirada | Una traza: la corriente mientras el chip cifra un mensaje nuevo (**no** una ronda ni un ciclo). Se mide el principio del cifrado, donde está la fuga | 2, 7, 9 y 10 |
-| El % de caras; 50 % si la moneda es normal | El parecido entre lo que predice un candidato y el consumo, de 0 a 1 (no es un porcentaje); cerca de 0 si es falso | 8, 9 y 13 |
-| La trampa: sale cara el 60 % | La fuga: el consumo se parece a lo que predice la clave correcta | 5, 8 y 9 |
-| Lo que puede hacer el azar (la franja azul), que se estrecha con más tiradas | El azar de los 255 falsos (el plano de la montaña, la línea gris de la demo), que baja con más trazas | 9, 12 y 13 |
-| La trucada se sale de la franja | El correcto se sale del azar: su cresta en la montaña | 9, 12 y 13 |
+| Diez monedas, una trucada | 256 candidatos por byte de la clave, uno correcto; y 16 bytes a la vez con las mismas trazas | 2, 10 y 13 |
+| Una tirada | Una traza: la corriente mientras el chip cifra un mensaje nuevo (**no** una ronda ni un ciclo). Se mide el principio del cifrado, donde está la fuga | 2, 5, 6 y 10 |
+| El % de caras; 50 % si la moneda es normal | El parecido entre lo que predice un candidato y el consumo, de 0 a 1 (no es un porcentaje); cerca de 0 si es falso | 9, 10 y 13 |
+| La trampa: sale cara el 60 % | La fuga: el consumo se parece a lo que predice la clave correcta | 8, 9 y 10 |
+| Lo que puede hacer el azar (la franja azul), que se estrecha con más tiradas | El azar de los 255 falsos (el plano de la montaña, la línea gris de la demo), que baja con más trazas | 10, 12 y 13 |
+| La trucada se sale de la franja | El correcto se sale del azar: su cresta en la montaña | 10, 12 y 13 |
 | La trampa solo actúa en una de cada 16 tiradas, sin saber en cuáles | Barajar el orden en que pasan los 16 bytes por la S-box | 16 |
 | No saber cuándo mirar | Esperas al azar (retardos aleatorios) | 16 |
 | Darle la vuelta a la moneda sin avisar | Enmascarar (no medido) | 15 |
-| (El juego no tiene «cuándo») | El instante en que mirar: la ronda 1, y la segunda cresta, cuando las mezclas siguientes vuelven a cargar el byte | 7, 9, 13 y 16 |
+| (El juego no tiene «cuándo») | El instante en que mirar: la ronda 1, y la segunda cresta, cuando las mezclas siguientes vuelven a cargar el byte | 6, 10, 13 y 16 |
 
-### Por qué el puente va antes de la demo
+### Del montaje a la apuesta
 
-La diapositiva «En el juego → en el ataque» (9) cierra la parte 2, después de ver la fuga y cómo se
-nota el candidato correcto, y antes del montaje y la demo. Así la sala ve la demo y la montaña
-sabiendo ya que cada traza es una tirada y que se busca el candidato que se sale del azar. Puesta
-después, la demo, que es el momento de más atención, pasaría sin que nadie supiera qué mirar.
+Brian enseña la placa y la traza que se midió con ella. Al reconocer las rondas en la señal, la
+clase ya tiene un motivo para mirar la primera y seguir un byte. Alberto retoma el ejemplo,
+muestra la comparación con las medidas y vuelve al juego de las monedas justo antes de la apuesta.
 
 ## 2. Orden, tiempos y qué se pulsa
 
@@ -56,12 +54,12 @@ después, la demo, que es el momento de más atención, pasaría sin que nadie s
 | 2 | `juego` | Una de estas monedas está trucada | «Tirar», «Seguir tirando» y «Parar», tocar la moneda que dice la sala y «Comprobar»; ↻ para otra partida | La sala dice la letra | Juan Diego | 2 min | 0:30 |
 | 3 | `pregunta` | ¿Un chip puede chivarse de su clave? | «Guardar en el chip» cuando se llenen las casillas (sin red: «Sin móviles: una palabra») | Pregunta abierta y la clave del público: cada móvil elige un byte | Juan Diego | 1 min 40 s | 2:30 |
 | 4 | `indice` | De la fuga a la clave | — | — | Juan Diego | 20 s | 4:10 |
-| 5 | `fuga` | El consumo depende de los datos | → 4 veces | «¿Qué gasta más, ceros o unos?» | Brian | 1 min 15 s | 4:30 |
-| 6 | `punto-de-ataque` | El punto débil: la primera ronda | → 1 vez | — | Brian | 50 s | 5:45 |
-| 7 | `spa` | Ver las rondas sin saber nada | → 3 veces | — | Brian | 50 s | 6:35 |
-| 8 | `dpa-cpa` | Así se nota el candidato correcto | → 1 vez | «¿Cambian las medidas?» | Brian | 1 min | 7:25 |
-| 9 | `puente` | En el juego → en el ataque | — | — | Brian | 50 s | 8:25 |
-| 10 | `montaje` | Lo que medimos | → 7 veces: la mesa de laboratorio en 3D (el chip solo, la mesa entera y la placa delante) y después el vídeo V2, con la mesa en un recuadro | «¿Con qué aparato la veríais?»; la placa de verdad, en la mano | Alberto | 1 min 40 s | 9:15 |
+| 5 | `montaje` | Lo que medimos | → 7 veces: la mesa de laboratorio en 3D (el chip solo, la mesa entera y la placa delante) y después el vídeo V2, con la mesa en un recuadro | «¿Con qué aparato la veríais?»; la placa de verdad, en la mano | Brian | 1 min 40 s | 4:30 |
+| 6 | `spa` | Ver las rondas sin saber nada | → 3 veces | — | Brian | 50 s | 6:10 |
+| 7 | `punto-de-ataque` | El punto débil: la primera ronda | → 1 vez | — | Brian | 50 s | 7:00 |
+| 8 | `fuga` | El consumo depende de los datos | → 4 veces | «¿Qué gasta más, ceros o unos?» | Brian | 1 min 15 s | 7:50 |
+| 9 | `dpa-cpa` | Así se nota el candidato correcto | → 1 vez | «¿Cambian las medidas?» | Alberto | 1 min | 9:05 |
+| 10 | `puente` | En el juego → en el ataque | — | — | Alberto | 50 s | 10:05 |
 | 11 | `apuesta` | ¿Cuántas trazas harán falta? | La opción más votada | Los móviles apuestan (o manos): ¿más o menos que vuestras tiradas? | Alberto | 40 s | 10:55 |
 | 12 | `demo` | En directo | «Capturar» | «Avisad del primer verde»; al acabar, los móviles en verde | Alberto | 2 min 30 s | 11:35 |
 | 13 | `por-dentro` | Qué acaba de pasar | → 3 veces (vídeo V3) | «¿Subirá la cresta?» | Alberto | 1 min 15 s | 14:05 |
@@ -73,8 +71,8 @@ después, la demo, que es el momento de más atención, pasaría sin que nadie s
 | 19 a 24 | `anexo-*` | Hamming, captura, enmascaramiento, dispositivo real, AES por hardware y qué es el «parecido» | — | — | quien responda | solo si preguntan | — |
 
 Son 17 min 5 s más 2 min 30 s de demo (19 min 35 s), para un hueco de unos 25 min por grupo contando
-las preguntas (tres grupos en hora y media). Juan Diego habla 4 min 30 s, Brian 4 min 45 s, Alberto
-6 min 5 s con la demo y Roberto 4 min 15 s más las preguntas.
+las preguntas (tres grupos en hora y media). Juan Diego habla 4 min 30 s, Brian 4 min 35 s, Alberto
+6 min 15 s con la demo y Roberto 4 min 15 s más las preguntas.
 
 **Si hay que recortar** (algo más de un minuto), por este orden:
 
@@ -92,10 +90,10 @@ Los cuatro dicen lo mismo con las mismas palabras, que son las de la pantalla.
 
 | Técnico | En pantalla y en voz alta |
 |---|---|
-| texto claro | mensaje («el texto claro» solo la primera vez, en la 5) |
-| traza | traza: la corriente del chip durante un cifrado; en el juego, una tirada (se define en la 7) |
+| texto claro | mensaje («el texto claro» solo la primera vez, en la 8) |
+| traza | traza: la corriente del chip durante un cifrado; en el juego, una tirada (se define en la 5) |
 | candidato k | candidato: cada uno de los 256 valores posibles de un byte de la clave |
-| peso de Hamming | número de unos (el nombre técnico, una vez en voz alta en la 5) |
+| peso de Hamming | número de unos (el nombre técnico, una vez en voz alta en la 8) |
 | correlación, \|ρ\| | parecido: 0 es nada y 1, idéntico (correlación solo en los anexos 19 y 24) |
 | ruido, mejor falso, 4/√N | lo que puede hacer el azar; su techo es «el falso con más suerte» |
 | rango | puesto (1.º gana) |
@@ -104,9 +102,9 @@ Los cuatro dicen lo mismo con las mismas palabras, que son las de la pantalla.
 | disparo (trigger) | señal de inicio |
 | shunt | resistencia (shunt) |
 | ADC | medidor (ADC) |
-| ADC y capturador juntos | lo que en una mesa de laboratorio haría un osciloscopio (se dice en la 10) |
+| ADC y capturador juntos | lo que en una mesa de laboratorio haría un osciloscopio (se dice en la 5) |
 | retardos aleatorios | esperas al azar |
-| SPA, DPA y CPA | se nombran una vez, en la 7 y en la 8 |
+| SPA, DPA y CPA | se nombran una vez, en la 6 y en la 9 |
 
 No se dice:
 
@@ -143,9 +141,9 @@ y se saltan si va justo de tiempo.
 | El juego de las monedas | 2 | Se tira hasta que alguien dice la letra con seguridad; se toca esa moneda y «Comprobar» | «¡Acertado con N tiradas!», «Acertado, pero con suerte» (la barra aún estaba dentro de la franja) o «No era esa» y otra partida. La N vuelve en la 14 |
 | Pregunta abierta | 3 | «¿Un chip puede chivarse de su clave?» y 5 s de silencio; dos respuestas sin corregir | En la 17: «Sí, con unas cien trazas» |
 | La clave del público | 3 → 12 | Un QR: cada móvil recibe uno de los 16 bytes de la clave y elige su valor. En pantalla solo se ve cuántos han elegido. Al guardar, el azar pone los que falten | En la 12, cada byte que sale pone verde el móvil de su dueño: «¿quién lo tiene en verde?». Sin red, la palabra de la clase, dictada y guardada sin leerla |
-| ¿Ceros o unos? | 5, antes del paso 3 | Pregunta rápida | En el paso 3: más unos, más corriente |
-| ¿Cambian las medidas? | 8, paso 0 | Pregunta rápida | En el paso 1: no, solo se recolocan |
-| ¿Con qué aparato? | 10, paso 0 | Con el chip solo en pantalla: «¿Con qué aparato veríais su corriente?» (la pregunta está escrita) | En el paso 1: la mesa de laboratorio entera, con el osciloscopio y una traza nuestra en su pantalla. En el paso 2, «todo eso, en esta placa», y se enseña la placa de verdad |
+| ¿Con qué aparato? | 5, paso 0 | Con el chip solo en pantalla: «¿Con qué aparato veríais su corriente?» (la pregunta está escrita) | En el paso 1: la mesa de laboratorio entera, con el osciloscopio y una traza nuestra en su pantalla. En el paso 2, «todo eso, en esta placa», y se enseña la placa de verdad |
+| ¿Ceros o unos? | 8, antes del paso 3 | Pregunta rápida | En el paso 3: más unos, más corriente |
+| ¿Cambian las medidas? | 9, paso 0 | Pregunta rápida | En el paso 1: no, solo se recolocan |
 | La apuesta de trazas | 11 | «¿Más o menos que vuestras tiradas?»: los móviles votan (o manos) y se pulsa la más votada | En la 14, paso 1: «unas 100» y, debajo, las tiradas de la clase |
 | El primer verde | 12 | «Avisad cuando veáis el primer byte en verde» | En la propia demo |
 | ¿Sube la cresta? | 13, antes del paso 3 | Predicción a mano alzada | En el paso 3: no sube, baja el azar |
@@ -176,10 +174,10 @@ Para quien haga de público en un ensayo:
 
 | Nº | Pregunta | Dónde se aprende |
 |---|---|---|
-| 1 | ¿Por qué el consumo del chip puede delatar la clave? | 5 |
-| 2 | ¿Por qué el ataque va byte a byte? | 6 |
-| 3 | En la analogía, ¿qué es cada moneda, cada tirada y la trampa? | 2 y 9 |
-| 4 | ¿Por qué no basta con una traza, ni con diez? | 2, 9 y 13 |
+| 1 | ¿Por qué el consumo del chip puede delatar la clave? | 8 |
+| 2 | ¿Por qué el ataque va byte a byte? | 7 |
+| 3 | En la analogía, ¿qué es cada moneda, cada tirada y la trampa? | 2 y 10 |
+| 4 | ¿Por qué no basta con una traza, ni con diez? | 2, 10 y 13 |
 | 5 | En la montaña, ¿qué es la altura y qué es el plano? ¿Qué cambia al meter más trazas? | 13 |
 | 6 | ¿Cuántas trazas hicieron falta en nuestra placa y cuánto se tarda en capturarlas? | 14 |
 | 7 | Con monedas, ¿por qué frenan el ataque barajar y las esperas al azar? ¿Por qué barajar solo multiplicó las trazas por 3,6? | 13, 15 y 16 |

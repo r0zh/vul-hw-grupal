@@ -41,10 +41,13 @@ test('data-pasos cubre todos los data-paso y data-solo', () => {
 });
 
 test('el orden de las diapositivas es el del guion (NARRATIVA.md)', () => {
-  // El juego de las monedas va justo tras la portada; el puente juego → ataque, antes del montaje y de la demo.
-  const order = ['portada', 'juego', 'pregunta', 'indice', 'fuga', 'punto-de-ataque', 'spa', 'dpa-cpa', 'puente',
-    'montaje', 'apuesta', 'demo', 'por-dentro', 'resultados', 'mapa', 'contramedidas', 'conclusiones', 'preguntas'];
+  // El juego de las monedas va justo tras la portada; el puente juego → ataque, justo antes de la apuesta.
+  const order = ['portada', 'juego', 'pregunta', 'indice', 'montaje', 'spa', 'punto-de-ataque', 'fuga',
+    'dpa-cpa', 'puente', 'apuesta', 'demo', 'por-dentro', 'resultados', 'mapa', 'contramedidas', 'conclusiones', 'preguntas'];
   assert.deepEqual(slides.slice(0, order.length).map((s) => s.attrs.id), order);
+  const script = readFileSync(new URL('../NARRATIVA.md', import.meta.url), 'utf8');
+  const schedule = [...script.matchAll(/^\| \d+ \| `([\w-]+)` \|/gm)].map((row) => row[1]);
+  assert.deepEqual(schedule, order, 'el guion de los ponentes sigue un orden distinto');
   for (const s of slides.slice(order.length)) assert.equal(s.attrs['data-seccion'], 'Anexos', `${s.attrs.id} va tras las preguntas`);
   assert.equal(slides.at(-1).attrs.id, 'anexo-cuentas', 'la fórmula del CPA va en el último anexo');
   const juego = slides[1].body;
@@ -115,7 +118,7 @@ test('hay un mapa conceptual y las fuentes principales salen en pantalla', () =>
     assert.ok(map.includes(concept), `en el mapa falta «${concept}»`);
   }
   assert.equal((map.match(/medido en nuestra placa/g) ?? []).length, 1, 'en el mapa, solo una defensa está medida');
-  const before = slides.slice(0, slides.findIndex((s) => s.attrs.id === 'fuga')).map((s) => withoutNotes(s.body)).join(' ');
+  const before = slides.slice(0, slides.findIndex((s) => s.attrs.id === 'montaje')).map((s) => withoutNotes(s.body)).join(' ');
   assert.match(before, /Mishra y S\. K\. Sahay/, 'el artículo base se cita antes de empezar el desarrollo');
   const cpa = withoutNotes(slides.find((s) => s.attrs.id === 'dpa-cpa').body);
   assert.match(cpa, /Brier, Clavier y Olivier, 2004/);
