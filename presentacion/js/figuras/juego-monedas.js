@@ -166,7 +166,10 @@ export function mount(container, options = {}) {
   function onCount(count) {
     if (auto && count === n) timer = setTimeout(batch, motion.matches ? 700 : 250);
   }
+  // Parar corta también la tanda que está en el aire (hasta 1000 tiradas): sin esto, el contador
+  // seguía subiendo un par de segundos después de pulsar.
   function halt() {
+    if (auto) n = scene.hold();
     auto = false;
     clearTimeout(timer);
     paint();

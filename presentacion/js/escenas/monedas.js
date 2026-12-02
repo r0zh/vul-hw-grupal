@@ -3,7 +3,7 @@
 // (± 1,5/√N, tres desviaciones típicas). Con pocas tiradas la franja lo cubre todo; con 1000 se
 // estrecha y solo la trucada (60 % de caras) se queda fuera, y su barra se vuelve azul.
 //
-// mount(container, options) → { steps: 6, start, stop, step, toss, reset, reveal, pick, onPick, dispose }
+// mount(container, options) → { steps: 6, start, stop, step, toss, hold, reset, reveal, pick, onPick, dispose }
 //   pasos: N = 0, 1, 10, 100 y 1000, y el 5 revela (verde, anillo y «trucada: sale cara el 60 %»).
 //   options.trucada  índice 0–9 de la trucada (6, la G); options.semilla  semilla del sorteo (2026).
 //   options.static   dibuja una vez el paso options.step (o el 5); options.onCount(n)  N mostrada.
@@ -11,7 +11,8 @@
 //   pick(i | null) cambia el voto; onPick(fn) avisa de un toque (en la moneda o en su letra) y
 //   devuelve cómo cancelar la escucha. Mientras alguien escucha, el puntero es una mano sobre ellas.
 //   toss(n) tira n veces más y devuelve la N total; reset({ trucada, semilla }) empieza otra partida;
-//   reveal() revela. countHeads(seed, rigged, n) da las caras de cada moneda en sus n tiradas.
+//   hold() para la tanda en vuelo en la N que se ve y la devuelve; reveal() revela.
+//   countHeads(seed, rigged, n) da las caras de cada moneda en sus n tiradas.
 //
 // Cada moneda tiene su propio generador, así que el resultado con N tiradas no depende de cómo se
 // agrupen las tandas. Con la semilla 2026 y la G trucada: con 10 tiradas H lleva 7 caras y G, 6;
@@ -1100,6 +1101,12 @@ export function mount(container, options = {}) {
     if (!disposed && n > 0) moveTo(target + n, batch?.revealAfter ?? revealTarget);
     return target;
   }
+  // Corta la tanda en vuelo en la N que ya se ve: las monedas aterrizan ahí y no se cuentan más.
+  function hold() {
+    if (!disposed && batch && !batch.back && count >= 0 && count < target)
+      moveTo(count, batch.revealAfter ?? revealTarget);
+    return target;
+  }
   function reveal() {
     if (disposed) return;
     if (batch) batch.revealAfter = true;
@@ -1211,5 +1218,5 @@ export function mount(container, options = {}) {
       else container.setAttribute(name, value);
     }
   }
-  return { steps: TOTALS.length, start, stop, step, toss, reset, reveal, pick, onPick, dispose };
+  return { steps: TOTALS.length, start, stop, step, toss, hold, reset, reveal, pick, onPick, dispose };
 }
