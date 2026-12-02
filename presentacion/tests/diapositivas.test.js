@@ -41,8 +41,9 @@ test('data-pasos cubre todos los data-paso y data-solo', () => {
 });
 
 test('el orden de las diapositivas es el del guion (NARRATIVA.md)', () => {
-  // El juego de las monedas va justo tras la portada; el puente juego → ataque, antes de elegir la clave y votar.
-  const order = ['portada', 'juego', 'indice', 'montaje', 'spa', 'punto-de-ataque', 'fuga',
+  // El juego de las monedas va justo tras la portada, y sus 256 monedas, detrás; el puente juego → ataque, antes de
+  // elegir la clave y votar.
+  const order = ['portada', 'juego', 'candidatos', 'indice', 'montaje', 'spa', 'punto-de-ataque', 'fuga',
     'dpa-cpa', 'puente', 'pregunta', 'apuesta', 'demo', 'por-dentro', 'resultados', 'mapa', 'contramedidas', 'conclusiones', 'preguntas'];
   assert.deepEqual(slides.slice(0, order.length).map((s) => s.attrs.id), order);
   const script = readFileSync(new URL('../NARRATIVA.md', import.meta.url), 'utf8');
@@ -98,6 +99,27 @@ test('los módulos son rutas relativas a presentacion/ y las escenas 3D llevan p
   for (const [, src] of html.matchAll(/<img class="poster" src="([^"]+)"/g)) assert.ok(exists(src), `no existe el póster ${src}`);
 });
 
+test('las 256 monedas son un adelanto: un candidato por moneda, 16 partidas y nada de la equivalencia entera', () => {
+  const at = slides.findIndex((s) => s.attrs.id === 'candidatos');
+  assert.equal(slides[at - 1]?.attrs.id, 'juego', 'las 256 monedas van justo después del juego');
+  const slide = slides[at], body = withoutNotes(slide.body), screen = text(body);
+  const scene = readFileSync(new URL('../js/escenas/candidatos.js', import.meta.url), 'utf8');
+  assert.match(body, /<div class="escena candidatos" data-modulo="js\/escenas\/candidatos\.js"[^>]*data-3d/);
+  assert.equal(Number(slide.attrs['data-pasos']), Number(scene.match(/^const STEPS = (\d+);/m)[1]) - 1,
+    'data-pasos no es el número de pasos de js/escenas/candidatos.js');
+  // La frase de las 16 partidas es la misma en la diapositiva y en la escena (la escena la usa sin la diapositiva).
+  const sentence = body.match(/<template data-etiqueta="partidas">([^<]+)<\/template>/)?.[1];
+  assert.ok(sentence && scene.includes(`partidas: '${sentence}'`), 'la frase de las 16 partidas no es la de la escena');
+  // «Candidato» una vez como mucho; qué son la tirada, la trampa y la franja se cuenta en el puente.
+  assert.ok((screen.match(/candidat/gi) ?? []).length <= 1, '«candidato» sale más de una vez');
+  assert.doesNotMatch(screen, /tirada|trampa|franja|traza|azar/i, 'la equivalencia entera es la del puente');
+  // 16 partidas de 256, no 256 elevado a 16.
+  assert.doesNotMatch(body, /elevad|<sup>|\^|256\s*×|×\s*256/, 'los candidatos no se multiplican');
+  const notes = slide.body.match(/<aside class="notas"([^>]*)>([\s\S]*?)<\/aside>/);
+  assert.match(notes[1], /data-quien="Juan Diego"/);
+  assert.match(notes[2], /esquema/, 'las notas tienen que decir que es un esquema y no una medida');
+});
+
 // ── Lo que pide la rúbrica de la exposición (docs/enunciado.md) ──
 
 test('las partes del índice son las de la tira de abajo, y solo las diapositivas de antes del índice quedan sin parte', () => {
@@ -131,7 +153,7 @@ test('la página del móvil (sala.html) no carga nada de fuera y ofrece las apue
   assert.doesNotMatch(page, /<link\b|<script\b[^>]*\bsrc=|@import|url\(/, 'todo va dentro de la página');
   const phone = [...page.matchAll(/data-apuesta="(\d+)"/g)].map((m) => m[1]);
   const slide = [...slides.find((s) => s.attrs.id === 'apuesta').body.matchAll(/data-valor="(\d+)"/g)].map((m) => m[1]);
-  assert.deepEqual(phone, slide, 'el móvil y la diapositiva 11 no ofrecen las mismas apuestas');
+  assert.deepEqual(phone, slide, 'el móvil y la diapositiva 12 no ofrecen las mismas apuestas');
   const server = readFileSync(new URL('../../captura/sala.py', import.meta.url), 'utf8').match(/^BETS = \(([^)]*)\)/m)[1];
   assert.deepEqual(server.split(',').map((x) => x.trim().replaceAll('_', '')), slide, 'captura/sala.py no acepta las mismas apuestas');
   for (const view of ['conectando', 'elige', 'guardado', 'testigo', 'cerrada', 'fuera', 'leido']) {
@@ -273,7 +295,7 @@ test('en el mapa, cada eslabón tiene su defensa y los textos van en los píxele
   assert.match(css, new RegExp(`\\.eslabon \\{[^}]*var\\(--k\\) \\* ${gap}px`));
   assert.match(css, /\.mapa-lienzo > \.escena, \.mapa-svg \{[^}]*width: 1920px; height: 440px;/);
   assert.match(body, /<svg class="aes mapa-svg" viewBox="0 0 1920 440"/);
-  // Los bytes de las miniaturas son los de la diapositiva 7.
+  // Los bytes de las miniaturas son los de la diapositiva 8.
   const [, message, key] = scene.match(/^const MESSAGE = (0x\w\w), KEY = (0x\w\w),/m);
   const example = readFile('js/escenas/byte.js');
   assert.ok(example.includes(`const KEY = ${key};`) && example.includes(`const SEQUENCE = [${message},`));
@@ -297,9 +319,9 @@ test('las conclusiones responden a la pregunta del principio y dan lo fuerte y l
   assert.match(block, /data-modulo="js\/escenas\/caja\.js"[^>]*data-3d/);
   assert.equal(steps, sceneSteps - 1, 'data-pasos no es el número de pasos de js/escenas/caja.js');
   assert.deepEqual(labels, known, 'los rótulos de la diapositiva no son los de la escena');
-  // La pregunta con la que se cierra el juego (2) es la del subtítulo.
-  const question = slides.find((s) => s.attrs.id === 'juego').body.match(/«(¿Podríamos descubrir[^»]+)»/)?.[1];
-  assert.ok(question, 'el juego ya no acaba con la pregunta');
+  // La pregunta del principio, la que cierra las 256 monedas (3) justo antes del índice, es la del subtítulo.
+  const question = slides.find((s) => s.attrs.id === 'candidatos').body.match(/«(¿Podríamos descubrir[^»]+)»/)?.[1];
+  assert.ok(question, 'las 256 monedas ya no acaban con la pregunta');
   assert.ok(text(body.match(/<p class="lede">([\s\S]*?)<\/p>/)[1]).startsWith(question), 'el subtítulo no es la pregunta del principio');
   // Una frase por paso, y tres puntos de cada. Lo de las claves compartidas y lo del acceso físico llevan su fuente.
   for (let k = 0; k <= steps; k++) assert.match(body, new RegExp(`<p(?: class="arriba")? data-solo="${k}">`), `falta la frase del paso ${k}`);

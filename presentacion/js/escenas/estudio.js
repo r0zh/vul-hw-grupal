@@ -1,4 +1,4 @@
-// Estudio de las escenas 3D del cierre (diapositivas 14 a 17): el renderizador, la luz, el suelo con su sombra, la
+// Estudio de las escenas 3D del cierre (diapositivas 15 a 18): el renderizador, la luz, el suelo con su sombra, la
 // cámara, los rótulos en HTML y el ciclo de vida que pide js/deck.js. Cada escena pone lo suyo: qué se ve y adónde
 // tiene que llegar en cada paso.
 //

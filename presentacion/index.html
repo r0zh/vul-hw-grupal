@@ -44,8 +44,8 @@
       <ul>
         <li>Saludo y equipo. Frase de entrada: «Vamos a sacar la clave de un cifrado midiendo cuánta corriente gasta el chip, sin leer su memoria y sin romper AES. Pero antes, un juego.»</li>
         <li>La placa gira sola: es el modelo 3D en tiempo real. Decir «la placa es nuestro modelo 3D: la podemos girar y ver por debajo» y arrastrarla: se le da la vuelta en cualquier dirección, también por debajo para enseñar la cara de abajo, y con la rueda se acerca.</li>
-        <li>Reparto: Juan Diego, 1 a 4 con el juego, el índice y el montaje (4 min 50 s); Brian, 5 a 9 (4 min 45 s); Alberto, 10 a 12 con la sala y la demo (4 min 30 s); Roberto, 13 a 17 (5 min 30 s). Las preguntas, cada uno las de su parte.</li>
-        <li>Unos 19 min y medio con la demo, para un hueco de 25 con las preguntas. Si hay que recortar: el juego en una sola partida, el SPA en dos pasos y, del montaje, el vídeo con una frase por paso.</li>
+        <li>Reparto: Juan Diego, 1 a 5 con el juego, las 256 monedas, el índice y el montaje (5 min 5 s); Brian, 6 a 10 (4 min 45 s); Alberto, 11 a 13 con la sala y la demo (4 min 30 s); Roberto, 14 a 18 (5 min 30 s). Las preguntas, cada uno las de su parte.</li>
+        <li>Unos 19 min 50 s con la demo, para un hueco de 25 con las preguntas. Si hay que recortar: el juego en una sola partida, el SPA en dos pasos y, del montaje, el vídeo con una frase por paso.</li>
       </ul>
     </aside>
   </section>
@@ -56,19 +56,38 @@
     <div class="escena juego" data-modulo="js/figuras/juego-monedas.js" data-3d>
       <img class="poster" src="img/escenas/monedas-paso0.png" alt="">
     </div>
-    <aside class="notas" data-quien="Juan Diego" data-tiempo="2 min 20 s">
+    <aside class="notas" data-quien="Juan Diego" data-tiempo="2 min 5 s">
       <ul>
         <li>«Empezamos con un juego. Una de estas diez monedas está trucada: sale cara el 60 % de las veces y las otras, el 50 %. Ni nosotros sabemos cuál, la sortea el ordenador. Vamos a tirar hasta que alguien sepa decir con seguridad cuál es.»</li>
         <li>Pulsar «Tirar» una vez: «Con una tirada cada moneda está en 0 % o en 100 % de caras: cualquiera parece trucada. La franja azul es lo que puede hacer el azar.»</li>
         <li>Pulsar «Seguir tirando» y preguntar cada pocas tandas: «¿Alguien lo sabe ya? Decid una letra.» Si la dicen pronto: «¿Con seguridad? Mientras su barra siga dentro de la franja, no». Si insisten, «Parar», tocar esa moneda y «Comprobar»: si acierta, el juego dice «Acertado, pero con suerte»; si falla, «No era esa», y la ↻ de arriba a la derecha empieza otra partida.</li>
         <li>Cuando una barra se salga de la franja y se quede fuera: «Parar», tocar la moneda y «Comprobar». Leer en voz alta «¡Acertado con N tiradas!»: ese N vuelve en los resultados. Si una moneda normal se asoma un momento fuera, seguid tirando: la suerte la devuelve dentro y la trucada se queda fuera.</li>
         <li>La idea que tiene que quedar: con pocas tiradas la suerte tapa la trampa; con muchas la franja se estrecha y la trucada se sale. No se ha vuelto más tramposa: la suerte ya no la tapa. Las tiradas son simuladas.</li>
-        <li>Señalar la moneda. «¿Podríamos descubrir la clave de un chip mirando cuánta corriente consume?» Esperar cinco segundos y escuchar una o dos respuestas antes de pasar al índice.</li>
+        <li>Señalar las monedas y pasar: «¿Y qué tienen que ver estas monedas con un chip?»</li>
       </ul>
     </aside>
   </section>
 
-  <!-- 3 · Índice -->
+  <!-- 3 · De 10 monedas a 256 (js/escenas/candidatos.js): un adelanto. Las monedas son los 256 valores posibles de un byte de la clave; la equivalencia entera (tirada, trampa, franja) es la del puente, la 10. -->
+  <section class="diapo completa cuadricula" id="candidatos" data-titulo="De 10 monedas a 256" data-seccion="" data-pasos="2">
+    <h2 class="titulo">De 10 monedas a 256</h2>
+    <p class="lede" data-paso="1">Cada moneda, un candidato: un valor posible de un byte de la clave. Una es la buena; no sabemos cuál.</p>
+    <div class="escena candidatos" data-modulo="js/escenas/candidatos.js" data-opciones='{"desde":"#juego .escena"}' data-3d>
+      <img class="poster" src="img/escenas/candidatos-paso2.png" alt="">
+      <template data-etiqueta="partidas">La clave tiene 16 bytes: 16 partidas como esta.</template>
+    </div>
+    <aside class="notas" data-quien="Juan Diego" data-tiempo="30 s">
+      <ul>
+        <li>Al entrar, las diez monedas del juego se reparten en 256: «Para sacar un byte de la clave de un chip no hay diez monedas: hay 256.»</li>
+        <li>→ Salen los valores, del 00 al FF: los números del 0 al 255 escritos como los escribe el ordenador, con dos cifras del 0 a la F. «Cada moneda es un valor posible de ese byte: un candidato. Una es la buena y no sabemos cuál, como no sabíamos cuál era la trucada.» Así, en la 11, la sala ya conoce el 00 a FF cuando elija su byte.</li>
+        <li>→ «La clave tiene 16 bytes: 16 partidas como esta.» No son 256 elevado a 16 combinaciones a la vez: cada byte se juega por su cuenta, y por qué se puede lo cuenta Brian en la 7. Qué es una tirada y qué es la trampa no se adelanta: es la 10.</li>
+        <li>Es un esquema, no una medida: las monedas no salen de ningún dato y ninguna está marcada como la buena.</li>
+        <li>Cierre: «¿Podríamos descubrir la clave de un chip mirando cuánta corriente consume?» Esperar cinco segundos y escuchar una o dos respuestas antes de pasar al índice.</li>
+      </ul>
+    </aside>
+  </section>
+
+  <!-- 4 · Índice -->
   <section class="diapo indice" id="indice" data-titulo="Índice" data-seccion="" data-partes>
     <div class="cabecera">
       <h2 class="titulo">De la fuga a la clave</h2>
@@ -92,7 +111,7 @@
     </aside>
   </section>
 
-  <!-- 4 · Montaje -->
+  <!-- 5 · Montaje -->
   <section class="diapo montaje" id="montaje" data-titulo="Lo que medimos" data-seccion="La medida" data-pasos="7">
     <div class="cabecera">
       <h2 class="titulo">Lo que medimos</h2>
@@ -148,7 +167,7 @@
     </aside>
   </section>
 
-  <!-- 5 · SPA -->
+  <!-- 6 · SPA -->
   <section class="diapo spa" id="spa" data-titulo="Ver las rondas sin saber nada" data-seccion="La medida" data-pasos="3">
     <h2 class="titulo">Ver las rondas sin saber nada</h2>
     <div class="escena escena-ancha" data-modulo="js/figuras/spa.js" data-3d>
@@ -171,7 +190,7 @@
     </aside>
   </section>
 
-  <!-- 6 · Punto de ataque (la fórmula está en el anexo «anexo-cuentas») -->
+  <!-- 7 · Punto de ataque (la fórmula está en el anexo «anexo-cuentas») -->
   <section class="diapo ataque" id="punto-de-ataque" data-titulo="El punto débil: la primera ronda" data-seccion="El ataque" data-pasos="1">
     <h2 class="titulo">El punto débil: la primera ronda</h2>
     <svg class="aes" viewBox="0 0 1680 290" role="img" aria-label="AES-128: el mensaje se mezcla por XOR con la clave y pasa por la S-box en la primera ronda; después vienen más mezclas y nueve rondas más, que dan el mensaje cifrado. Se ataca la salida de la S-box de la primera ronda.">
@@ -219,13 +238,13 @@
         <li>AES no se ataca entero. Al principio mezcla cada byte de la clave con un byte del mensaje, con la operación XOR, y lo pasa por la S-box: ahí miramos. El mensaje lo conocemos porque lo mandamos nosotros; después, las mezclas lo revuelven todo.</li>
         <li>Pulsar → cada byte de la clave tiene 256 valores posibles, los «candidatos», y se prueban por separado: 16 × 256 = 4096 pruebas en vez de 2<sup>128</sup> claves. Es como adivinar un PIN cifra a cifra en vez de entero.</li>
         <li>Cada candidato predice cuántos unos saldrán de la S-box con cada mensaje. Solo el correcto acierta: es la moneda trucada entre 256.</li>
-        <li>Si preguntan: se mira a la salida de la S-box y no justo tras el XOR porque ahí el candidato con todos los bits al revés predeciría lo contrario y empataría; la S-box rompe ese empate (anexo 24). Las «más mezclas» son ShiftRows, MixColumns y AddRoundKey.</li>
+        <li>Si preguntan: se mira a la salida de la S-box y no justo tras el XOR porque ahí el candidato con todos los bits al revés predeciría lo contrario y empataría; la S-box rompe ese empate (anexo 25). Las «más mezclas» son ShiftRows, MixColumns y AddRoundKey.</li>
         <li>«Vamos a seguir uno de esos bytes.»</li>
       </ul>
     </aside>
   </section>
 
-  <!-- 7 · La fuga -->
+  <!-- 8 · La fuga -->
   <section class="diapo fuga" id="fuga" data-titulo="El consumo depende de los datos" data-seccion="El ataque" data-pasos="4" data-paso-pdf="3">
     <div class="cabecera">
       <h2 class="titulo">El consumo depende de los datos</h2>
@@ -252,7 +271,7 @@
     </aside>
   </section>
 
-  <!-- 8 · Así se nota el candidato correcto: adivinar, predecir y comparar con trazas medidas (figura nube) -->
+  <!-- 9 · Así se nota el candidato correcto: adivinar, predecir y comparar con trazas medidas (figura nube) -->
   <section class="diapo dpa-cpa" id="dpa-cpa" data-titulo="Así se nota el candidato correcto" data-seccion="El ataque" data-pasos="1">
     <h2 class="titulo">Así se nota el candidato correcto</h2>
     <div class="cuerpo">
@@ -278,7 +297,7 @@
     </aside>
   </section>
 
-  <!-- 9 · Puente: qué es cada pieza del juego en el ataque. Da paso a la elección de la clave: así la sala lee la demo y la montaña con las monedas en la cabeza. -->
+  <!-- 10 · Puente: qué es cada pieza del juego en el ataque. Da paso a la elección de la clave: así la sala lee la demo y la montaña con las monedas en la cabeza. -->
   <section class="diapo puente" id="puente" data-titulo="En el juego → en el ataque" data-seccion="El ataque" data-pasos="6">
     <h2 class="titulo">En el juego → en el ataque</h2>
     <div class="equivalencias" role="table" aria-label="Qué es cada pieza del juego de las monedas en el ataque">
@@ -337,7 +356,7 @@
     </aside>
   </section>
 
-  <!-- 10 · La clave del público -->
+  <!-- 11 · La clave del público -->
   <section class="diapo pregunta" id="pregunta" data-titulo="La clave la elegís vosotros" data-seccion="La demo">
     <div class="cabecera">
       <h2 class="titulo">La clave la elegís vosotros</h2>
@@ -387,7 +406,7 @@
     </aside>
   </section>
 
-  <!-- 11 · Apuesta -->
+  <!-- 12 · Apuesta -->
   <section class="diapo apuesta" id="apuesta" data-titulo="¿Cuántas trazas harán falta?" data-seccion="La demo">
     <div class="cuerpo">
       <div class="cabecera">
@@ -415,13 +434,13 @@
     </aside>
   </section>
 
-  <!-- 12 · Demo en directo -->
+  <!-- 13 · Demo en directo -->
   <section class="diapo completa" id="demo" data-titulo="En directo" data-seccion="La demo">
     <h2 class="titulo">En directo</h2>
     <div class="escena demo" data-modulo="js/demo.js"></div>
     <aside class="notas" data-quien="Alberto" data-tiempo="2 min 30 s">
       <ul>
-        <li>Antes de clase, sin decirlo: placa conectada, <code>captura.cw programar</code> (lo último cargado fue la variante con retardos, que da 0 de 16) y el servidor en marcha con <code>--sala</code>. La clave de la clase ya está guardada en la diapositiva 10.</li>
+        <li>Antes de clase, sin decirlo: placa conectada, <code>captura.cw programar</code> (lo último cargado fue la variante con retardos, que da 0 de 16) y el servidor en marcha con <code>--sala</code>. La clave de la clase ya está guardada en la diapositiva 11.</li>
         <li>Decir el modo en voz alta: «En directo, con vuestra clave». Si la placa falla: «Simulado, con vuestra clave: trazas calculadas, no medidas», y después «Grabado», las trazas del 13 de noviembre con la clave de laboratorio, que son las medidas de verdad.</li>
         <li>Antes de pulsar, qué mirar: «Cada traza es una tirada para las 256 monedas de cada byte, y para los 16 bytes a la vez. Abajo, la línea azul es el candidato correcto y la gris, lo que puede hacer el azar: el falso con más suerte. Las dos empiezan arriba, porque con pocas trazas todo parece trucado, pero la gris baja más deprisa. Cuando la azul queda por encima, el byte se pone verde. Avisad cuando veáis el primer verde.»</li>
         <li>Pulsar «Capturar» y callar hasta que estén las 16 casillas en verde (bajo «Bytes recuperados» sale con cuántas trazas, la respuesta a la apuesta): el primer verde llega en un par de segundos y la clave entera, en unos 3 con la placa (unos 5 con «Grabado»). La captura sigue un poco más, hasta el doble de esas trazas, para que se vea cómo la línea gris se separa de la azul, y para sola; el eje de la gráfica crece por escalones (50, 100, 200…). «El ataque no sabe la clave: en cada byte elige el candidato que más se parece. El verde lo ponemos nosotros con la clave real, solo para que lo veáis.» Un atacante la comprobaría cifrando uno de los mensajes capturados y comparando con lo que dio el chip.</li>
@@ -430,7 +449,7 @@
     </aside>
   </section>
 
-  <!-- 13 · Por dentro -->
+  <!-- 14 · Por dentro -->
   <section class="diapo por-dentro" id="por-dentro" data-titulo="Qué acaba de pasar" data-seccion="La demo" data-pasos="3">
     <h2 class="titulo">Qué acaba de pasar</h2>
     <div class="cuerpo">
@@ -475,7 +494,7 @@
     </aside>
   </section>
 
-  <!-- 14 · Resultados -->
+  <!-- 15 · Resultados -->
   <section class="diapo resultados" id="resultados" data-titulo="Resultados" data-seccion="La demo" data-pasos="2">
     <div class="cabecera">
       <h2 class="titulo">¿Cuántas trazas hicieron falta?</h2>
@@ -520,7 +539,7 @@
     </aside>
   </section>
 
-  <!-- 15 · Mapa conceptual: la cadena del ataque (repaso de todo lo anterior) y qué eslabón debilita cada defensa. Los
+  <!-- 16 · Mapa conceptual: la cadena del ataque (repaso de todo lo anterior) y qué eslabón debilita cada defensa. Los
        nombres y las frases van sobre la escena, en los píxeles de su cámara fija (js/escenas/cadena.js). -->
   <section class="diapo mapa" id="mapa" data-titulo="El ataque es una cadena" data-seccion="Defensas" data-pasos="1">
     <div class="cabecera">
@@ -579,12 +598,12 @@
         <li>«Si fuerais el fabricante, ¿qué eslabón cortaríais?» (está en pantalla, más corta). Una o dos respuestas, y pulsar con el ratón el eslabón que digan (vale la cadena o su frase): sale su defensa y el pulso sigue más flojo. Si dicen «que no se vea cuándo pasa», es el tercero. Otro clic la quita.</li>
         <li>Pulsar → las que falten. Enmascarar: darle la vuelta a la moneda sin avisar. Balancear o meter ruido: una trampa más pequeña. Ocultar: no saber cuándo mirar. Renovar la clave: cambiar las monedas antes de que dé tiempo a tirar bastante. «El pulso llega más débil, pero llega.»</li>
         <li>«De las cuatro hemos medido una, ocultar: es la diapositiva siguiente.» Las otras tres se cuentan por las fuentes: el capítulo 3 de la memoria y la sección III.D del artículo base.</li>
-        <li>Si preguntan: es un esquema, y cuánto se debilita el pulso no es una medida. Sí lo son las seis trazas y la montaña (byte 0, 400 trazas), aunque con las defensas las trazas se mueven o se quitan para explicarlas. Los dos bytes son los del ejemplo de la 7.</li>
+        <li>Si preguntan: es un esquema, y cuánto se debilita el pulso no es una medida. Sí lo son las seis trazas y la montaña (byte 0, 400 trazas), aunque con las defensas las trazas se mueven o se quitan para explicarlas. Los dos bytes son los del ejemplo de la 8.</li>
       </ul>
     </aside>
   </section>
 
-  <!-- 16 · Contramedidas: lo medido (las familias están en el mapa, la 15) -->
+  <!-- 17 · Contramedidas: lo medido (las familias están en el mapa, la 16) -->
   <section class="diapo contramedidas" id="contramedidas" data-titulo="Defensas: esconder la trampa" data-seccion="Defensas" data-pasos="3">
     <div class="cabecera">
       <h2 class="titulo">Defensas: esconder la trampa</h2>
@@ -633,7 +652,7 @@
     </aside>
   </section>
 
-  <!-- 17 · Conclusiones -->
+  <!-- 18 · Conclusiones -->
   <section class="diapo conclusiones" id="conclusiones" data-titulo="No rompe AES: rompe una implementación" data-seccion="Conclusiones" data-pasos="3">
     <div class="cabecera">
       <h2 class="titulo">No rompe AES: rompe una implementación</h2>
@@ -675,12 +694,12 @@
         <li>Pulsar → «No es el fin del mundo: este ataque necesita tener el aparato delante y, con una clave distinta en cada uno, solo cae el que escuchas». Leer un punto débil.</li>
         <li>Pulsar → «Pero si todos comparten clave, basta con uno. Les pasó a unas bombillas conectadas: la clave de su firmware era la misma en todo un modelo. La lección: una clave distinta en cada aparato». Pausa antes del QR y las preguntas.</li>
         <li>Si preguntan si siempre hay que tener el aparato delante: en nuestro ataque, sí; en todos, no. PLATYPUS (Lipp et al., IEEE S&amp;P 2021) lee el consumo por software, con la interfaz RAPL de los procesadores Intel, y saca claves de AES-NI. Lo cita el artículo base.</li>
-        <li>Si preguntan por las bombillas (Ronen et al., IEEE S&amp;P 2017): es otro CPA, más complicado que el nuestro, contra un AES por hardware. Con la clave prepararon firmware que aceptaban las demás del mismo modelo; para saltar de una a otra hizo falta, además, un fallo de Touchlink (ZigBee). Enmascaramiento: anexo 21. La caja es una ilustración, no una medida.</li>
+        <li>Si preguntan por las bombillas (Ronen et al., IEEE S&amp;P 2017): es otro CPA, más complicado que el nuestro, contra un AES por hardware. Con la clave prepararon firmware que aceptaban las demás del mismo modelo; para saltar de una a otra hizo falta, además, un fallo de Touchlink (ZigBee). Enmascaramiento: anexo 22. La caja es una ilustración, no una medida.</li>
       </ul>
     </aside>
   </section>
 
-  <!-- 18 · Preguntas -->
+  <!-- 19 · Preguntas -->
   <section class="diapo preguntas" id="preguntas" data-titulo="¿Preguntas?" data-seccion="Conclusiones">
     <h2>¿Preguntas?</h2>
     <ul class="enlaces">
@@ -695,14 +714,14 @@
     <aside class="notas" data-quien="Los cuatro: cada uno, las de su parte" data-tiempo="lo que quede">
       <ul>
         <li>Invitar a escanear el QR: la web explica lo mismo con las trazas medidas, y se puede tocar.</li>
-        <li>Para preguntas difíciles hay anexos (número + Intro): 19, peso o distancia de Hamming; 20, calidad de la captura; 21, enmascaramiento; 22, un dispositivo real; 23, AES por hardware; 24, qué es exactamente el «parecido» y por qué se mira tras la S-box.</li>
+        <li>Para preguntas difíciles hay anexos (número + Intro): 20, peso o distancia de Hamming; 21, calidad de la captura; 22, enmascaramiento; 23, un dispositivo real; 24, AES por hardware; 25, qué es exactamente el «parecido» y por qué se mira tras la S-box.</li>
         <li>Sin anexo: «¿Cómo sabe el atacante que ha acertado?» Cifra uno de los mensajes capturados con la clave que sale y lo compara con lo que dio el chip; si coincide, es la clave.</li>
         <li>Si no se sabe algo, decirlo: «no lo hemos medido».</li>
       </ul>
     </aside>
   </section>
 
-  <!-- 19 · Anexo: HW frente a HD -->
+  <!-- 20 · Anexo: HW frente a HD -->
   <section class="diapo anexo" id="anexo-hamming" data-titulo="Anexo: peso o distancia de Hamming" data-seccion="Anexos" style="--cols:3">
     <div class="cabecera">
       <h2 class="titulo">¿Peso o distancia de Hamming?</h2>
@@ -732,7 +751,7 @@
     </aside>
   </section>
 
-  <!-- 20 · Anexo: calidad de la captura -->
+  <!-- 21 · Anexo: calidad de la captura -->
   <section class="diapo anexo" id="anexo-captura" data-titulo="Anexo: calidad de la captura" data-seccion="Anexos" style="--cols:3">
     <div class="cabecera">
       <h2 class="titulo">¿Están bien las trazas?</h2>
@@ -765,7 +784,7 @@
     </aside>
   </section>
 
-  <!-- 21 · Anexo: enmascaramiento -->
+  <!-- 22 · Anexo: enmascaramiento -->
   <section class="diapo anexo" id="anexo-mascaras" data-titulo="Anexo: límites del enmascaramiento" data-seccion="Anexos" style="--cols:3">
     <div class="cabecera">
       <h2 class="titulo">Límites del enmascaramiento</h2>
@@ -795,7 +814,7 @@
     </aside>
   </section>
 
-  <!-- 22 · Anexo: dispositivo real -->
+  <!-- 23 · Anexo: dispositivo real -->
   <section class="diapo anexo" id="anexo-real" data-titulo="Anexo: ¿y en un dispositivo real?" data-seccion="Anexos" style="--cols:3">
     <div class="cabecera">
       <h2 class="titulo">¿Y en un dispositivo real?</h2>
@@ -827,7 +846,7 @@
     </aside>
   </section>
 
-  <!-- 23 · Anexo: AES por hardware -->
+  <!-- 24 · Anexo: AES por hardware -->
   <section class="diapo anexo" id="anexo-hardware" data-titulo="Anexo: ¿y un AES por hardware?" data-seccion="Anexos" style="--cols:3">
     <div class="cabecera">
       <h2 class="titulo">¿Y un AES por hardware?</h2>
@@ -857,7 +876,7 @@
     </aside>
   </section>
 
-  <!-- 24 · Anexo: qué es exactamente el «parecido» (la fórmula del CPA) -->
+  <!-- 25 · Anexo: qué es exactamente el «parecido» (la fórmula del CPA) -->
   <section class="diapo anexo" id="anexo-cuentas" data-titulo="Anexo: qué es el parecido" data-seccion="Anexos" style="--cols:3">
     <div class="cabecera">
       <h2 class="titulo">¿Qué es exactamente el «parecido»?</h2>

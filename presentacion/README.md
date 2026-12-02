@@ -1,9 +1,9 @@
 # Presentación
 
-Presentación oral del trabajo: 24 diapositivas (18 y 6 anexos para las preguntas) que abren con un
+Presentación oral del trabajo: 25 diapositivas (19 y 6 anexos para las preguntas) que abren con un
 juego de monedas ([más abajo](#el-juego-de-las-monedas-diapositiva-2)), con escenas 3D, dos vídeos
 path-traced ([más abajo](#vídeos-path-traced)), una demo del ataque en directo sobre una clave que elige el público desde el móvil
-([más abajo](#la-sala-la-clave-la-pone-el-público-diapositiva-10)) y notas del ponente. El
+([más abajo](#la-sala-la-clave-la-pone-el-público-diapositiva-11)) y notas del ponente. El
 guion del equipo (orden, tiempos, vocabulario y prueba de comprensión) está en
 [`NARRATIVA.md`](NARRATIVA.md). HTML, CSS y módulos ES sin paso de build. Three.js 0.187, las fuentes, los sonidos y los
 vídeos van en el repositorio ([`vendor/`](vendor/README.md) y [`video/`](video/)), así que funciona sin
@@ -41,7 +41,7 @@ se escala a cualquier pantalla.
 | → ↓ AvPág Espacio Intro | Paso siguiente o diapositiva siguiente |
 | ← ↑ RePág | Paso anterior; al volver se cae en el último paso de la diapositiva anterior |
 | Inicio, Fin | Primera y última diapositiva |
-| Número + Intro | Salta a esa diapositiva (los anexos van del 19 al 24) |
+| Número + Intro | Salta a esa diapositiva (los anexos van del 20 al 25) |
 | F | Pantalla completa |
 | B o «.» | Pantalla en negro; Esc la quita |
 | N | Abre la vista del ponente |
@@ -94,13 +94,35 @@ Lo monta [`js/figuras/juego-monedas.js`](js/figuras/juego-monedas.js), y se jueg
 - **Para ensayarlo suelto:** [`juego.html`](juego.html) admite `?trucada=0..9&semilla=<entero>` para
   fijar la partida y `&static=1` para ver el estado del PDF.
 
-## La sala: la clave la pone el público (diapositiva 10)
+## De 10 monedas a 256 (diapositiva 3)
 
-Con `--sala`, la diapositiva 10 enseña un código QR. Cada móvil que lo abre recibe uno de los 16 bytes
+Un adelanto, en unos 30 s y dos pulsaciones de →, de qué es cada moneda en el ataque
+([`js/escenas/candidatos.js`](js/escenas/candidatos.js)). La equivalencia entera (tirada, trampa y franja)
+es la del puente, la 10. Es un esquema y no una medida, y lo dicen las notas del ponente.
+
+| Paso | En pantalla |
+|---|---|
+| 0 | Las diez monedas salen de donde estaban en el juego y se reparten hasta llenar una cuadrícula de 16 × 16; el contador pasa de «10 monedas» a «256 monedas» |
+| 1 | Cada moneda da una vuelta y enseña su valor, de 00 a FF: los 256 valores posibles de un byte de la clave. Ninguna se marca como la buena |
+| 2 | La cuadrícula se va a la izquierda («byte 1») y salen otras quince, pequeñas: «La clave tiene 16 bytes: 16 partidas como esta». No se multiplican los candidatos |
+
+- Usa el modelo de moneda de [`js/escenas/monedas.js`](js/escenas/monedas.js) con menos detalle
+  (`euroCoins`) y su luz (`coinStudio`); `coinRow` dice dónde se ven las diez monedas del juego para que
+  salgan de ahí. Las quince cuadrículas pequeñas son monedas planas en un solo `InstancedMesh`.
+- **Contexto WebGL:** solo lo tiene mientras es la diapositiva actual. Lo pide en `start()` y lo suelta en
+  `stop()`, así que no suma uno más a los del deck ([más abajo](#contextos-webgl)).
+- **Movimiento reducido:** sin vuelos ni vueltas; cada paso sale entero.
+- **PDF y sin WebGL:** el paso 2, con su póster `img/escenas/candidatos-paso2.png`.
+- La pregunta que cierra el juego («¿Podríamos descubrir la clave de un chip mirando cuánta corriente
+  consume?») se hace al final de esta diapositiva, justo antes del índice.
+
+## La sala: la clave la pone el público (diapositiva 11)
+
+Con `--sala`, la diapositiva 11 enseña un código QR. Cada móvil que lo abre recibe uno de los 16 bytes
 de la clave y elige su valor, de 00 a FF. En pantalla solo se ve cuántos han elegido; al pulsar
 «Guardar en el chip» el azar pone los bytes que falten y la clave queda para la demo. Nadie la ve
 entera: cada persona conoce su byte, y cuando el ataque lo saca del consumo su móvil se pone verde.
-En la diapositiva 11 esos mismos móviles apuestan cuántas trazas harán falta.
+En la diapositiva 12 esos mismos móviles apuestan cuántas trazas harán falta.
 
 ```sh
 sudo pacman -S cloudflared                         # una vez; no hace falta cuenta
@@ -120,10 +142,10 @@ Cómo está hecho, y qué sale a internet:
 - **No se guardan datos de nadie:** cada móvil lleva un identificador al azar y de él solo se apunta
   su posición, su byte y su apuesta, en memoria, hasta que se para el servidor.
 - Los **16 primeros** móviles tienen byte; los demás (hasta 300) miran y apuestan. «Cambiar», en la
-  diapositiva 10, empieza otra ronda.
+  diapositiva 11, empieza otra ronda.
 - A un móvil se le avisa cuando su byte lleva tres cálculos seguidos en primer puesto, o al acabar la
   captura. En «Grabado» no se avisa a nadie: esas trazas son de la clave de laboratorio.
-- **Sin sala** (sin `--sala`, sin `cloudflared`, sin red o con otro servidor) la diapositiva 10 se
+- **Sin sala** (sin `--sala`, sin `cloudflared`, sin red o con otro servidor) la diapositiva 11 se
   queda con el formulario de la palabra de la clase, y todo lo demás funciona igual. Con sala, el
   enlace «Sin móviles: una palabra» lleva al mismo formulario.
 
@@ -135,14 +157,14 @@ clave» sin esa primera mitad.
 de verdad no se ha probado** (en el equipo donde se escribió no estaba `cloudflared`): hay que hacerlo
 antes de clase, con un móvil con datos y otro en la wifi del aula.
 
-## La demo (diapositiva 12)
+## La demo (diapositiva 13)
 
-La clave sale de la diapositiva 10: la de la sala o, sin ella, la palabra de la clase (las tildes y las
+La clave sale de la diapositiva 11: la de la sala o, sin ella, la palabra de la clase (las tildes y las
 eñes se quitan solas y se rellena hasta 16 bytes con espacios; la de la sala se enseña en hexadecimal).
 La demo la lee al pulsar «Capturar», y el
 CPA se hace en un Web Worker sin mirarla: la clave real solo sirve para pintar de verde los bytes
 acertados. Al sacar los 16 bytes, la tarjeta «Bytes recuperados» se pone verde y dice con cuántas trazas y en cuánto
-tiempo (la respuesta a la apuesta de la 11). Con la clave fuera con N trazas, la captura sigue hasta
+tiempo (la respuesta a la apuesta de la 12). Con la clave fuera con N trazas, la captura sigue hasta
 `min(400, max(2·N, N + 50))` trazas, para que se vea cómo se separan las curvas, y para sola, igual que
 con «Parar» (corta el flujo, lo que libera la placa, hace el último CPA y avisa a la sala). Si algún
 byte no sale, sigue hasta las 400. El eje x de «el correcto frente al azar» crece por escalones (50,
@@ -171,7 +193,7 @@ Para ensayar sin el deck, [`demo.html`](demo.html) admite
    los móviles, diciendo que las trazas son simuladas; y después «Grabado», diciendo que son las
    trazas medidas el 13-11-2026 con la clave de laboratorio.
 2. **El QR no sale, el túnel se cae o no hay cobertura:** «Sin móviles: una palabra» en la
-   diapositiva 10 y la apuesta, a mano alzada. Si el túnel se cae después de guardar la clave, la demo
+   diapositiva 11 y la apuesta, a mano alzada. Si el túnel se cae después de guardar la clave, la demo
    funciona igual; solo dejan de ponerse verdes los móviles.
 3. **El servidor de la demo no arranca:** `python3 -m http.server 8000 --bind 127.0.0.1` desde la
    raíz. La demo reproduce las 400 trazas de `web/data/nano-tinyaes.json` como «Grabado».
@@ -202,8 +224,8 @@ Antes de clase, en el portátil que irá conectado (detalles en
    «Placa: ChipWhisperer-Nano enchufado» y «Sala (móviles): https://….trycloudflare.com/». Si dice
    que falta `cloudflared` o que no hay dirección, se arregla la red o se va sin sala.
 6. **La sala, con dos móviles** (uno con datos y otro en la wifi del aula): escanear el QR desde el
-   fondo del aula, elegir un byte en cada uno, «Guardar en el chip», apostar en la 11 y capturar. Los
-   dos tienen que acabar en verde. Después, «Cambiar» en la 10 para dejar la ronda limpia.
+   fondo del aula, elegir un byte en cada uno, «Guardar en el chip», apostar en la 12 y capturar. Los
+   dos tienen que acabar en verde. Después, «Cambiar» en la 11 para dejar la ronda limpia.
 7. **Captura de prueba** con una palabra cualquiera: tiene que parar sola poco después de los 16 bytes. Con las trazas grabadas, el 90 %
    de las ordenaciones da la clave con 112 trazas; en directo debería ser del mismo orden, pero con la
    placa en el aula no se ha probado.
@@ -222,7 +244,7 @@ Antes de clase, en el portátil que irá conectado (detalles en
 ## Ensayo
 
 - Recorrer la presentación con el servidor de la demo y la vista del ponente, cronómetro en marcha.
-  El guion está pensado para unos 19 minutos y medio con la demo; qué se recorta primero está en
+  El guion está pensado para unos 19 min 50 s con la demo; qué se recorta primero está en
   [`NARRATIVA.md`](NARRATIVA.md#2-orden-tiempos-y-qué-se-pulsa).
 - Jugar el juego entero en el portátil de clase y en el proyector: las monedas solo se han probado con
   WebGL por software.
@@ -230,13 +252,13 @@ Antes de clase, en el portátil que irá conectado (detalles en
 - Ensayar la sala con los móviles del equipo (`--sala`, o `--sala-url http://127.0.0.1:8001/` y la
   página abierta en el propio portátil) y cronometrar cuánto tarda la sala en llenar las casillas.
 - Comprobar las animaciones y los vídeos en el portátil de clase: solo se han probado con WebGL y
-  decodificación por software, así que los 60 fps están sin medir. La mesa de laboratorio de la 4 es la
-  escena con más piezas, y las del cierre también llevan sombras (la de la 16 mueve unos 300 000
+  decodificación por software, así que los 60 fps están sin medir. La mesa de laboratorio de la 5 es la
+  escena con más piezas, y las del cierre también llevan sombras (la de la 17 mueve unos 300 000
   triángulos cuando salen las tres montañas): son las primeras que hay que mirar.
 - Tras tocar una diapositiva: `node --test 'presentacion/tests/*.test.js'` (cifras con su fuente, pasos, notas y
   poco texto) y, si se toca el servidor, `uv run python -m captura.vivo --comprobar`.
 
-## La mesa de laboratorio (diapositiva 4)
+## La mesa de laboratorio (diapositiva 5)
 
 «Lo que medimos» empieza por lo que la sala ya conoce: una mesa de laboratorio en 3D
 (`js/escenas/mesa.js`, a escala, en mm) que haría lo mismo que el ChipWhisperer-Nano. Es un montaje
@@ -267,14 +289,14 @@ por lista (`data-ready`) hasta que han llegado los dos modelos.
 - **Sin WebGL** se queda el póster, la mesa entera (`img/escenas/mesa-paso1.png`); con movimiento
   reducido, la cámara salta de una vista a otra.
 
-## El cierre en 3D (diapositivas 14 a 17)
+## El cierre en 3D (diapositivas 15 a 18)
 
 Sus escenas comparten [`js/escenas/estudio.js`](js/escenas/estudio.js): la luz con su sombra, la cámara,
 los rótulos en HTML, las transiciones y el ciclo de vida que pide el motor. Solo dibujan cuando algo
-cambia (la cadena de la 15, siempre, porque el pulso no para), y con movimiento reducido pasan de un paso
+cambia (la cadena de la 16, siempre, porque el pulso no para), y con movimiento reducido pasan de un paso
 a otro sin transición.
 
-### 14 · Los cien candados
+### 15 · Los cien candados
 
 Cada candado es una repetición del ataque, y se abre si con esas trazas sale la clave entera. Cuántos se
 abren con cada número de trazas está medido (`web/data/nano-curvas.json`); cuáles, no, porque las
@@ -302,7 +324,7 @@ que hay, sin interpolar.
   usan las grabadas el 13: con 50 no sale ninguna. No se ha medido a qué se debe. Está en las notas de la
   14 para decirlo antes de que lo pregunten.
 
-### 15 · La cadena
+### 16 · La cadena
 
 El mapa conceptual: cinco peanas con su miniatura y una cadena entre cada dos, por la que corre un pulso.
 Los nombres, las frases y la flecha de vuelta van encima, en un `<svg>` con la descripción del mapa. La
@@ -317,7 +339,7 @@ baja es un esquema, no una medida. Cada defensa cambia además su miniatura:
 |---|---|---|
 | se mezcla con el mensaje | Enmascarar | El byte intermedio sale distinto en cada vuelta |
 | sus unos lo cambian | Balancear o meter ruido | La barra del consumo ya no dice cuántos unos tiene |
-| la placa lo mide | Ocultar (la medida en la 16) | Las trazas dejan de coincidir |
+| la placa lo mide | Ocultar (la medida en la 17) | Las trazas dejan de coincidir |
 | se comparan con los 256 | Renovar la clave | Solo quedan tres de las seis trazas |
 
 - **Medidas.** `js/figuras/mapa.js` le pasa a `js/escenas/cadena.js` seis trazas seguidas y la montaña del
@@ -326,7 +348,7 @@ baja es un esquema, no una medida. Cada defensa cambia además su miniatura:
 - **Sin WebGL** se queda el póster (`img/escenas/cadena-paso1.png`) con los textos encima, y → saca las
   tarjetas.
 
-### 16 · Las tres montañas
+### 17 · Las tres montañas
 
 `js/figuras/defensas.js` monta `js/escenas/defensas.js` con las superficies de
 `web/data/nano-defensas.json`: |ρ(k, t)| del byte 0 con las 1000 primeras trazas de cada versión, que
@@ -348,7 +370,7 @@ sitio.
   `tests/diapositivas.test.js` la coteja con `css/deck.css`.
 - **Sin WebGL** se quedan el póster de las tres montañas (`img/escenas/defensas-paso3.png`) y las tarjetas.
 
-### 17 · La caja fuerte
+### 18 · La caja fuerte
 
 `js/escenas/caja.js` es una comparación, no una medida: AES es una buena caja fuerte, y nadie la
 revienta, la escuchan. El tubo del estetoscopio va en azul, como la medida en las demás escenas, y las
@@ -378,8 +400,8 @@ dicen las notas del ponente.
 | Diapositiva | Vídeo | Módulo | Qué enseña |
 |---|---|---|---|
 | 1 · Portada | Ninguno: V1 se retiró del deck (su plano sigue en `cine/planos/v1.mjs`) | `js/figuras/placa.js`, la escena 3D en tiempo real | La placa gira sola; arrastrando se le da la vuelta en cualquier dirección, también por debajo, y la rueda la acerca. V1 solo giraba en horizontal |
-| 4 · Lo que medimos | `video/v2.mp4` y `video/v2-bucle.mp4`, 1152×724 | `js/figuras/cine-v2.js` | Desde el paso 3, un trozo por paso: víctima, shunt, ADC, capturador y, en bucle, reloj y señal de inicio. Antes va la [mesa de laboratorio](#la-mesa-de-laboratorio-diapositiva-4), que después lo acompaña en un recuadro |
-| 13 · Qué acaba de pasar | `video/v3.mp4`, 1200×826 | `js/figuras/cine-v3.js` | La montaña con las trazas medidas: cada fotograma es un N real, de 5 a 400 |
+| 5 · Lo que medimos | `video/v2.mp4` y `video/v2-bucle.mp4`, 1152×724 | `js/figuras/cine-v2.js` | Desde el paso 3, un trozo por paso: víctima, shunt, ADC, capturador y, en bucle, reloj y señal de inicio. Antes va la [mesa de laboratorio](#la-mesa-de-laboratorio-diapositiva-5), que después lo acompaña en un recuadro |
+| 14 · Qué acaba de pasar | `video/v3.mp4`, 1200×826 | `js/figuras/cine-v3.js` | La montaña con las trazas medidas: cada fotograma es un N real, de 5 a 400 |
 
 - **Pasos.** Un paso adelante reproduce su trozo; un paso atrás o un salto enseña el último fotograma
   del paso.
@@ -387,11 +409,11 @@ dicen las notas del ponente.
   van en `index.html`, en `<template data-etiqueta>` con su fuente; las anclas y las cifras de cada
   fotograma, en `video/v2.json` y `video/v3.json`, que escriben los planos con la misma cámara. En
   palabras sencillas: \|ρ\| es el «parecido» y el velo del mejor falso, «lo que puede hacer el azar»,
-  como la franja del juego. En la 13, `js/figuras/marcador.js` pone el número de trazas y el puesto del
+  como la franja del juego. En la 14, `js/figuras/marcador.js` pone el número de trazas y el puesto del
   correcto con el evento `cine-fotograma` (con empates, «empate con 86 falsos»).
 - **Respaldo.** Si un vídeo no carga, su módulo lanza `cine-respaldo` y el motor monta en su sitio la
-  escena Three.js de `data-respaldo` (`placa.js` en la 4, con los trozos en el orden del vídeo;
-  `por-dentro.js` en la 13), que anuncia las mismas cifras. Sin WebGL se quedan las fotos fijas de
+  escena Three.js de `data-respaldo` (`placa.js` en la 5, con los trozos en el orden del vídeo;
+  `por-dentro.js` en la 14), que anuncia las mismas cifras. Sin WebGL se quedan las fotos fijas de
   `img/cine/` con sus etiquetas, igual que con `prefers-reduced-motion` y en el PDF. Las fotos van al
   doble del contenedor, con 512 muestras.
 - **Servidor.** Los módulos bajan cada vídeo entero a un Blob: `captura.vivo` y `http.server` no
@@ -421,7 +443,7 @@ CHROME=/ruta/a/chrome node presentacion/scripts/exportar.mjs   # [--escala 2] [-
 Abre `index.html?estatico` en Chromium sin ventana: sin animaciones, cada diapositiva en su último
 paso (o en el de `data-paso-pdf`) y cada escena en modo estático (los vídeos, en su foto fija). Espera
 a que todas tengan `data-ready`, deja un PNG por diapositiva en `presentacion/build/png/` y el PDF de
-24 páginas, titulado como la presentación, en `presentacion/build/presentacion.pdf` (`build/` está
+25 páginas, titulado como la presentación, en `presentacion/build/presentacion.pdf` (`build/` está
 ignorado por git). Sale con código 1 si la página da errores, si algo se sale del escenario o si una
 escena no se monta o no llega a `data-ready`, porque el PDF tendría un hueco; con `--borrador`, esto
 último solo avisa. Con WebGL por software tarda menos de un minuto.
@@ -439,12 +461,12 @@ escena no se monta o no llega a `data-ready`, porque el PDF tendría un hueco; c
 | `js/deck.js` | Motor: escenario de 1920×1080, pasos, teclado, montaje de las escenas y canal con las notas |
 | `js/paleta.js` | Colores compartidos con las escenas 3D |
 | `js/demo.js`, `js/cpa-worker.js` | La demo y su CPA (el de `web/js/model/cpa.js`) |
-| `js/escenas/` | Escenas 3D: `monedas` (las diez monedas de 1 € del juego), `placa` (la CW1101), `byte` (XOR, S-box y número de unos), `cascada` (la traza en sus diez rondas), `mesa` (la mesa de laboratorio equivalente al Nano), `montana` (\|ρ(k, t)\| de los 256 candidatos), `candados` (las cien repeticiones de «Resultados»), `cadena` (el mapa conceptual), `defensas` (esa montaña en las tres versiones de la contramedida) y `caja` (la caja fuerte de las conclusiones). `estudio.js` es lo que comparten las [escenas del cierre](#el-cierre-en-3d-diapositivas-14-a-17) |
+| `js/escenas/` | Escenas 3D: `monedas` (las diez monedas de 1 € del juego), `candidatos` (las 256 monedas: los valores posibles de un byte de la clave), `placa` (la CW1101), `byte` (XOR, S-box y número de unos), `cascada` (la traza en sus diez rondas), `mesa` (la mesa de laboratorio equivalente al Nano), `montana` (\|ρ(k, t)\| de los 256 candidatos), `candados` (las cien repeticiones de «Resultados»), `cadena` (el mapa conceptual), `defensas` (esa montaña en las tres versiones de la contramedida) y `caja` (la caja fuerte de las conclusiones). `estudio.js` es lo que comparten las [escenas del cierre](#el-cierre-en-3d-diapositivas-15-a-18) |
 | `js/figuras/` | Lo que monta cada diapositiva: el juego (`juego-monedas.js`), los vídeos (`cine-v2.js` y `cine-v3.js`), la placa 3D (`placa.js`, también la de la portada), las escenas con sus datos (`mesa.js` pone trazas medidas en las pantallas de la mesa `mapa.js`, las miniaturas del mapa, y `defensas.js`, las tres montañas) y las figuras 2D (nube, recuento, marcador, clave, apuesta y el recuerdo del juego). `kpi.js` son las cifras que ruedan y `repeticiones.js`, las medidas de los candados |
 | `video/` | Los vídeos path-traced V2 y V3, con sus anclas y cifras (unos 9 MB) |
 | `img/cine/` | Fotos fijas de los vídeos, al doble del contenedor: respaldo, movimiento reducido y PDF |
-| `img/escenas/` | Pósteres de las escenas, 1600×900 (los que no, como sus contenedores: la mesa, 1800×720; los candados, 1920×474; la cadena, 1920×440; las defensas, 1920×542, y la caja, 1920×514) |
-| `scripts/` | `exportar.mjs` (PDF), `capturas.mjs` (capturas para revisar) y `poster.html` (saca un póster) |
+| `img/escenas/` | Pósteres de las escenas, 1600×900 (los que no, como sus contenedores: las 256 monedas, 1792×810; la mesa, 1800×720; los candados, 1920×474; la cadena, 1920×440; las defensas, 1920×542, y la caja, 1920×514) |
+| `scripts/` | `exportar.mjs` (PDF), `capturas.mjs` (capturas para revisar), `contextos.mjs` (cuenta los contextos WebGL de ida y vuelta) y `poster.html` (saca un póster) |
 | `tests/` | Cifras frente a la memoria y `web/data`, y estructura de las diapositivas |
 | `cine/` | Vídeos path-traced con Cook en una GPU de RunPod: guion, planos, render, codificación y el pod ([`cine/GUION.md`](cine/GUION.md) y [`cine/pod/LEEME.md`](cine/pod/LEEME.md)) |
 | `vendor/` | Three.js, fuentes y Cuelume, copiados |
@@ -474,3 +496,21 @@ El de las defensas lleva además sus `data-opciones`:
 `?m=figuras/defensas.js&step=3&w=1920&h=542&opciones={"separacion":569}`, y el de la caja sale con
 `?m=escenas/caja.js&step=3&w=1920&h=514`; el de los candados, con
 `?m=figuras/candados.js&step=1&w=1920&h=474`, y el de la cadena, con `?m=figuras/mapa.js&step=1&w=1920&h=440`.
+El de las 256 monedas sale con `?m=escenas/candidatos.js&step=2&w=1792&h=810` y se pasa a 256 colores
+(con Pillow, `Image.quantize`): tal cual pesa 1,5 MB.
+
+### Contextos WebGL
+
+El motor no desmonta las escenas al salir de su diapositiva, así que cada escena 3D se queda con su contexto
+WebGL y, al volver, sigue donde estaba. Chrome admite unos 16 por página; al pasarse, pierde el más viejo y esa
+escena se queda en blanco. Recorrido el deck entero de ida y vuelta hay 10 vivos a la vez (12 si fallan los
+dos vídeos y entran sus respaldos), más el de la diapositiva en la que se esté si es la de las 256 monedas, que
+lo pide al entrar y lo suelta al salir. Para comprobarlo tras añadir una escena:
+
+```sh
+CHROME=/ruta/a/chrome node presentacion/scripts/contextos.mjs   # [--pausa 700]
+```
+
+Pasa por todos los pasos, de ida y de vuelta, y dice cuántos contextos hay vivos en cada diapositiva y si se
+ha perdido alguno sin que lo suelte el código. Sale con código 1 si se pierde alguno, si la página da errores o
+si una escena no llega a montarse. Tarda unos 2 minutos.

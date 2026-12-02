@@ -337,6 +337,10 @@ sup { font-size: .6em; line-height: 0; }
 /* 2 · El juego de las monedas (js/figuras/juego-monedas.js pone sus propios mandos) */
 .escena.juego { flex: 1; }
 
+/* 3 · De 10 monedas a 256 (js/escenas/candidatos.js pone los valores, el contador y la frase de las 16 partidas) */
+.cuadricula .lede { max-width: none; font-size: 34px; }
+.escena.candidatos { flex: 1; }
+
 /* 3 · La pregunta y la clave del público */
 .pregunta { justify-content: center; gap: 48px; }
 .pregunta .titulo { font-size: 96px; letter-spacing: -.04em; }

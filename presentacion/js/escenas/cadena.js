@@ -14,7 +14,7 @@
 //   1  balancear o meter ruido: la barra del consumo ya no dice cuántos unos tiene
 //   2  ocultar: las trazas dejan de coincidir
 //   3  renovar la clave: no da tiempo a juntar todas las trazas
-// Los bytes son los del ejemplo de la diapositiva 7 (FIPS-197). Las trazas y la montaña son medidas.
+// Los bytes son los del ejemplo de la diapositiva 8 (FIPS-197). Las trazas y la montaña son medidas.
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { Line2 } from 'three/addons/lines/Line2.js';
