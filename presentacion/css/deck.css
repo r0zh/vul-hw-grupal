@@ -608,6 +608,20 @@ sup { font-size: .6em; line-height: 0; }
   transition: transform .7s var(--ease), mask-size .7s var(--ease);
 }
 .montaje-placa.visible ~ .mesa-marco > .mesa { transform: translate(130px, 60px) scale(.5); mask-size: 1040px 600px; }
+/* Paso 8, el trago: la placa del vídeo se traga la mesa del recuadro. Se va la tarjeta del vídeo, y la escena pone
+   data-trago en su contenedor: sin transformación y con la máscara en el sitio del recuadro (la escena lo compone ahí,
+   a tamaño real: data-opciones «recuadro», que tiene que cuadrar con la transformación de arriba), para que las
+   piezas puedan volar por toda la diapositiva; con data-trago="suelta", sin máscara. */
+.montaje .mesa-trago { display: none; }
+.montaje .cuerpo:has(> .mesa-trago.visible) > .montaje-placa :is(.cine-card, .cine-guias) { opacity: 0; }
+.montaje .mesa-marco > .mesa[data-trago] {
+  --fundido: transparent, #000 22px, #000 calc(100% - 22px), transparent;
+  transform: none;
+  transition: none;
+  mask-size: 520px 300px;
+  mask-position: 1220px 90px;
+}
+.montaje .mesa-marco > .mesa[data-trago="suelta"] { mask-image: none; }
 @media (prefers-reduced-motion: reduce) { .montaje .mesa { transition: none; } }
 .mesa-pregunta {
   position: absolute;

@@ -113,7 +113,7 @@
   </section>
 
   <!-- 5 · Montaje -->
-  <section class="diapo montaje" id="montaje" data-titulo="Lo que medimos" data-seccion="La medida" data-pasos="7">
+  <section class="diapo montaje" id="montaje" data-titulo="Lo que medimos" data-seccion="La medida" data-pasos="8" data-paso-pdf="7">
     <div class="cabecera">
       <h2 class="titulo">Lo que medimos</h2>
       <p class="lede">Una traza es la corriente del chip mientras cifra un mensaje.</p>
@@ -122,8 +122,11 @@
       <!-- Pasos 0 a 2, la mesa de laboratorio a toda la diapositiva (js/escenas/mesa.js): el chip solo y la pregunta,
            la mesa entera y la CW1101 delante. Desde el paso 3 sale el vídeo V2 (cine/GUION.md §3), un trozo por paso
            («espera» son los pasos de la mesa), y la mesa se encoge al recuadro de la derecha: su cámara enfoca lo que
-           hace lo mismo que la pieza del vídeo. Si el vídeo no carga, la escena 3D de la placa, con los mismos pasos. -->
-      <div class="escena montaje-placa" data-paso="3" data-modulo="js/figuras/cine-v2.js" data-respaldo="js/figuras/placa.js" data-opciones='{"espera":3,"orden":[3,3,3,3,4,2,1,0]}'>
+           hace lo mismo que la pieza del vídeo. Si el vídeo no carga, la escena 3D de la placa, con los mismos pasos.
+           En el paso 8 (.mesa-trago), la CW1101 del vídeo se traga la mesa del recuadro: las piezas salen de él y vuelan
+           a la placa (la escena de la mesa dibuja sobre el vídeo con la cámara de su último plano). El PDF se queda en
+           el 7. -->
+      <div class="escena montaje-placa" data-paso="3" data-modulo="js/figuras/cine-v2.js" data-respaldo="js/figuras/placa.js" data-opciones='{"espera":3,"orden":[3,3,3,3,4,2,1,0,0]}'>
         <img class="poster" src="img/cine/v2-inicio.jpg" alt="">
         <template data-etiqueta="victima"><strong>El chip que cifra</strong><small>la víctima: un STM32F042F6P6</small></template>
         <template data-etiqueta="shunt"><strong>La resistencia</strong>: su tensión sigue a la corriente del chip<small><span data-memoria="02-descripcion.tex">27</span> Ω (shunt) · recorrido esquemático</small></template>
@@ -132,10 +135,11 @@
         <template data-etiqueta="regalado"><strong>Viene regalado:</strong> el chip avisa cuando empieza y el medidor va a su ritmo, así que las trazas salen alineadas<ul class="cine-leyenda"><li data-trazo="medida">medida</li><li data-trazo="muestras">muestras</li><li data-trazo="reloj">reloj</li><li data-trazo="disparo">señal de inicio</li></ul><small>esquema; el reloj de verdad va a <span data-dato="nano-tinyaes.json:meta.instrumento">7,5 MHz</span></small></template>
       </div>
       <!-- La ventana es la parte central de la escena que queda a la vista en el recuadro (1040 × 600 de 1800 × 720,
-           como en deck.css). El póster es el paso 1, la mesa entera. El marco recorta lo que la escena, ya encogida,
-           deja fuera de su sitio. -->
+           como en deck.css). «trago» dice dónde está el vídeo y dónde queda la escena encogida (esquina y escala, la
+           transformación de deck.css), para el paso 8. El póster es el paso 1, la mesa entera. El marco recorta lo que
+           la escena, ya encogida, deja fuera de su sitio. -->
       <div class="mesa-marco">
-      <div class="escena mesa" data-modulo="js/figuras/mesa.js" data-opciones='{"ventana":[0.5778,0.8333]}' data-3d>
+      <div class="escena mesa" data-modulo="js/figuras/mesa.js" data-opciones='{"ventana":[0.5778,0.8333],"trago":{"en":".montaje-placa","recuadro":[1030,60,0.5]}}' data-3d>
         <img class="poster" src="img/escenas/mesa-paso1.png" alt="">
         <template data-etiqueta="chip"><strong>El chip que cifra</strong></template>
         <template data-etiqueta="resistencia"><strong>Resistencia</strong>, con la sonda encima</template>
@@ -143,8 +147,10 @@
         <template data-etiqueta="disparo"><strong>Cable de disparo</strong>: avisa de cuándo empieza</template>
         <template data-etiqueta="portatil"><strong>Portátil</strong>: guarda las trazas</template>
         <template data-etiqueta="nano"><strong>ChipWhisperer-Nano</strong>: todo eso, en esta placa</template>
+        <template data-etiqueta="dentro"><strong>Todo eso, dentro</strong> de la placa</template>
       </div>
       </div>
+      <i class="mesa-trago" data-paso="8" aria-hidden="true"></i>
       <p class="mesa-pregunta" data-solo="0">¿Con qué aparato la veríais?</p>
       <div class="montaje-lado" data-paso="3">
         <div class="mesa-pie">
@@ -163,7 +169,7 @@
         <li>Pulsar → la placa, delante: «Al final usamos esto: todo eso, en una placa.» Enseñar la placa de verdad, en la mano. Pulsar → empieza el vídeo y la mesa se queda arriba a la derecha: «El chip que cifra, la víctima.» Pulsar → «Su alimentación pasa por una resistencia de 27 Ω, el shunt: la tensión en ella sigue a la corriente.» Lo azul del vídeo es un esquema, no las pistas reales.</li>
         <li>Pulsar → «El medidor, un ADC de 8 bits, toma una muestra en cada ciclo del reloj del chip: 7,5 millones por segundo. En la mesa lo haría el osciloscopio: cada punto de su pantalla es una muestra de una traza nuestra, un número de 0 a 255.»</li>
         <li>Pulsar → «El capturador es el resto del osciloscopio: espera el aviso, guarda las muestras y las manda al portátil. Eso es una traza, una tirada del juego: <span data-memoria="04-resultados.tex">5000</span> muestras desde que empieza el cifrado, que cubren su principio, donde está la ronda 1.» En el recuadro, el cifrado entero, media de <span data-dato="nano-spa.json:meta.trazas">100</span> trazas: la que vamos a ver a continuación. Salen unas <span data-memoria="04-resultados.tex">18,6</span> trazas por segundo.</li>
-        <li>Pulsar → «Esto viene regalado: el chip avisa cuando empieza y el medidor va a su ritmo, así que las trazas salen alineadas. En la mesa, el aviso sería un cable más; el ritmo común, no: un osciloscopio muestrea al suyo y habría que alinearlas.» Si en vez del vídeo sale la escena 3D de la placa, las mismas frases en el orden en que salen. «Así lo medimos. Vamos a ver qué dibujo dejó un cifrado completo.» Relevo a Brian.</li>
+        <li>Pulsar → «Esto viene regalado: el chip avisa cuando empieza y el medidor va a su ritmo, así que las trazas salen alineadas. En la mesa, el aviso sería un cable más; el ritmo común, no: un osciloscopio muestrea al suyo y habría que alinearlas.» Si en vez del vídeo sale la escena 3D de la placa, las mismas frases en el orden en que salen. Pulsar → la placa del vídeo se traga la mesa pieza a pieza (la resistencia con la sonda, el cable de disparo, el osciloscopio, su cable, el adaptador USB-serie y, al final, la placa de pruebas con el chip: en la Nano, la víctima va en la misma placa); cada pieza que llega se enciende en la parte de la placa que hace lo mismo. «Todo eso, dentro de la placa: al portátil solo le llega un USB.» «Así lo medimos. Vamos a ver qué dibujo dejó un cifrado completo.» Relevo a Brian.</li>
       </ul>
     </aside>
   </section>

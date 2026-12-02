@@ -277,17 +277,28 @@ por lista (`data-ready`) hasta que han llegado los dos modelos.
 | 1 | La mesa entera: se pincha la sonda en la resistencia ya montada, crecen los cables y el osciloscopio dibuja el cifrado entero | «Con un osciloscopio… es la mesa que íbamos a montar» |
 | 2 | La CW1101 delante, a su escala, con la mesa desvaída detrás | «Todo eso, en esta placa», con la placa de verdad en la mano |
 | 3 a 7 | El vídeo V2, un trozo por paso, y la mesa en un recuadro arriba a la derecha | La cámara de la mesa enfoca lo que hace lo mismo que la pieza del vídeo: el chip, la resistencia con la sonda, la pantalla con un punto por muestra, el osciloscopio con el portátil y el cable de disparo |
+| 8 | La placa del vídeo se traga la mesa: las piezas salen del recuadro, vuelan a la parte de la placa que hace lo mismo y esta se enciende; después entra un USB en la placa, su cable llega al portátil y la cámara se acerca a él | «Todo eso, dentro de la placa: al portátil solo le llega un USB» |
 
 - **El recuadro** es la misma escena, encogida: `css/deck.css` la reduce a la mitad cuando el vídeo
   recibe `.visible` y su máscara deja ver solo la ventana central (1040 × 600 de 1800 × 720). La
   escena compone los pasos 3 a 7 dentro de esa ventana (`ventana` en `data-opciones`), y
   `tests/diapositivas.test.js` comprueba que las dos cifras coinciden.
 - **El vídeo espera** tres pasos escondido (`espera` en sus `data-opciones`), y su respaldo en 3D
-  (`placa.js`) lleva los mismos ocho pasos en `orden`.
+  (`placa.js`) lleva los mismos nueve pasos en `orden`.
 - **Lo que la mesa no tendría** es el reloj común: se dice en el último paso. El osciloscopio hace de
   medidor (ADC) y de capturador a la vez.
+- **El trago (paso 8)** usa la placa del vídeo, no una segunda. La escena deja de estar encogida
+  (pone `data-trago` en su contenedor y `css/deck.css` le quita la transformación) y su cámara compone
+  el recuadro en el mismo sitio con un desplazamiento de vista (`trago.recuadro` en `data-opciones`, que
+  tiene que cuadrar con `deck.css`): así las piezas pueden volar por toda la diapositiva. Encima del
+  vídeo dibuja otra escena con la cámara de su último plano (`VIDEO` en `js/escenas/mesa.js`): las
+  marcas que se encienden, la clavija y el USB. Los tests comprueban que esa cámara lleva las anclas de
+  `video/v2.json` a su sitio. El USB del vídeo y el del recuadro se relevan en el hueco que hay entre los
+  dos. Todo va en el mismo contexto WebGL que la mesa.
+- **Si el vídeo no carga**, las piezas vuelan al centro de la placa 3D de respaldo, sin marcas ni USB.
+  El PDF se queda en el paso 7 (`data-paso-pdf`).
 - **Sin WebGL** se queda el póster, la mesa entera (`img/escenas/mesa-paso1.png`); con movimiento
-  reducido, la cámara salta de una vista a otra.
+  reducido, la cámara salta de una vista a otra, y el trago, a su final.
 
 ## El cierre en 3D (diapositivas 15 a 18)
 

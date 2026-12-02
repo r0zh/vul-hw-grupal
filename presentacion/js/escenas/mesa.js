@@ -3,7 +3,7 @@
 // cable de disparo, el portátil y, delante, la CW1101 de escenas/placa.js: toda la mesa en una placa.
 // Es un montaje equivalente, no el nuestro: lo dicen las notas del ponente.
 //
-// mount(container, { static, step, ventana }) → { steps: 8, start, stop, step(n), update(datos), dispose }
+// mount(container, { static, step, ventana }) → { steps: 9, start, stop, step(n), update(datos), dispose }
 //   Pasos 0 a 2, la historia, a todo el contenedor y con rótulos:
 //     0  el chip en su placa de pruebas, de cerca; lo demás queda en la niebla
 //     1  la mesa entera: se pincha la sonda, crecen los cables y la pantalla dibuja una traza
@@ -11,8 +11,22 @@
 //   Pasos 3 a 7, el recuadro que acompaña al vídeo V2, sin rótulos: la cámara enfoca lo que equivale a cada
 //   pieza de la placa (3 el chip, 4 la resistencia y la sonda, 5 la pantalla del osciloscopio con un punto por
 //   muestra, 6 el osciloscopio y el portátil, 7 el cable de disparo).
+//   Paso 8, el trago: la cámara se aleja hasta ver la mesa entera en el recuadro y la CW1101 del vídeo V2, la de la
+//   izquierda de la diapositiva, se traga la mesa pieza a pieza. La resistencia con la sonda, el cable de disparo, el
+//   osciloscopio, su cable al portátil, el adaptador USB-serie con sus cables y la placa de pruebas con el chip
+//   salen del recuadro y vuelan, uno tras otro, a la pieza de la placa que hace lo mismo (el shunt, el capturador,
+//   el ADC con el capturador, el USB-C, el capturador con el USB-C y la víctima), que se enciende en azul al
+//   llegar; la placa da un respingo con cada uno. Queda el portátil: la cámara se acerca a él y le llega un USB que
+//   sale de la placa del vídeo.
 //   options.ventana  [ancho, alto] en fracción del contenedor: la parte central en la que se componen los pasos
-//                    3 a 7 (la diapositiva encoge la escena y enseña solo esa ventana). Por defecto, [1, 1].
+//                    3 a 8 (la diapositiva encoge la escena y enseña solo esa ventana). Por defecto, [1, 1].
+//   options.trago    { en, recuadro } para el paso 8: `en`, el selector, dentro de la diapositiva, del contenedor del
+//                    vídeo V2 (si en él no está el vídeo, sino su respaldo, las piezas van a su centro y no se
+//                    enciende nada); `recuadro`, [x, y, escala] del contenedor encogido en los pasos 3 a 7 (su
+//                    esquina de arriba a la izquierda, en px del contenedor, y la escala). En el trago la escena pone
+//                    data-trago en el contenedor: la diapositiva le quita la transformación (deck.css) y la escena
+//                    compone lo mismo en su sitio, a tamaño real, para que las piezas puedan salir del recuadro;
+//                    data-trago="suelta", cuando empiezan a volar, para quitarle también la máscara.
 //   update(datos)    lo que sale en las pantallas, medido con el Nano (js/figuras/mesa.js lo carga):
 //                    { muestras, cifrado, trazas }: los códigos del ADC del principio de una traza, la traza media
 //                    del cifrado entero y unas cuantas trazas para la lista del portátil. Con null, se quedan vacías.
@@ -25,8 +39,11 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { buildBoardModel } from './placa.js';
 import { PALETA, css } from '../paleta.js';
 
-const STEPS = 8;
+const STEPS = 9;
 const INSET = 3;          // primer paso del recuadro
+const TRAGO = 8;          // la CW1101 se traga la mesa de medida
+const GULP_DELAY = 1.05;  // segundos: el trago empieza cuando la cámara ya ha llegado
+const GULP = 5.4;         // y dura esto, de la primera pieza al USB
 const FOV = 24;
 const FLIGHT = 0.9;       // segundos de un cambio de vista
 const { clamp, lerp, degToRad } = THREE.MathUtils;
@@ -45,6 +62,35 @@ const PLACE = {
   laptop: { x: 330, z: -15, yaw: -0.3 },
   nano: { x: 80, z: 190, yaw: 0.5, y: 27, tilt: 0.72 },   // la CW1101 flota inclinada hacia quien mira
 };
+
+// El trago, en su orden: qué se va, a qué pieza de la CW1101 (SPOTS) y en qué tramo del trago (de 0 a 1); kick es el
+// respingo de la placa al tragárselo. Primero la medida, en el orden de la señal; luego lo que habla con el chip y,
+// al final, el chip mismo: en la CW1101, la víctima va en la misma placa.
+const SWALLOW = [
+  { id: 'sonda', into: ['shunt'], from: 0, to: 0.17, kick: 0.5, axis: [0.3, 1, 0.2], spin: 2.2 },
+  { id: 'disparo', into: ['capturador'], from: 0.08, to: 0.25, kick: 0.4, axis: [1, 0.3, 0.4], spin: 2.6 },
+  { id: 'osciloscopio', into: ['adc', 'capturador'], from: 0.17, to: 0.4, kick: 1, axis: [0.15, 1, -0.25], spin: 1.3 },
+  { id: 'enlace', into: ['usb'], from: 0.32, to: 0.47, kick: 0.35, axis: [0.5, 1, 0.6], spin: 2.4 },
+  { id: 'adaptador', into: ['capturador', 'usb'], from: 0.4, to: 0.57, kick: 0.45, axis: [0.8, 0.4, 1], spin: 2 },
+  { id: 'placa', into: ['victima'], from: 0.5, to: 0.7, kick: 0.8, axis: [0.2, 1, 0.5], spin: 1.6 },
+];
+const USB_GROW = [0.72, 1];   // el USB nuevo, de la placa del vídeo al portátil
+const NEAR = 0.4;             // profundidad del destino de cada pieza, en fracción de la de su sitio
+// Piezas de la CW1101, en las cotas de escenas/placa.js: centro (X, Y), ancho, fondo y altura de su cara de arriba (mm).
+const SPOTS = {
+  victima: [16.8, 54.2, 7.42, 7.64, 2.7],
+  shunt: [20.7, 51.85, 4.2, 3.2, 3.5],
+  adc: [16.6, 32.1, 7.45, 8.85, 2.9],
+  capturador: [15.2, 18.9, 13, 13, 3.3],
+  usb: [17.5, 2.6, 10.1, 7.6, 5],
+};
+// La CW1101 del vídeo V2, como se ve al final y en el bucle: la cámara K5 de cine/planos/v2.mjs (mm, en los ejes de sus
+// anclas: los de placa.js centrados, con la Y de la placa hacia −z; videoPoint pasa de una cota a ellos), la imagen
+// de 1152 × 724 y el suelo, bajo la placa, que flota 4 mm. tests/diapositivas.test.js comprueba que esta cámara
+// lleva las anclas de video/v2.json a su sitio.
+const VIDEO = { size: [1152, 724], eye: [-58.4, 184.2, 3.5], target: [-6.2, 1.5, 7.0], fov: 22, floor: -4.13 };
+const videoPoint = (x, y, h) => v3(x - 15, h, 30.55 - y);
+const USB_MOUTH = videoPoint(17.5, -1.5, 3.22);   // la boca del USB-C, a media altura
 
 // La placa de pruebas, en sus ejes: 30 columnas a 2,54 mm, cinco filas a cada lado del canal y dos raíles.
 const PITCH = 2.54, COLUMNS = 30, TOP = 8.5;
@@ -96,11 +142,14 @@ const POSES = [
   { at: 'screen', fit: [250, 150], az: -10, el: 5 },
   { at: v3(185, 88, -30), fit: [880, 320], az: -4, el: 13 },
   { at: v3(-80, 30, 40), fit: [400, 180], az: -8, el: 30 },
+  { at: v3(120, 92, 20), fit: [1060, 420], az: -5, el: 17 },
 ];
+// Al final del trago, la cámara se acerca al portátil, al que llega el USB desde la izquierda.
+const LAPTOP = { at: v3(318, 95, -40), fit: [445, 255], az: -6, el: 17 };
 const NO_FOG = [2500, 6000];
 const CAMERA = ['x', 'y', 'z', 'dist', 'az', 'el', 'fogNear', 'fogFar'];
 // Lo que enseña la pantalla del osciloscopio en cada paso.
-const SCREENS = ['apagada', 'entera', 'entera', 'entera', 'entera', 'cerca', 'entera', 'entera'];
+const SCREENS = ['apagada', 'entera', 'entera', 'entera', 'entera', 'cerca', 'entera', 'entera', 'entera'];
 
 const TEXTOS = {
   chip: '<strong>El chip que cifra</strong>',
@@ -109,6 +158,7 @@ const TEXTOS = {
   disparo: '<strong>Cable de disparo</strong>: avisa de cuándo empieza',
   portatil: '<strong>Portátil</strong>: guarda las trazas',
   nano: '<strong>ChipWhisperer-Nano</strong>: todo eso, en esta placa',
+  dentro: '<strong>Todo eso, dentro</strong> de la placa',
 };
 // Rótulos: en qué pasos salen, hacia dónde se apartan de su ancla (px) y por qué lado se enganchan.
 const LABELS = [
@@ -118,6 +168,7 @@ const LABELS = [
   { id: 'disparo', steps: [1], side: 'abajo', dx: 90, dy: 56, width: 540 },
   { id: 'portatil', steps: [1], side: 'abajo', dx: 0, dy: 52 },
   { id: 'nano', steps: [2], side: 'derecha', dx: 150, dy: -20 },
+  { id: 'dentro', steps: [TRAGO], side: 'arriba', dx: 0, dy: -46 },
 ];
 const DESCRIPTIONS = [
   'Mesa de laboratorio en 3D: un chip en una placa de pruebas.',
@@ -128,6 +179,9 @@ const DESCRIPTIONS = [
   'En la mesa de laboratorio: la pantalla del osciloscopio, con un punto por cada muestra de una traza.',
   'En la mesa de laboratorio: el osciloscopio, que guarda la traza entera, y el portátil que la recibe.',
   'En la mesa de laboratorio: el cable de disparo, del chip al osciloscopio.',
+  'La placa ChipWhisperer-Nano del vídeo se traga la mesa de laboratorio: la resistencia con la sonda, el cable de '
+    + 'disparo, el osciloscopio, el adaptador USB-serie y la placa de pruebas con el chip. Todo eso va dentro de la placa, '
+    + 'que se conecta al portátil por USB.',
 ];
 
 // ── Utilidades de modelado ──
@@ -193,6 +247,54 @@ function makeMaterials() {
   };
 }
 
+// La marca azul de una pieza de la CW1101 cuando se traga lo suyo: un rectángulo redondeado con un halo, como las
+// regiones del vídeo V2. Un lienzo por pieza, con su proporción, para que el borde tenga el mismo grosor.
+function spotMark(width, depth) {
+  const scale = 40, pad = 3.2, w = Math.round((width + 2 * pad) * scale), h = Math.round((depth + 2 * pad) * scale);
+  const canvas = makeCanvas(w, h), g = canvas.getContext('2d');
+  const accent = css(PALETA.acento), inset = pad * scale * 0.62;
+  g.shadowColor = accent;
+  g.shadowBlur = pad * scale * 0.4;
+  g.strokeStyle = accent;
+  g.lineWidth = scale * 0.55;
+  g.fillStyle = `${accent}30`;
+  g.beginPath();
+  g.roundRect(inset, inset, w - 2 * inset, h - 2 * inset, scale * 1.2);
+  g.fill();
+  g.stroke();
+  const material = new THREE.MeshBasicMaterial({ map: canvasTexture(canvas), transparent: true, opacity: 0,
+    depthWrite: false, toneMapped: false, fog: false });
+  return new THREE.Mesh(new THREE.PlaneGeometry(width + 2 * pad, depth + 2 * pad).rotateX(-Math.PI / 2), material);
+}
+
+// Lo que va a caballo del vídeo y del recuadro se desvanece en el hueco entre los dos: `edge` es un vec2 con la x del
+// lienzo (px del búfer) en la que aún se ve entero y la x desde la que ya no se ve, hacia un lado o hacia el otro.
+// Así el USB sale del vídeo por su borde, como su suelo, y entra en el recuadro por el suyo.
+const NO_EDGE = [1e6, 1e6 + 1];
+function fadeAt(material, edge) {
+  material.transparent = true;
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.edge = edge;
+    shader.fragmentShader = `uniform vec2 edge;\n${shader.fragmentShader.replace(/}\s*$/,
+      '  float gone = clamp((gl_FragCoord.x - edge.x) / (edge.y - edge.x), 0.0, 1.0);\n'
+      + '  gl_FragColor.a *= 1.0 - gone * gone * (3.0 - 2.0 * gone);\n}')}`;
+  };
+  return material;
+}
+
+// La clavija USB-C del cable al portátil, metida en el conector de la CW1101: su cola mira a +z.
+function usbPlug(mat) {
+  const plug = new THREE.Group();
+  const tip = new THREE.Mesh(new RoundedBoxGeometry(8.2, 2.4, 6, 2, 0.9), mat.metal);
+  tip.position.z = 1;
+  const boot = new THREE.Mesh(new RoundedBoxGeometry(12, 6.2, 15, 2, 2.2), mat.rubber);
+  boot.position.z = 11.5;
+  const sleeve = new THREE.Mesh(alongZ(new THREE.CylinderGeometry(1.7, 2.6, 8, 16)), mat.rubber);
+  sleeve.position.z = 22;
+  plug.add(tip, boot, sleeve);
+  return plug;
+}
+
 // ── La placa de pruebas, con el chip, la resistencia, la sonda y el adaptador USB-serie ──
 function buildBreadboard(mat) {
   const group = new THREE.Group();
@@ -240,6 +342,11 @@ function buildBreadboard(mat) {
   };
 }
 
+// Las pantallas vivas van casi pegadas a su carcasa: el desplazamiento de polígono las pone siempre delante, porque
+// desde algunos puntos del acercamiento del trago la tapa del portátil se colaba a franjas (z-fighting).
+const screenMaterial = (map) => new THREE.MeshBasicMaterial({ map, toneMapped: false,
+  polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+
 // ── El osciloscopio: un Rigol DS1102D, el de los laboratorios de la universidad ──
 // El modelo sale de Blender (modelos/README.md): 303 × 154 × 133 mm, con el frontal mirando a +z, el origen en el
 // centro de la caja y la cara delantera en z = SCOPE.front. Aquí solo se le pone la pantalla viva y los conectores
@@ -252,7 +359,7 @@ function buildScope(mat, screenMap) {
       if (object.isMesh && object.name === 'pantalla') {
         screenMap.flipY = false;    // las UV de glTF tienen v hacia abajo
         screenMap.needsUpdate = true;
-        object.material = new THREE.MeshBasicMaterial({ map: screenMap, toneMapped: false });
+        object.material = screenMaterial(screenMap);
       }
     });
     group.add(model);
@@ -289,22 +396,25 @@ function buildLaptop(mat, displayMap) {
       if (object.isMesh && object.name === 'pantalla') {
         displayMap.flipY = false;    // las UV de glTF tienen v hacia abajo
         displayMap.needsUpdate = true;
-        object.material = new THREE.MeshBasicMaterial({ map: displayMap, toneMapped: false });
+        object.material = screenMaterial(displayMap);
       }
     });
     group.add(model);
   });
   const ports = [v3(-178.95, 9.5, -54), v3(-178.95, 9.5, 14)];
   // Las clavijas USB de los dos cables, enchufadas
-  for (const p of ports) {
+  const plugs = ports.map((p) => {
     const collar = new THREE.Mesh(new RoundedBoxGeometry(3, 5.2, 11, 1, 0.5), mat.metal);
     collar.position.set(p.x - 1.4, p.y, p.z);
     const plug = new THREE.Mesh(new RoundedBoxGeometry(11, 6.4, 12, 2, 1.2), mat.rubber);
     plug.position.set(p.x - 8.2, p.y, p.z);
-    group.add(collar, plug);
-  }
+    const one = new THREE.Group();
+    one.add(collar, plug);
+    group.add(one);
+    return one;
+  });
   return {
-    group, ready,
+    group, ready, plugs,
     points: {
       // de cada conector, dónde acaba su cable y por dónde llega
       ports: ports.map((p) => ({ end: v3(p.x - 12, p.y, p.z), lead: v3(p.x - 40, 2.2, p.z) })),
@@ -629,6 +739,55 @@ export function mount(container, options = {}) {
   key.shadow.camera.updateProjectionMatrix();
   scene.add(key, key.target);
 
+  // ── La CW1101 del vídeo, para el trago ──
+  // Lo que se pinta encima del vídeo va en su propia escena, vista con la cámara del vídeo y encajada en su imagen:
+  // las marcas de las piezas, la clavija del USB y el cable hasta el borde del vídeo, con su sombra en su suelo.
+  const trago = options.trago ?? {};
+  const host = trago.en ? (container.closest('section') ?? document).querySelector(trago.en) : null;
+  const shrunk = Array.isArray(trago.recuadro) && trago.recuadro.length === 3 ? trago.recuadro.map(Number) : null;
+  const videoEdge = { value: new THREE.Vector2(...NO_EDGE) }, windowEdge = { value: new THREE.Vector2(...NO_EDGE) };
+  const videoScene = new THREE.Scene();
+  videoScene.environmentIntensity = scene.environmentIntensity;
+  const videoCam = new THREE.PerspectiveCamera(VIDEO.fov, VIDEO.size[0] / VIDEO.size[1], 5, 2000);
+  videoCam.position.set(...VIDEO.eye);
+  videoCam.lookAt(...VIDEO.target);
+  const marks = {};
+  for (const [id, [x, y, w, d, h]] of Object.entries(SPOTS)) {
+    marks[id] = spotMark(w, d);
+    marks[id].position.copy(videoPoint(x, y, h + 0.15));
+    videoScene.add(marks[id]);
+  }
+  // La punta de la clavija va dentro del conector, que es del vídeo: se queda el manguito, desde la boca.
+  const plug = usbPlug(mat);
+  plug.children[0].visible = false;
+  plug.position.copy(USB_MOUTH).add(v3(0, 0, -3.6));
+  const ground = VIDEO.floor + 1.75, out = (dz, dy = 0, dx = 0) => USB_MOUTH.clone().add(v3(dx, dy, dz));
+  const videoUsb = cable([out(20), out(30, -0.3), out(40, -2.4, -0.4), v3(USB_MOUTH.x - 1.2, ground + 1.2, USB_MOUTH.z + 52),
+    v3(USB_MOUTH.x - 2, ground, USB_MOUTH.z + 66), v3(USB_MOUTH.x - 3, ground, USB_MOUTH.z + 80)], 1.75, fadeAt(mat.cable.clone(), videoEdge), 80);
+  const videoFloor = new THREE.Mesh(new THREE.PlaneGeometry(400, 400),
+    fadeAt(new THREE.ShadowMaterial({ color: PALETA.tinta, opacity: 0.16 }), videoEdge));
+  videoFloor.rotation.x = -Math.PI / 2;
+  videoFloor.position.set(0, VIDEO.floor, 60);
+  const videoKey = new THREE.DirectionalLight(PALETA.superficie, 2.1);
+  videoKey.position.set(-70, 260, 40);
+  videoKey.target.position.set(0, 0, 60);
+  videoKey.castShadow = true;
+  videoKey.shadow.mapSize.set(1024, 1024);
+  videoKey.shadow.radius = 6;
+  videoKey.shadow.blurSamples = 14;
+  videoKey.shadow.bias = -0.0006;
+  Object.assign(videoKey.shadow.camera, { left: -110, right: 110, top: 110, bottom: -110, near: 100, far: 500 });
+  videoKey.shadow.camera.updateProjectionMatrix();
+  videoScene.add(plug, videoUsb, videoFloor, videoKey, videoKey.target);
+  videoScene.traverse((object) => {
+    if (!object.isMesh) return;
+    object.castShadow = object !== videoFloor && !object.material.isMeshBasicMaterial;
+    object.receiveShadow = object === videoFloor;
+  });
+  // El tramo del USB en el recuadro (usbIntoWindow), que se hace al usarlo.
+  const windowUsbMat = fadeAt(mat.cable.clone(), windowEdge);
+  let windowUsb = null, windowUsbKey = '';
+
   // Anclas de las vistas y de los rótulos.
   const anchors = {
     chip: world(bread.group, bread.points.chip),
@@ -639,6 +798,7 @@ export function mount(container, options = {}) {
   const labelAnchors = {
     chip: anchors.chip, resistencia: anchors.shunt, osciloscopio: world(scope.group, scope.points.top),
     disparo: cables.trigger.userData.curve.getPoint(0.5), portatil: world(laptop.group, laptop.points.front), nano: anchors.nano,
+    dentro: v3(0, 0, 0),   // en el trago, sobre la placa del vídeo (apply)
   };
   const text = (id) => container.querySelector(`:scope > [data-etiqueta="${id}"]`)?.innerHTML ?? TEXTOS[id] ?? '';
   const labels = makeLabels(stage, text);
@@ -661,20 +821,210 @@ export function mount(container, options = {}) {
     generator.dispose();
     texture.dispose();
   });
-  Promise.all([bread.ready, scope.ready, laptop.ready, studioReady]).catch((error) => console.warn('mesa: no se pudo cargar un modelo', error))
+  Promise.all([bread.ready, scope.ready, laptop.ready, studioReady])
+    .then(([[resistor, , , uart, wires]]) => { if (!disposed) prepareSwallow({ resistor, uart, wires }); })
+    .catch((error) => console.warn('mesa: no se pudo cargar un modelo', error))
     .finally(() => { modelsReady = true; schedule(); });
 
-  function go(name, to, duration = 0, delay = 0) {
+  // ── El trago ──
+  // Cada cosa que se traga va en un pivote centrado en ella (attach conserva dónde está), dentro de otro grupo que la
+  // estira en la dirección en que vuela: al moverlos, girarla y encogerla, vuela entera a su pieza de la CW1101 del
+  // vídeo como si la sorbieran. Se prepara cuando han llegado los modelos.
+  const pieces = [];
+  function prepareSwallow({ resistor, uart, wires }) {
+    const parts = {
+      sonda: [resistor, bread.probe, cables.probe],
+      disparo: [cables.trigger],
+      osciloscopio: [scope.group],
+      enlace: [cables.link, laptop.plugs[0]],
+      adaptador: [uart, wires, cables.messages],   // su clavija se queda en el portátil: es la del USB nuevo
+      placa: [bread.group],   // lo que le queda: la placa de pruebas, el chip y su puente a masa
+    };
+    for (const spec of SWALLOW) {
+      const objects = parts[spec.id].filter(Boolean);
+      const box = new THREE.Box3();
+      for (const object of objects) box.expandByObject(object);
+      const outer = new THREE.Group(), pivot = new THREE.Group();
+      box.getCenter(outer.position);
+      outer.add(pivot);
+      scene.add(outer);
+      outer.updateMatrixWorld(true);
+      for (const object of objects) pivot.attach(object);
+      // En vuelo no da sombra: el suelo de la mesa también está encima del vídeo. Con sombras VSM, lo que las recibe
+      // también entra en el mapa, así que deja de recibirlas.
+      const meshes = [];
+      pivot.traverse((object) => { if (object.isMesh && object.castShadow) meshes.push(object); });
+      pieces.push({ ...spec, outer, pivot, meshes, flying: false, home: outer.position.clone(), axis: v3(...spec.axis).normalize() });
+    }
+    schedule();
+  }
+
+  // El respingo de una pieza de la placa justo después de tragarse una cosa: de 0 a 1 y vuelta, en medio segundo.
+  function pulse(gulp, spec) {
+    const t = ((gulp - spec.to) * GULP) / 0.5;
+    return t > 0 && t < 1 ? Math.sin(Math.PI * t) * (1 - t) * 2.6 : 0;
+  }
+
+  // ── Del vídeo a la mesa ──
+  // Dónde está la imagen del vídeo, en px del contenedor de la mesa tal como está maquetado (sin transformaciones: en
+  // el trago no las tiene), y su punto fijo para el respingo, el centro de la placa. Sin vídeo (su respaldo, o la
+  // escena montada sin diapositiva), null.
+  const offsetOf = (el) => { let x = 0, y = 0; for (let e = el; e; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return [x, y]; };
+  const projected = new THREE.Vector3();
+  function videoLayout() {
+    const stageEl = host?.querySelector(':scope > .cine-v2');
+    if (!stageEl || !host.clientWidth) return null;
+    const [hx, hy] = offsetOf(host), [cx, cy] = offsetOf(container), [vw, vh] = VIDEO.size;
+    const k = Math.max(host.clientWidth / vw, host.clientHeight / vh);
+    const dx = (host.clientWidth - vw * k) / 2, dy = (host.clientHeight - vh * k) / 2;
+    videoCam.clearViewOffset();
+    projected.copy(videoPoint(15, 30.55, 1.6)).project(videoCam);
+    const ox = dx + ((projected.x + 1) / 2) * vw * k, oy = dy + ((1 - projected.y) / 2) * vh * k;
+    return { el: stageEl, x: hx - cx + dx, y: hy - cy + dy, w: vw * k, h: vh * k, ox, oy, ex: hx - cx, ey: hy - cy };
+  }
+  // La cámara del vídeo, encajada en su imagen dentro del lienzo de la mesa, crecida `bump` alrededor de la placa.
+  function fitVideo(layout, bump) {
+    const s = 1 + bump, px = layout.ex + layout.ox, py = layout.ey + layout.oy;
+    const x = px + (layout.x - px) * s, y = py + (layout.y - py) * s;
+    videoCam.setViewOffset(layout.w * s, layout.h * s, -x, -y, width, height);
+    videoCam.updateMatrixWorld();
+  }
+  // De un punto de la escena del vídeo a px del lienzo, y de unos px del lienzo a la escena de la mesa: al punto del
+  // rayo que está a `depth` mm de la cámara (de profundidad, no de distancia).
+  const toCanvas = (point) => { projected.copy(point).project(videoCam); return [((projected.x + 1) / 2) * width, ((1 - projected.y) / 2) * height]; };
+  const raycaster = new THREE.Raycaster(), ndc = new THREE.Vector2(), look = new THREE.Vector3();
+  function castAt(x, y, cam = camera) {
+    ndc.set((x / width) * 2 - 1, 1 - (y / height) * 2);
+    raycaster.setFromCamera(ndc, cam);
+    return raycaster.ray;
+  }
+  const atDepth = (x, y, depth, out, cam = camera) => {
+    const ray = castAt(x, y, cam);
+    cam.getWorldDirection(look);
+    return out.copy(ray.origin).addScaledVector(ray.direction, depth / ray.direction.dot(look));
+  };
+  // La ventana del recuadro, en px del contenedor sin transformar: [x, y, ancho, alto].
+  const windowRect = () => {
+    const [x0, y0, s] = shrunk, w = inset[0] * width, h = inset[1] * height;
+    return [x0 + (s * (width - w)) / 2, y0 + (s * (height - h)) / 2, s * w, s * h];
+  };
+
+  // El tramo del USB en el recuadro: entra colgando por su borde izquierdo, baja a la mesa y llega a la toma en la que
+  // estaba el adaptador. Entra por donde lo vería la cámara cuando acaba de acercarse al portátil (LAPTOP), a la altura a
+  // la que el cable del vídeo sale por su borde derecho y a la profundidad de la toma. Así no depende de la cámara:
+  // solo se rehace si cambia el tamaño o esa altura.
+  const lookout = new THREE.PerspectiveCamera(FOV, 2.5, 8, 4000);
+  function usbIntoWindow(exitY) {
+    const key = `${width}x${height}:${exitY.toFixed(0)}`;
+    if (windowUsb && key === windowUsbKey) return windowUsb;
+    windowUsbKey = key;
+    if (windowUsb) { scene.remove(windowUsb); windowUsb.geometry.dispose(); }
+    lookout.aspect = width / height;
+    aim(lookout, frame(LAPTOP, ...inset));
+    const [left, top, , tall] = windowRect(), y = clamp(exitY, top + 40, top + tall - 40);
+    const depth = -home.copy(toBoard.end).applyMatrix4(lookout.matrixWorldInverse).z;
+    const start = atDepth(left - 90, y, depth, v3(), lookout), enter = atDepth(left - 10, y + 8, depth, v3(), lookout);
+    const sag = onTable(lerp(enter.x, toBoard.lead.x, 0.5), lerp(enter.z, toBoard.lead.z, 0.5), 2.2);
+    sag.y = lerp(enter.y, 2.2, 0.75);
+    windowUsb = cable([start, enter, sag, toBoard.lead, toBoard.end], 2.2, windowUsbMat, 120);
+    windowUsb.castShadow = windowUsb.receiveShadow = false;   // con VSM, recibirlas también es darlas
+    scene.add(windowUsb);
+    return windowUsb;
+  }
+
+  const target = new THREE.Vector3(), control = new THREE.Vector3(), ahead = new THREE.Vector3(), lift = new THREE.Vector3();
+  const spin = new THREE.Quaternion(), FORWARD = v3(0, 0, 1), home = new THREE.Vector3();
+  const bezier = (out, piece, f) => out.set(0, 0, 0).addScaledVector(piece.home, (1 - f) ** 2)
+    .addScaledVector(control, 2 * (1 - f) * f).addScaledVector(target, f * f);
+  // Adónde va cada pieza, en px del lienzo: a su pieza de la placa del vídeo o, sin vídeo, al centro de su sitio.
+  function destination(spec, layout) {
+    if (layout) {
+      const at = spec.into.map((id) => toCanvas(videoPoint(SPOTS[id][0], SPOTS[id][1], SPOTS[id][4])));
+      return at.reduce(([sx, sy], [x, y]) => [sx + x / at.length, sy + y / at.length], [0, 0]);
+    }
+    if (host?.clientWidth) {
+      const [hx, hy] = offsetOf(host), [cx, cy] = offsetOf(container);
+      return [hx - cx + host.clientWidth / 2, hy - cy + host.clientHeight / 2];
+    }
+    return [width * 0.25, height * 0.5];
+  }
+  function placeSwallow(layout) {
+    const gulp = state.gulp;
+    for (const piece of pieces) {
+      const u = part(gulp, piece.from, piece.to), { outer, pivot } = piece;
+      outer.visible = u < 1;
+      if (piece.flying !== u > 0) {
+        piece.flying = u > 0;
+        for (const mesh of piece.meshes) mesh.castShadow = mesh.receiveShadow = !piece.flying;
+      }
+      if (u <= 0) {
+        outer.position.copy(piece.home);
+        outer.quaternion.identity();
+        outer.scale.setScalar(1);
+        pivot.quaternion.identity();
+        continue;
+      }
+      // Primero se encoge un poco, como si tiraran de ella; luego vuela, cada vez más deprisa, se estira hacia la
+      // placa del vídeo y se hace pequeña. Vuela hacia quien mira (su destino está a NEAR de su profundidad): la
+      // placa del vídeo está más cerca que la mesa, y así la pieza crece por el camino antes de desaparecer.
+      const grab = part(u, 0, 0.18), fly = part(u, 0.1, 1) ** 1.7;
+      const depth = -home.copy(piece.home).applyMatrix4(camera.matrixWorldInverse).z;
+      atDepth(...destination(piece, layout), depth * NEAR, target);
+      lift.set(0, 1, 0).applyQuaternion(camera.quaternion);
+      control.lerpVectors(piece.home, target, 0.45).addScaledVector(lift, 0.2 * piece.home.distanceTo(target));
+      bezier(outer.position, piece, fly);
+      bezier(ahead, piece, Math.min(1, fly + 0.02)).sub(outer.position);
+      if (ahead.lengthSq() < 1e-6) ahead.subVectors(target, piece.home);
+      outer.quaternion.setFromUnitVectors(FORWARD, ahead.normalize());
+      const size = Math.max(0.001, (1 - fly ** 2.4) * (1 - 0.08 * Math.sin(Math.PI * grab)));
+      const stretch = 1 + 3.2 * fly * (1 - fly) * (0.4 + fly);
+      outer.scale.set(size / Math.sqrt(stretch), size / Math.sqrt(stretch), size * stretch);
+      // El giro va por dentro, deshaciendo la orientación del estirón: solo se estira en la dirección del vuelo.
+      spin.setFromAxisAngle(piece.axis, fly * piece.spin);
+      pivot.quaternion.copy(outer.quaternion).invert().multiply(spin);
+    }
+    // Las piezas de la placa se encienden cuando les llega lo suyo, dan un respingo y se quedan encendidas.
+    for (const [id, mark] of Object.entries(marks)) {
+      let lit = 0, pop = 0;
+      for (const spec of SWALLOW) {
+        if (!spec.into.includes(id)) continue;
+        lit = Math.max(lit, part(gulp, spec.to - 0.03, spec.to + 0.05));
+        pop = Math.max(pop, pulse(gulp, spec));
+      }
+      mark.visible = lit > 0.01 && layout !== null;
+      mark.material.opacity = 0.95 * lit;
+      mark.scale.setScalar(1 + 0.3 * pop);
+    }
+    // El USB: la clavija entra en la placa del vídeo, el cable sale por el borde del vídeo y otro tramo llega al portátil.
+    const usb = layout ? part(gulp, ...USB_GROW) : 0;
+    plug.visible = usb > 0.001;
+    plug.scale.setScalar(Math.max(0.001, back(part(usb, 0, 0.2))));
+    grow(videoUsb, part(usb, 0.1, 0.5));
+    const into = part(usb, 0.45, 1);
+    if (into > 0 && shrunk) {
+      // A la altura a la que el cable del vídeo cruza su borde derecho.
+      const curve = videoUsb.userData.curve, edge = layout.x + layout.w;
+      let exitY = layout.y + layout.h / 2;
+      for (let i = 0; i <= 60; i++) {
+        const [x, y] = toCanvas(curve.getPoint(i / 60));
+        exitY = y;
+        if (x >= edge) break;
+      }
+      grow(usbIntoWindow(exitY), into);
+    } else if (windowUsb) windowUsb.visible = false;
+  }
+
+  function go(name, to, duration = 0, delay = 0, curve = ease) {
     if (!(duration > 0) || state[name] === undefined) { tweens.delete(name); state[name] = to; return; }
     if (state[name] === to && !tweens.has(name)) return;
-    tweens.set(name, { from: state[name], to, start: null, duration: duration * 1000, delay: delay * 1000 });
+    tweens.set(name, { from: state[name], to, start: null, duration: duration * 1000, delay: delay * 1000, curve });
   }
 
   function advance(now) {
     for (const [name, tween] of tweens) {
       tween.start ??= now;
       const t = clamp((now - tween.start - tween.delay) / tween.duration, 0, 1);
-      state[name] = lerp(tween.from, tween.to, ease(t));
+      state[name] = lerp(tween.from, tween.to, tween.curve(t));
       if (t === 1) tweens.delete(name);
     }
     return tweens.size > 0;
@@ -682,25 +1032,46 @@ export function mount(container, options = {}) {
 
   // Adónde tiene que llegar cada cosa en el paso n. La distancia sale de lo que tiene que caber: en el contenedor
   // entero o, en los pasos del recuadro, en su ventana central.
-  function targets(n) {
-    const pose = POSES[n], [fw, fh] = n >= INSET ? inset : [1, 1];
+  function frame(pose, fw = 1, fh = 1) {
     const at = typeof pose.at === 'string' ? anchors[pose.at] : pose.at;
     const tan = Math.tan(degToRad(FOV / 2)), aspect = width / height || 2.5;
     const dist = Math.max(pose.fit[1] / (2 * tan * fh), pose.fit[0] / (2 * tan * aspect * fw));
     const [fogFrom, fogTo] = pose.fog ?? NO_FOG;
+    return { x: at.x, y: at.y, z: at.z, dist, az: pose.az, el: pose.el, fogNear: dist + fogFrom, fogFar: dist + fogTo };
+  }
+
+  function targets(n) {
+    const [fw, fh] = n >= INSET ? inset : [1, 1];
     return {
-      x: at.x, y: at.y, z: at.z, dist, az: pose.az, el: pose.el, fogNear: dist + fogFrom, fogFar: dist + fogTo,
+      ...frame(POSES[n], fw, fh),
       measure: Number(n >= 1), trigger: Number(n >= 1), nano: Number(n === 2), veil: n === 2 ? VEIL : 0,
-      tint: Number(n < 6), link: Number(n === 6), mark: Number(n === 7),
+      tint: Number(n < 6 || n === TRAGO), link: Number(n === 6), mark: Number(n === 7), gulp: Number(n === TRAGO),
     };
   }
 
+  // Coloca una cámara en una vista. En el trago el contenedor no está encogido: la cámara compone lo mismo en el sitio
+  // del recuadro, a tamaño real.
+  function aim(cam, view) {
+    const dist = view.dist, el = degToRad(view.el), az = degToRad(view.az), flat = dist * Math.cos(el);
+    cam.position.set(view.x + flat * Math.sin(az), view.y + dist * Math.sin(el), view.z + flat * Math.cos(az));
+    cam.lookAt(view.x, view.y, view.z);
+    if (container.dataset.trago) cam.setViewOffset(shrunk[2] * width, shrunk[2] * height, -shrunk[0], -shrunk[1], width, height);
+    else if (cam.view?.enabled) cam.clearViewOffset();
+    cam.updateMatrixWorld();
+  }
+
   function apply() {
-    const el = degToRad(state.el), az = degToRad(state.az), flat = state.dist * Math.cos(el);
-    camera.position.set(state.x + flat * Math.sin(az), state.y + state.dist * Math.sin(el), state.z + flat * Math.cos(az));
-    camera.lookAt(state.x, state.y, state.z);
-    scene.fog.near = state.fogNear;
-    scene.fog.far = state.fogFar;
+    // La cámara: la del paso y, al final del trago, con la mesa ya vacía, el acercamiento al portátil.
+    const near = ease(part(state.gulp, 0.6, 0.92)), close = near > 0 ? frame(LAPTOP, ...inset) : null;
+    const view = Object.fromEntries(CAMERA.map((name) => [name, close ? lerp(state[name], close[name], near) : state[name]]));
+    aim(camera, view);
+    const tragoOn = Boolean(container.dataset.trago);
+    if (tragoOn) {
+      const loose = state.gulp > 0 ? 'suelta' : 'recuadro';   // la máscara se va cuando las piezas echan a volar
+      if (container.dataset.trago !== loose) container.dataset.trago = loose;
+    }
+    scene.fog.near = view.fogNear;
+    scene.fog.far = view.fogFar;
     const out = part(state.measure, 0.12, 0.5), grown = part(state.measure, 0.35, 1);
     bread.probe.visible = out > 0;
     bread.probe.scale.setScalar(Math.max(0.001, back(out)));
@@ -712,6 +1083,26 @@ export function mount(container, options = {}) {
     veil.material.opacity = state.veil;
     nano.visible = state.nano > 0.01;
     nano.scale.setScalar(Math.max(0.001, back(state.nano)));
+    // El vídeo: dónde está y su respingo, que es el de la placa (crece un poco alrededor de su centro).
+    const layout = tragoOn ? videoLayout() : null;
+    let bump = 0;
+    if (layout) {
+      for (const spec of SWALLOW) bump += 0.024 * spec.kick * pulse(state.gulp, spec);
+      layout.el.style.transformOrigin = `${layout.ox.toFixed(1)}px ${layout.oy.toFixed(1)}px`;
+      layout.el.style.transform = bump > 1e-4 ? `scale(${(1 + bump).toFixed(4)})` : '';
+      fitVideo(layout, bump);
+      const dpr = renderer.getPixelRatio(), [left] = windowRect(), right = layout.x + layout.w;
+      // Los dos tramos del USB se relevan en el hueco entre el vídeo y el recuadro.
+      const middle = (right + left) / 2;
+      videoEdge.value.set((middle - 40) * dpr, (middle - 4) * dpr);
+      windowEdge.value.set((middle + 30) * dpr, (middle - 6) * dpr);
+      // El rótulo, sobre el borde de arriba de la placa del vídeo.
+      atDepth(...toCanvas(videoPoint(30, 30.55, 1.6)), 1000, labelAnchors.dentro);
+    } else if (host?.clientWidth && tragoOn) {
+      const [hx, hy] = offsetOf(host), [cx, cy] = offsetOf(container);
+      atDepth(hx - cx + host.clientWidth / 2, hy - cy + host.clientHeight * 0.2, 1000, labelAnchors.dentro);
+    }
+    placeSwallow(layout);
     // En azul, la medida; en los pasos 6 y 7, solo el cable del que se habla.
     mat.signal.color.lerpColors(mat.cableColor, accent, state.tint);
     mat.triggerCable.color.lerpColors(mat.cableColor, accent, state.mark);
@@ -739,6 +1130,14 @@ export function mount(container, options = {}) {
     apply();
     drawScreens();
     renderer.render(scene, camera);
+    // Encima, lo que va sobre el vídeo, con su cámara; con su propio fondo de profundidad.
+    if (container.dataset.trago === 'suelta' && Object.values(marks).some((mark) => mark.visible)) {
+      videoScene.environment = scene.environment;
+      renderer.autoClear = false;
+      renderer.clearDepth();
+      renderer.render(videoScene, videoCam);
+      renderer.autoClear = true;
+    }
     labels.place(camera, width, height, labelAnchors);
     if (updated && modelsReady) container.dataset.ready = '1';
   }
@@ -766,6 +1165,12 @@ export function mount(container, options = {}) {
     go('trigger', to.trigger, time(0.8), to.trigger ? 0.55 : 0);
     go('veil', to.veil, time(0.6));
     go('nano', to.nano, time(0.5), to.nano ? 0.35 : 0);
+    // El trago: el contenedor deja de encogerse (deck.css) en el mismo dibujo en que la cámara pasa a componer el
+    // recuadro en su sitio. Al salir, todo vuelve a su sitio de golpe y sin la transición de deck.css.
+    const tragoOn = current === TRAGO && !isStatic && shrunk !== null;
+    if (tragoOn && !container.dataset.trago) container.dataset.trago = 'recuadro';
+    if (!tragoOn && container.dataset.trago) leaveTrago();
+    go('gulp', to.gulp, to.gulp ? time(GULP) : 0, to.gulp ? GULP_DELAY : 0, (t) => t);
     for (const name of ['tint', 'link', 'mark']) go(name, to[name], time(0.4));
     // Al cambiar lo que enseña la pantalla, vuelve a barrer; al salir del paso 0, cuando la cámara ya ha llegado.
     if (SCREENS[current] !== screenMode) {
@@ -773,9 +1178,22 @@ export function mount(container, options = {}) {
       go('sweep', 0);
       go('sweep', 1, time(1.1), from === 0 ? 0.9 : 0.4);
     }
-    labels.show(current, time(FLIGHT * 750));
+    labels.show(current, time(current === TRAGO ? (GULP_DELAY + GULP) * 1000 : FLIGHT * 750));
     container.setAttribute('aria-label', DESCRIPTIONS[current]);
+    // Al entrar o salir del trago, el dibujo nuevo tiene que llegar con el cambio de deck.css, no un fotograma después.
+    if (tragoOn !== (from === TRAGO)) draw();
     schedule();
+  }
+
+  function leaveTrago() {
+    container.style.transition = 'none';
+    delete container.dataset.trago;
+    void getComputedStyle(container).transform;   // aplica el recuadro ya, sin transición
+    container.style.transition = '';
+    const stageEl = host?.querySelector(':scope > .cine-v2');
+    if (stageEl) stageEl.style.transform = stageEl.style.transformOrigin = '';
+    videoEdge.value.set(...NO_EDGE);
+    windowEdge.value.set(...NO_EDGE);
   }
 
   function resize() {
@@ -825,9 +1243,11 @@ export function mount(container, options = {}) {
       if (frameId !== null) cancelAnimationFrame(frameId);
       observer.disconnect();
       labels.dispose();
-      scene.environment = null;
+      if (container.dataset.trago) leaveTrago();
+      scene.environment = videoScene.environment = null;
       environment?.dispose();
       releaseScene(scene);
+      releaseScene(videoScene);
       renderer.dispose();
       renderer.forceContextLoss();
       stage.remove();

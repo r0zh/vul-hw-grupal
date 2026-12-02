@@ -59,7 +59,7 @@ elige la clave, vota con el móvil y ve el resultado en la demo. Roberto explica
 | 2 | `indice` | De la fuga a la clave | — | — | Juan Diego | 20 s | 0:30 |
 | 3 | `juego` | Una de estas monedas está trucada | «Tirar», «Seguir tirando» y «Parar», tocar la moneda que dice la sala y «Comprobar»; ↻ para otra partida | La sala dice la letra | Juan Diego | 2 min 5 s | 0:50 |
 | 4 | `candidatos` | De 10 monedas a 256 | → 2 veces: las monedas enseñan su valor (00 a FF) y salen las 16 partidas | Al cerrar, Juan Diego pregunta si el consumo de un chip puede delatar su clave | Juan Diego | 30 s | 2:55 |
-| 5 | `montaje` | Lo que medimos | → 7 veces: la mesa de laboratorio en 3D (el chip solo, la mesa entera y la placa delante) y después el vídeo V2, con la mesa en un recuadro | «¿Con qué aparato la veríais?»; la placa de verdad, en la mano | Juan Diego | 1 min 40 s | 3:25 |
+| 5 | `montaje` | Lo que medimos | → 8 veces: la mesa de laboratorio en 3D (el chip solo, la mesa entera y la placa delante), después el vídeo V2, con la mesa en un recuadro, y al final la placa del vídeo se traga la mesa | «¿Con qué aparato la veríais?»; la placa de verdad, en la mano | Juan Diego | 1 min 40 s | 3:25 |
 | 6 | `spa` | Ver las rondas sin saber nada | → 3 veces | — | Brian | 50 s | 5:05 |
 | 7 | `punto-de-ataque` | El punto débil: la primera ronda | → 1 vez | — | Brian | 50 s | 5:55 |
 | 8 | `fuga` | El consumo depende de los datos | → 4 veces | «¿Qué gasta más, ceros o unos?» | Brian | 1 min 15 s | 6:45 |

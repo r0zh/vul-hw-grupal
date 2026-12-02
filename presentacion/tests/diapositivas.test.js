@@ -161,7 +161,7 @@ test('la página del móvil (sala.html) no carga nada de fuera y ofrece las apue
   }
 });
 
-test('en el montaje, la mesa de laboratorio va antes que el vídeo y después lo acompaña en un recuadro', () => {
+test('en el montaje, la mesa de laboratorio va antes que el vídeo, después lo acompaña en un recuadro y al final la CW1101 del vídeo se la traga', () => {
   const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
   const slide = slides.find((x) => x.attrs.id === 'montaje');
   const steps = Number(slide.attrs['data-pasos']);
@@ -170,14 +170,15 @@ test('en el montaje, la mesa de laboratorio va antes que el vídeo y después lo
   const scene = read('js/escenas/mesa.js');
   const constant = (name) => Number(scene.match(new RegExp(`^const ${name} = (\\d+);`, 'm'))?.[1]);
   assert.equal(steps, constant('STEPS') - 1, 'data-pasos no es el número de pasos de js/escenas/mesa.js');
-  const wait = constant('INSET');
+  const wait = constant('INSET'), gulp = constant('TRAGO');
+  assert.equal(gulp, steps, 'el trago es el último paso de la diapositiva');
   // El vídeo espera esos pasos escondido, y su respaldo en 3D lleva los mismos pasos, con los trozos en su orden.
   const video = body.match(/<div class="escena montaje-placa"[^>]*>/)?.[0] ?? '';
   assert.match(video, new RegExp(`data-paso="${wait}"`), 'el vídeo sale cuando la mesa pasa al recuadro');
   const options = JSON.parse(video.match(/data-opciones='([^']+)'/)[1]);
   assert.equal(options.espera, wait, '«espera» son los pasos de la mesa a toda la diapositiva');
   assert.equal(options.orden.length, steps + 1, 'el respaldo necesita un paso de la placa por cada paso de la diapositiva');
-  assert.deepEqual(options.orden.slice(wait), [3, 4, 2, 1, 0], 'el respaldo sigue el orden de los trozos del vídeo');
+  assert.deepEqual(options.orden.slice(wait, gulp), [3, 4, 2, 1, 0], 'el respaldo sigue el orden de los trozos del vídeo');
   for (const id of ['victima', 'shunt', 'adc', 'capturador', 'regalado']) {
     assert.match(body, new RegExp(`<template data-etiqueta="${id}">`), `falta la etiqueta «${id}» del vídeo`);
   }
@@ -206,8 +207,50 @@ test('en el montaje, la mesa de laboratorio va antes que el vídeo y después lo
   const side = body.match(/<div class="montaje-lado"[^>]*>[\s\S]*?<\/div>\s*<\/div>/)?.[0] ?? '';
   assert.match(side, new RegExp(`^<div class="montaje-lado" data-paso="${wait}">`), 'la columna del recuadro sale con el vídeo');
   for (let k = 0; k <= steps; k++) {
-    assert.equal(side.includes(`<p data-solo="${k}">`), k >= wait, `frase bajo el recuadro en el paso ${k}`);
+    assert.equal(side.includes(`<p data-solo="${k}">`), k >= wait && k < gulp, `frase bajo el recuadro en el paso ${k}`);
   }
+  // El trago: una marca que sale en su paso hace que deck.css quite la tarjeta del vídeo, que se queda.
+  assert.match(body, new RegExp(`<i class="mesa-trago" data-paso="${gulp}"`), 'falta la marca del trago');
+  assert.match(css, /\.mesa-trago\.visible\) > \.montaje-placa :is\(\.cine-card, \.cine-guias\) \{\s*opacity: 0;/,
+    'en el trago se queda la tarjeta del vídeo');
+  // La escena sabe dónde está el vídeo y dónde queda encogida: con data-trago, deck.css le quita la transformación y la
+  // máscara del recuadro tiene que caer donde caía, en px del contenedor sin transformar.
+  const trago = JSON.parse(bench.match(/data-opciones='([^']+)'/)[1]).trago;
+  assert.ok(video.includes(`class="escena ${trago.en.slice(1)}"`), 'el trago no apunta al contenedor del vídeo');
+  const block = (selector) => css.match(new RegExp(`${selector}[^{]*\\{([^}]*)\\}`))?.[1] ?? '';
+  const move = block(shrunk.slice(0, -3)).match(/transform: translate\((-?\d+)px, (-?\d+)px\) scale\(([\d.]+)\);/);
+  assert.match(block('\\.montaje \\.mesa '), /transform-origin: 100% 0;/, 'la mesa se encoge hacia su esquina de arriba a la derecha');
+  assert.ok(move, 'deck.css no dice cómo se encoge la mesa');
+  const [width, height] = [Number(size[1]), Number(size[2])], k = Number(move[3]);
+  assert.deepEqual(trago.recuadro, [width - k * width + Number(move[1]), Number(move[2]), k], '«recuadro» no es la transformación de deck.css');
+  const open = block('\\.mesa-marco > \\.mesa\\[data-trago\\] ');
+  assert.match(open, /transform: none;/);
+  assert.match(open, /transition: none;/, 'al entrar en el trago, el contenedor tiene que cambiar de golpe');
+  const place = open.match(/mask-position: (\d+)px (\d+)px;/), sized = open.match(/mask-size: (\d+)px (\d+)px;/);
+  const [x0, y0] = trago.recuadro;
+  assert.deepEqual([place?.[1], place?.[2], sized?.[1], sized?.[2]].map(Number),
+    [x0 + (k * (width - mask[1])) / 2, y0 + (k * (height - mask[2])) / 2, k * mask[1], k * mask[2]], 'la máscara del trago no cae en el recuadro');
+  assert.match(block('\\.mesa\\[data-trago="suelta"\\] '), /mask-image: none;/, 'cuando vuelan las piezas, la mesa no tiene que tener máscara');
+  // La cámara del vídeo que usa la escena para encontrar las piezas de la placa lleva las anclas de video/v2.json a su sitio.
+  const cam = scene.match(/^const VIDEO = \{ size: \[(\d+), (\d+)\], eye: \[([^\]]+)\], target: \[([^\]]+)\], fov: ([\d.]+)/m);
+  assert.ok(cam, 'js/escenas/mesa.js no dice la cámara del vídeo');
+  const [W, H] = [Number(cam[1]), Number(cam[2])], eye = cam[3].split(',').map(Number), aim = cam[4].split(',').map(Number);
+  const sub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a.reduce((t, v, i) => t + v * b[i], 0);
+  const unit = (a) => a.map((v) => v / Math.hypot(...a));
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const ahead = unit(sub(aim, eye)), right = unit(cross(ahead, [0, 1, 0])), up = cross(right, ahead);
+  const half = Math.tan((Number(cam[5]) * Math.PI) / 360);
+  const v2 = JSON.parse(read('video/v2.json'));
+  assert.deepEqual([v2.width, v2.height], [W, H], 'la imagen del vídeo no es la de js/escenas/mesa.js');
+  const anchors = { victima: [1.8, 2.7, -23.65], shunt: [5.7, 3.41, -21.3], adc: [1.6, 2.7, -1.55], capturador: [0.2, 3.1, 11.65] };
+  for (const [id, point] of Object.entries(anchors)) {
+    const d = sub(point, eye), z = dot(d, ahead);
+    const at = [0.5 + dot(d, right) / z / (2 * half * (W / H)), 0.5 - dot(d, up) / z / (2 * half)];
+    const json = v2.anchors[id][v2.bucle[0]];
+    assert.ok(Math.hypot(at[0] - json[0], at[1] - json[1]) < 0.002, `el ancla «${id}» no cae en su sitio con la cámara de la escena`);
+  }
+  // El PDF se queda en el recuadro: la foto fija del trago diría menos que la del vídeo con su rótulo.
+  assert.equal(Number(slide.attrs['data-paso-pdf']), gulp - 1);
 });
 
 // ── Las escenas 3D del cierre (js/escenas/estudio.js) ──
