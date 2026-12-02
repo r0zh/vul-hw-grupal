@@ -1,7 +1,7 @@
 # Presentación
 
 Presentación oral del trabajo: 25 diapositivas (19 y 6 anexos para las preguntas) que abren con un
-juego de monedas ([más abajo](#el-juego-de-las-monedas-diapositiva-2)), con escenas 3D, dos vídeos
+juego de monedas ([más abajo](#el-juego-de-las-monedas-diapositiva-3)), con escenas 3D, dos vídeos
 path-traced ([más abajo](#vídeos-path-traced)), una demo del ataque en directo sobre una clave que elige el público desde el móvil
 ([más abajo](#la-sala-la-clave-la-pone-el-público-diapositiva-11)) y notas del ponente. El
 guion del equipo (orden, tiempos, vocabulario y prueba de comprensión) está en
@@ -61,9 +61,9 @@ paso, las notas, quién presenta y cuánto tiempo tiene (el reparto es una propu
 diapositiva, la hora y un cronómetro que empieza con la primera navegación, con pausa y reinicio. Sus
 flechas, AvPág y RePág también mueven la presentación.
 
-## El juego de las monedas (diapositiva 2)
+## El juego de las monedas (diapositiva 3)
 
-Abre la charla, antes de cualquier término técnico. Diez monedas de 1 € modeladas en 3D
+Abre la charla, justo tras el índice y antes de explicar nada técnico. Diez monedas de 1 € modeladas en 3D
 ([`js/escenas/monedas.js`](js/escenas/monedas.js)); una está trucada y sale cara el 60 % de las veces.
 La trucada se sortea en cada partida y no la sabe nadie, tampoco el ponente. Las tiradas son simuladas.
 Lo monta [`js/figuras/juego-monedas.js`](js/figuras/juego-monedas.js), y se juega con el ratón:
@@ -94,7 +94,7 @@ Lo monta [`js/figuras/juego-monedas.js`](js/figuras/juego-monedas.js), y se jueg
 - **Para ensayarlo suelto:** [`juego.html`](juego.html) admite `?trucada=0..9&semilla=<entero>` para
   fijar la partida y `&static=1` para ver el estado del PDF.
 
-## De 10 monedas a 256 (diapositiva 3)
+## De 10 monedas a 256 (diapositiva 4)
 
 Un adelanto, en unos 30 s y dos pulsaciones de →, de qué es cada moneda en el ataque
 ([`js/escenas/candidatos.js`](js/escenas/candidatos.js)). La equivalencia entera (tirada, trampa y franja)
@@ -114,7 +114,7 @@ es la del puente, la 10. Es un esquema y no una medida, y lo dicen las notas del
 - **Movimiento reducido:** sin vuelos ni vueltas; cada paso sale entero.
 - **PDF y sin WebGL:** el paso 2, con su póster `img/escenas/candidatos-paso2.png`.
 - La pregunta que cierra el juego («¿Podríamos descubrir la clave de un chip mirando cuánta corriente
-  consume?») se hace al final de esta diapositiva, justo antes del índice.
+  consume?») se hace al final de esta diapositiva y da paso al montaje, que empieza a contestarla.
 
 ## La sala: la clave la pone el público (diapositiva 11)
 

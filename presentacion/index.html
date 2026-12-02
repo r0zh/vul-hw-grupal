@@ -42,16 +42,41 @@
     </div>
     <aside class="notas" data-quien="Juan Diego" data-tiempo="30 s">
       <ul>
-        <li>Saludo y equipo. Frase de entrada: «Vamos a sacar la clave de un cifrado midiendo cuánta corriente gasta el chip, sin leer su memoria y sin romper AES. Pero antes, un juego.»</li>
+        <li>Saludo y equipo. Frase de entrada: «Vamos a sacar la clave de un cifrado midiendo cuánta corriente gasta el chip, sin leer su memoria y sin romper AES.» Y pasar al índice.</li>
         <li>La placa gira sola: es el modelo 3D en tiempo real. Decir «la placa es nuestro modelo 3D: la podemos girar y ver por debajo» y arrastrarla: se le da la vuelta en cualquier dirección, también por debajo para enseñar la cara de abajo, y con la rueda se acerca.</li>
-        <li>Reparto: Juan Diego, 1 a 5 con el juego, las 256 monedas, el índice y el montaje (5 min 5 s); Brian, 6 a 10 (4 min 45 s); Alberto, 11 a 13 con la sala y la demo (4 min 30 s); Roberto, 14 a 18 (5 min 30 s). Las preguntas, cada uno las de su parte.</li>
+        <li>Reparto: Juan Diego, 1 a 5 con el índice, el juego, las 256 monedas y el montaje (5 min 5 s); Brian, 6 a 10 (4 min 45 s); Alberto, 11 a 13 con la sala y la demo (4 min 30 s); Roberto, 14 a 18 (5 min 30 s). Las preguntas, cada uno las de su parte.</li>
         <li>Unos 19 min 50 s con la demo, para un hueco de 25 con las preguntas. Si hay que recortar: el juego en una sola partida, el SPA en dos pasos y, del montaje, el vídeo con una frase por paso.</li>
       </ul>
     </aside>
   </section>
 
-  <!-- 2 · El juego de las monedas (js/figuras/juego-monedas.js): se juega con Tirar, Seguir tirando/Parar, tocando la moneda y Comprobar -->
-  <section class="diapo completa" id="juego" data-titulo="Una de estas monedas está trucada" data-seccion="">
+  <!-- 2 · Índice -->
+  <section class="diapo indice" id="indice" data-titulo="Índice" data-seccion="" data-partes>
+    <div class="cabecera">
+      <h2 class="titulo">De la fuga a la clave</h2>
+      <p class="lede">Importa: ya ha salido del laboratorio, de bombillas a procesadores (Ronen et al., 2017; Lipp et al., 2021).</p>
+    </div>
+    <ol class="partes">
+      <li><span class="n">1</span><b>El juego</b><span>Diez monedas y una trucada</span></li>
+      <li><span class="n">2</span><b>La medida</b><span>La placa y la señal que medimos</span></li>
+      <li><span class="n">3</span><b>El ataque</b><span>Del consumo a la clave, byte a byte</span></li>
+      <li><span class="n">4</span><b>La demo</b><span>Vuestra clave, la apuesta y el resultado</span></li>
+      <li><span class="n">5</span><b>Defensas</b><span>Qué lo encarece y cuánto</span></li>
+      <li><span class="n">6</span><b>Conclusiones</b><span>Puntos fuertes y débiles</span></li>
+    </ol>
+    <p class="fuente en-linea">Artículo base: J. Mishra y S. K. Sahay, «Modern Hardware Security: A Review of Attacks and Countermeasures», arXiv:2501.04394, 2025.</p>
+    <aside class="notas" data-quien="Juan Diego" data-tiempo="20 s">
+      <ul>
+        <li>Medir lo que el chip deja escapar mientras trabaja se llama análisis de canal lateral. Con un ataque de este tipo se sacó la clave del firmware de unas bombillas conectadas (Ronen et al., 2017) y hay variantes que leen el consumo por software (PLATYPUS, Lipp et al., 2021). Partimos del artículo de Mishra y Sahay, que está abajo.</li>
+        <li>Seis partes, en el orden de la memoria con dos cambios: empezamos con un juego y las defensas van después de verlo funcionar.</li>
+        <li>«Empezamos jugando. Al final de la parte 3 volveremos a las monedas: veréis qué es cada pieza del juego en el ataque. En la cuarta parte elegiréis la clave para la demo.»</li>
+        <li>Señalar la tira de abajo: «Aquí veréis siempre en qué parte estamos». A su derecha, el número de diapositiva.</li>
+      </ul>
+    </aside>
+  </section>
+
+  <!-- 3 · El juego de las monedas (js/figuras/juego-monedas.js): se juega con Tirar, Seguir tirando/Parar, tocando la moneda y Comprobar -->
+  <section class="diapo completa" id="juego" data-titulo="Una de estas monedas está trucada" data-seccion="El juego">
     <h2 class="titulo">Una de estas monedas está trucada</h2>
     <div class="escena juego" data-modulo="js/figuras/juego-monedas.js" data-3d>
       <img class="poster" src="img/escenas/monedas-paso0.png" alt="">
@@ -68,8 +93,8 @@
     </aside>
   </section>
 
-  <!-- 3 · De 10 monedas a 256 (js/escenas/candidatos.js): un adelanto. Las monedas son los 256 valores posibles de un byte de la clave; la equivalencia entera (tirada, trampa, franja) es la del puente, la 10. -->
-  <section class="diapo completa cuadricula" id="candidatos" data-titulo="De 10 monedas a 256" data-seccion="" data-pasos="2">
+  <!-- 4 · De 10 monedas a 256 (js/escenas/candidatos.js): un adelanto. Las monedas son los 256 valores posibles de un byte de la clave; la equivalencia entera (tirada, trampa, franja) es la del puente, la 10. -->
+  <section class="diapo completa cuadricula" id="candidatos" data-titulo="De 10 monedas a 256" data-seccion="El juego" data-pasos="2">
     <h2 class="titulo">De 10 monedas a 256</h2>
     <p class="lede" data-paso="1">Cada moneda, un candidato: un valor posible de un byte de la clave. Una es la buena; no sabemos cuál.</p>
     <div class="escena candidatos" data-modulo="js/escenas/candidatos.js" data-opciones='{"desde":"#juego .escena"}' data-3d>
@@ -82,31 +107,7 @@
         <li>→ Salen los valores, del 00 al FF: los números del 0 al 255 escritos como los escribe el ordenador, con dos cifras del 0 a la F. «Cada moneda es un valor posible de ese byte: un candidato. Una es la buena y no sabemos cuál, como no sabíamos cuál era la trucada.» Así, en la 11, la sala ya conoce el 00 a FF cuando elija su byte.</li>
         <li>→ «La clave tiene 16 bytes: 16 partidas como esta.» No son 256 elevado a 16 combinaciones a la vez: cada byte se juega por su cuenta, y por qué se puede lo cuenta Brian en la 7. Qué es una tirada y qué es la trampa no se adelanta: es la 10.</li>
         <li>Es un esquema, no una medida: las monedas no salen de ningún dato y ninguna está marcada como la buena.</li>
-        <li>Cierre: «¿Podríamos descubrir la clave de un chip mirando cuánta corriente consume?» Esperar cinco segundos y escuchar una o dos respuestas antes de pasar al índice.</li>
-      </ul>
-    </aside>
-  </section>
-
-  <!-- 4 · Índice -->
-  <section class="diapo indice" id="indice" data-titulo="Índice" data-seccion="" data-partes>
-    <div class="cabecera">
-      <h2 class="titulo">De la fuga a la clave</h2>
-      <p class="lede">Importa: ya ha salido del laboratorio, de bombillas a procesadores (Ronen et al., 2017; Lipp et al., 2021).</p>
-    </div>
-    <ol class="partes">
-      <li><span class="n">1</span><b>La medida</b><span>La placa y la señal que medimos</span></li>
-      <li><span class="n">2</span><b>El ataque</b><span>Del consumo a la clave, byte a byte</span></li>
-      <li><span class="n">3</span><b>La demo</b><span>Vuestra clave, la apuesta y el resultado</span></li>
-      <li><span class="n">4</span><b>Defensas</b><span>Qué lo encarece y cuánto</span></li>
-      <li><span class="n">5</span><b>Conclusiones</b><span>Puntos fuertes y débiles</span></li>
-    </ol>
-    <p class="fuente en-linea">Artículo base: J. Mishra y S. K. Sahay, «Modern Hardware Security: A Review of Attacks and Countermeasures», arXiv:2501.04394, 2025.</p>
-    <aside class="notas" data-quien="Juan Diego" data-tiempo="20 s">
-      <ul>
-        <li>Medir lo que el chip deja escapar mientras trabaja se llama análisis de canal lateral. Con un ataque de este tipo se sacó la clave del firmware de unas bombillas conectadas (Ronen et al., 2017) y hay variantes que leen el consumo por software (PLATYPUS, Lipp et al., 2021). Partimos del artículo de Mishra y Sahay, que está abajo.</li>
-        <li>Cinco partes, en el orden de la memoria con un cambio: las defensas van después de verlo funcionar.</li>
-        <li>«Al final de la parte 2 volveremos a las monedas: veréis qué es cada pieza del juego en el ataque. En la tercera parte elegiréis la clave para la demo.»</li>
-        <li>Señalar la tira de abajo: «Aquí veréis siempre en qué parte estamos». A su derecha, el número de diapositiva.</li>
+        <li>Cierre: «¿Podríamos descubrir la clave de un chip mirando cuánta corriente consume?» Esperar cinco segundos y escuchar una o dos respuestas: la siguiente, «Lo que medimos», empieza a contestarla.</li>
       </ul>
     </aside>
   </section>
@@ -521,7 +522,7 @@
           <span class="check neutro"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
           <p>La respuesta: unas 100 trazas.</p>
         </div>
-        <!-- La partida del juego (diapositiva 2): sin partida, o en el PDF, se queda este texto. -->
+        <!-- La partida del juego (diapositiva 3): sin partida, o en el PDF, se queda este texto. -->
         <div class="escena recuerdo" data-modulo="js/figuras/recuerdo.js">
           <p><span class="recuerdo-juego">Las monedas: <b>unas 1000 tiradas</b></span><br>El ataque: <b>unas 100 trazas</b></p>
         </div>

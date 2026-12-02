@@ -41,9 +41,9 @@ test('data-pasos cubre todos los data-paso y data-solo', () => {
 });
 
 test('el orden de las diapositivas es el del guion (NARRATIVA.md)', () => {
-  // El juego de las monedas va justo tras la portada, y sus 256 monedas, detrás; el puente juego → ataque, antes de
-  // elegir la clave y votar.
-  const order = ['portada', 'juego', 'candidatos', 'indice', 'montaje', 'spa', 'punto-de-ataque', 'fuga',
+  // El índice va justo tras la portada; después, el juego de las monedas y sus 256 monedas; el puente juego → ataque,
+  // antes de elegir la clave y votar.
+  const order = ['portada', 'indice', 'juego', 'candidatos', 'montaje', 'spa', 'punto-de-ataque', 'fuga',
     'dpa-cpa', 'puente', 'pregunta', 'apuesta', 'demo', 'por-dentro', 'resultados', 'mapa', 'contramedidas', 'conclusiones', 'preguntas'];
   assert.deepEqual(slides.slice(0, order.length).map((s) => s.attrs.id), order);
   const script = readFileSync(new URL('../NARRATIVA.md', import.meta.url), 'utf8');
@@ -51,7 +51,7 @@ test('el orden de las diapositivas es el del guion (NARRATIVA.md)', () => {
   assert.deepEqual(schedule, order, 'el guion de los ponentes sigue un orden distinto');
   for (const s of slides.slice(order.length)) assert.equal(s.attrs['data-seccion'], 'Anexos', `${s.attrs.id} va tras las preguntas`);
   assert.equal(slides.at(-1).attrs.id, 'anexo-cuentas', 'la fórmula del CPA va en el último anexo');
-  const juego = slides[1].body;
+  const juego = slides.find((s) => s.attrs.id === 'juego').body;
   assert.match(juego, /data-modulo="js\/figuras\/juego-monedas\.js"/);
   assert.doesNotMatch(withoutNotes(juego), /<p\b/, 'el juego no lleva más texto que el título');
 });
@@ -319,7 +319,7 @@ test('las conclusiones responden a la pregunta del principio y dan lo fuerte y l
   assert.match(block, /data-modulo="js\/escenas\/caja\.js"[^>]*data-3d/);
   assert.equal(steps, sceneSteps - 1, 'data-pasos no es el número de pasos de js/escenas/caja.js');
   assert.deepEqual(labels, known, 'los rótulos de la diapositiva no son los de la escena');
-  // La pregunta del principio, la que cierra las 256 monedas (3) justo antes del índice, es la del subtítulo.
+  // La pregunta del principio, la que cierra las 256 monedas (4) y da paso al montaje, es la del subtítulo.
   const question = slides.find((s) => s.attrs.id === 'candidatos').body.match(/«(¿Podríamos descubrir[^»]+)»/)?.[1];
   assert.ok(question, 'las 256 monedas ya no acaban con la pregunta');
   assert.ok(text(body.match(/<p class="lede">([\s\S]*?)<\/p>/)[1]).startsWith(question), 'el subtítulo no es la pregunta del principio');

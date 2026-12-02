@@ -8,7 +8,7 @@ el manejo del juego y de la demo, en el [`README.md`](README.md).
 
 Reglas que no cambian:
 
-- **Abrimos con un juego**, antes de cualquier término técnico: diez monedas, una trucada, y se tira
+- **Abrimos con un juego**, justo tras el índice y antes de explicar nada técnico: diez monedas, una trucada, y se tira
   hasta que alguien de la sala sepa decir cuál es. Después se explica el ataque de verdad y qué es cada
   pieza del juego en él.
 - **Lo mínimo de matemáticas.** Las diapositivas principales no llevan fórmulas (lo comprueba
@@ -29,8 +29,8 @@ moneda trucada destaca tras muchas tiradas.
 
 | En el juego | En el ataque | Dónde se ve |
 |---|---|---|
-| Diez monedas, una trucada | 256 candidatos por byte de la clave, uno correcto; y 16 bytes a la vez con las mismas trazas | 2, 3, 10 y 14 |
-| Una tirada | Una traza: la corriente mientras el chip cifra un mensaje nuevo (**no** una ronda ni un ciclo). Se mide el principio del cifrado, donde está la fuga | 2, 5, 6 y 10 |
+| Diez monedas, una trucada | 256 candidatos por byte de la clave, uno correcto; y 16 bytes a la vez con las mismas trazas | 3, 4, 10 y 14 |
+| Una tirada | Una traza: la corriente mientras el chip cifra un mensaje nuevo (**no** una ronda ni un ciclo). Se mide el principio del cifrado, donde está la fuga | 3, 5, 6 y 10 |
 | El % de caras; 50 % si la moneda es normal | El parecido entre lo que predice un candidato y el consumo, de 0 a 1 (no es un porcentaje); cerca de 0 si es falso | 9, 10 y 14 |
 | La trampa: sale cara el 60 % | La fuga: el consumo se parece a lo que predice la clave correcta | 8, 9 y 10 |
 | Lo que puede hacer el azar (la franja azul), que se estrecha con más tiradas | El azar de los 255 falsos (el plano de la montaña, la línea gris de la demo), que baja con más trazas | 10, 13 y 14 |
@@ -56,9 +56,9 @@ elige la clave, vota con el móvil y ve el resultado en la demo. Roberto explica
 | Nº | id | Título | Qué se pulsa | Participación | Quién | Tiempo | Empieza |
 |---|---|---|---|---|---|---|---|
 | 1 | `portada` | Leer una clave AES en el consumo | Opcional: arrastrar la placa 3D, que gira sola, para darle la vuelta, también por debajo (la rueda la acerca), y decir «la placa es nuestro modelo 3D: la podemos girar y ver por debajo» | — | Juan Diego | 30 s | 0:00 |
-| 2 | `juego` | Una de estas monedas está trucada | «Tirar», «Seguir tirando» y «Parar», tocar la moneda que dice la sala y «Comprobar»; ↻ para otra partida | La sala dice la letra | Juan Diego | 2 min 5 s | 0:30 |
-| 3 | `candidatos` | De 10 monedas a 256 | → 2 veces: las monedas enseñan su valor (00 a FF) y salen las 16 partidas | Al cerrar, Juan Diego pregunta si el consumo de un chip puede delatar su clave | Juan Diego | 30 s | 2:35 |
-| 4 | `indice` | De la fuga a la clave | — | — | Juan Diego | 20 s | 3:05 |
+| 2 | `indice` | De la fuga a la clave | — | — | Juan Diego | 20 s | 0:30 |
+| 3 | `juego` | Una de estas monedas está trucada | «Tirar», «Seguir tirando» y «Parar», tocar la moneda que dice la sala y «Comprobar»; ↻ para otra partida | La sala dice la letra | Juan Diego | 2 min 5 s | 0:50 |
+| 4 | `candidatos` | De 10 monedas a 256 | → 2 veces: las monedas enseñan su valor (00 a FF) y salen las 16 partidas | Al cerrar, Juan Diego pregunta si el consumo de un chip puede delatar su clave | Juan Diego | 30 s | 2:55 |
 | 5 | `montaje` | Lo que medimos | → 7 veces: la mesa de laboratorio en 3D (el chip solo, la mesa entera y la placa delante) y después el vídeo V2, con la mesa en un recuadro | «¿Con qué aparato la veríais?»; la placa de verdad, en la mano | Juan Diego | 1 min 40 s | 3:25 |
 | 6 | `spa` | Ver las rondas sin saber nada | → 3 veces | — | Brian | 50 s | 5:05 |
 | 7 | `punto-de-ataque` | El punto débil: la primera ronda | → 1 vez | — | Brian | 50 s | 5:55 |
@@ -78,7 +78,7 @@ elige la clave, vota con el móvil y ve el resultado en la demo. Roberto explica
 
 Son 17 min 20 s más 2 min 30 s de demo (19 min 50 s), para un hueco de unos 25 min por grupo contando
 las preguntas (tres grupos en hora y media). Reparto acordado el 2026-11-30 para que sea equitativo,
-con las 256 monedas (3) desde el 2026-12-02: Juan Diego habla 5 min 5 s (1 a 5), Brian 4 min 45 s (6 a 10),
+con las 256 monedas (4) desde el 2026-12-02: Juan Diego habla 5 min 5 s (1 a 5), Brian 4 min 45 s (6 a 10),
 Alberto 4 min 30 s con la demo (11 a 13) y Roberto 5 min 30 s (14 a 18). Las preguntas, cada uno las de su parte.
 
 **Si hay que recortar** (algo más de un minuto), por este orden:
@@ -99,7 +99,7 @@ Los cuatro dicen lo mismo con las mismas palabras, que son las de la pantalla.
 |---|---|
 | texto claro | mensaje («el texto claro» solo la primera vez, en la 8) |
 | traza | traza: la corriente del chip durante un cifrado; en el juego, una tirada (se define en la 5) |
-| candidato k | candidato: cada uno de los 256 valores posibles de un byte de la clave (la palabra sale en la 3, con las 256 monedas) |
+| candidato k | candidato: cada uno de los 256 valores posibles de un byte de la clave (la palabra sale en la 4, con las 256 monedas) |
 | peso de Hamming | número de unos (el nombre técnico, una vez en voz alta en la 8) |
 | correlación, \|ρ\| | parecido: 0 es nada y 1, idéntico (correlación solo en los anexos 20 y 25) |
 | ruido, mejor falso, 4/√N | lo que puede hacer el azar; su techo es «el falso con más suerte» |
@@ -117,7 +117,7 @@ No se dice:
 
 - Cuál es la moneda trucada antes de comprobar: no la sabe nadie, tampoco el ponente.
 - «Hemos roto AES». AES sigue siendo seguro: lo que falla es una implementación que filtra.
-- En la 3, cuántas claves hay en total (256 elevado a 16): cada byte se juega por su cuenta, y eso es lo
+- En la 4, cuántas claves hay en total (256 elevado a 16): cada byte se juega por su cuenta, y eso es lo
   que se enseña. Tampoco qué son la tirada y la trampa: eso es la 10.
 - «Una ronda» o «un ciclo» por una tirada. La tirada es una traza: la corriente mientras el chip cifra
   un mensaje. Tampoco «un cifrado medido entero»: las 5000 muestras cubren su principio.
@@ -162,8 +162,8 @@ y se saltan si va justo de tiempo.
 
 | Gancho | Dónde | Qué se hace | Cómo se cierra |
 |---|---|---|---|
-| El juego de las monedas | 2 | Se tira hasta que alguien dice la letra con seguridad; se toca esa moneda y «Comprobar» | «¡Acertado con N tiradas!», «Acertado, pero con suerte» (la barra aún estaba dentro de la franja) o «No era esa» y otra partida. La N vuelve en la 15 |
-| Pregunta oral antes del índice | 3 | «¿Podríamos descubrir la clave de un chip mirando cuánta corriente consume?» y 5 s para escuchar a la clase | En la 18 está en el subtítulo, con la respuesta: «La del nuestro, sí» |
+| El juego de las monedas | 3 | Se tira hasta que alguien dice la letra con seguridad; se toca esa moneda y «Comprobar» | «¡Acertado con N tiradas!», «Acertado, pero con suerte» (la barra aún estaba dentro de la franja) o «No era esa» y otra partida. La N vuelve en la 15 |
+| Pregunta oral antes del montaje | 4 | «¿Podríamos descubrir la clave de un chip mirando cuánta corriente consume?» y 5 s para escuchar a la clase | En la 18 está en el subtítulo, con la respuesta: «La del nuestro, sí» |
 | ¿Con qué aparato? | 5, paso 0 | Con el chip solo en pantalla: «¿Con qué aparato veríais su corriente?» (la pregunta está escrita) | En el paso 1: la mesa de laboratorio entera, con el osciloscopio y una traza nuestra en su pantalla. En el paso 2, «todo eso, en esta placa», y se enseña la placa de verdad |
 | ¿Ceros o unos? | 8, antes del paso 3 | Pregunta rápida | En el paso 3: más unos, más corriente |
 | ¿Cambian las medidas? | 9, paso 0 | Pregunta rápida | En el paso 1: no, solo se recolocan |
@@ -200,8 +200,8 @@ Para quien haga de público en un ensayo:
 |---|---|---|
 | 1 | ¿Por qué el consumo del chip puede delatar la clave? | 8 |
 | 2 | ¿Por qué el ataque va byte a byte? | 7 |
-| 3 | En la analogía, ¿qué es cada moneda, cada tirada y la trampa? | 2, 3 y 10 |
-| 4 | ¿Por qué no basta con una traza, ni con diez? | 2, 10 y 14 |
+| 3 | En la analogía, ¿qué es cada moneda, cada tirada y la trampa? | 3, 4 y 10 |
+| 4 | ¿Por qué no basta con una traza, ni con diez? | 3, 10 y 14 |
 | 5 | En la montaña, ¿qué es la altura y qué es el plano? ¿Qué cambia al meter más trazas? | 14 |
 | 6 | ¿Cuántas trazas hicieron falta en nuestra placa y cuánto se tarda en capturarlas? | 15 |
 | 7 | Con monedas, ¿por qué frenan el ataque barajar y las esperas al azar? ¿Por qué barajar solo multiplicó las trazas por 3,6? | 14, 16 y 17 |

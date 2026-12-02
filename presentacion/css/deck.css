@@ -334,14 +334,14 @@ sup { font-size: .6em; line-height: 0; }
 /* Sin la aclaración del modelo 3D (portada y respaldo del vídeo de «Lo que medimos»): se dice de palabra si alguien pregunta */
 .portada-placa .cw1101-note, .montaje-placa .cw1101-note { display: none; }
 
-/* 2 · El juego de las monedas (js/figuras/juego-monedas.js pone sus propios mandos) */
+/* 3 · El juego de las monedas (js/figuras/juego-monedas.js pone sus propios mandos) */
 .escena.juego { flex: 1; }
 
-/* 3 · De 10 monedas a 256 (js/escenas/candidatos.js pone los valores, el contador y la frase de las 16 partidas) */
+/* 4 · De 10 monedas a 256 (js/escenas/candidatos.js pone los valores, el contador y la frase de las 16 partidas) */
 .cuadricula .lede { max-width: none; font-size: 34px; }
 .escena.candidatos { flex: 1; }
 
-/* 3 · La pregunta y la clave del público */
+/* 11 · La pregunta y la clave del público */
 .pregunta { justify-content: center; gap: 48px; }
 .pregunta .titulo { font-size: 96px; letter-spacing: -.04em; }
 .clave { display: flex; flex-direction: column; gap: 22px; max-width: 1240px; }
@@ -437,25 +437,25 @@ sup { font-size: .6em; line-height: 0; }
 .sala-cuenta b { color: var(--c-tinta); font-weight: 650; }
 .sala-acciones { display: flex; align-items: center; gap: 28px; }
 
-/* 4 · Índice */
+/* 2 · Índice: seis partes */
 .indice { justify-content: center; gap: 64px; }
 .partes {
   list-style: none;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 32px;
   counter-reset: none;
 }
 .partes li { display: flex; flex-direction: column; gap: 14px; padding-top: 28px; border-top: 3px solid var(--c-linea); }
 .partes .n { font-size: 48px; line-height: 1; font-weight: 500; letter-spacing: -.02em; color: var(--c-acento); font-variant-numeric: tabular-nums; }
-.partes b { font-size: 44px; line-height: 1.08; font-weight: 650; letter-spacing: -.025em; }
+.partes b { font-size: 40px; line-height: 1.08; font-weight: 650; letter-spacing: -.025em; }
 .partes span:last-child { font-size: 28px; line-height: 1.3; color: var(--c-tenue); }
 
-/* 5, 7 · Escena ancha con su pie */
+/* 6, 8 · Escena ancha con su pie */
 .escena-ancha { flex: 1; margin: 0 -40px; }
 
-/* 6 · Punto de ataque (y la fórmula, en el anexo «anexo-cuentas») */
+/* 7 · Punto de ataque (y la fórmula, en el anexo «anexo-cuentas») */
 .aes { width: 100%; height: auto; overflow: visible; }
 .aes text { font-family: var(--ff-sans); font-size: 25px; font-weight: 550; letter-spacing: -.01em; fill: var(--c-tinta); }
 .aes .t-tenue { fill: var(--c-eje); font-weight: 500; font-size: 24px; }
@@ -504,7 +504,7 @@ sup { font-size: .6em; line-height: 0; }
 .ataque .aes { margin-top: auto; }
 .ataque .razones { margin-bottom: auto; }
 
-/* 8 · Así se nota el candidato correcto (figura nube) */
+/* 9 · Así se nota el candidato correcto (figura nube) */
 .dpa-cpa .cuerpo { flex: 1; display: grid; grid-template-columns: 560px 1fr; gap: 64px; min-height: 0; }
 .metodos { display: flex; flex-direction: column; gap: 20px; padding-top: 12px; }
 .metodos .nota { font-size: 26px; color: var(--c-tenue); padding-bottom: 4px; }
@@ -546,7 +546,7 @@ sup { font-size: .6em; line-height: 0; }
 .nube-svg .recta { fill: none; stroke: var(--c-tenue); stroke-width: 4; stroke-linecap: round; transition: d .9s var(--ease), stroke .5s; }
 .nube[data-paso-actual="1"] .recta { stroke: var(--c-acento); }
 
-/* 9 · Puente: en el juego → en el ataque. Seis filas con la misma rejilla: icono y
+/* 10 · Puente: en el juego → en el ataque. Seis filas con la misma rejilla: icono y
    texto del juego, flecha, icono y texto del ataque; cada texto, un titular y una línea. */
 .puente { gap: 28px; }
 .equivalencias { display: flex; flex-direction: column; margin-block: auto; }
@@ -578,7 +578,7 @@ sup { font-size: .6em; line-height: 0; }
 .eq .pg { fill: #a1a1a6; }
 .eq .pa { fill: var(--c-acento); fill-opacity: .8; }
 
-/* 10 · Montaje */
+/* 5 · Montaje */
 .montaje .cuerpo { position: relative; flex: 1; display: grid; grid-template-columns: 1fr 520px; gap: 48px; min-height: 0; }
 .montaje-placa { margin: -24px 0 0 -40px; }
 .montaje-placa.visible { transition-delay: .2s; }   /* el vídeo sale cuando la mesa ya se ha apartado */
@@ -623,7 +623,7 @@ sup { font-size: .6em; line-height: 0; }
 .mesa-pie { display: grid; min-height: 68px; align-items: start; }
 .mesa-pie > p { grid-area: 1 / 1; font-size: 26px; line-height: 1.3; font-weight: 500; letter-spacing: -.012em; }
 
-/* 11 · Apuesta */
+/* 12 · Apuesta */
 .apuesta .cuerpo { flex: 1; display: grid; grid-template-columns: 1fr 900px; gap: 80px; align-items: center; }
 .apuesta .titulo { font-size: 88px; }
 .opciones { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 22px; }
@@ -666,13 +666,13 @@ sup { font-size: .6em; line-height: 0; }
 .opcion .votos { margin-left: auto; font-size: 40px; font-weight: 600; color: var(--c-tenue); font-variant-numeric: tabular-nums; }
 .opcion.gana .votos { color: var(--c-acento); }
 
-/* 12 · Demo, casi a pantalla completa (y el juego, la 2) */
+/* 13 · Demo, casi a pantalla completa (y el juego, la 3) */
 /* Abajo, sitio para el número de diapositiva y el botón de sonido, que si no pisan la demo. */
 .diapo.completa { padding: 56px 64px 80px; gap: 20px; }
 .completa .titulo { font-size: 48px; letter-spacing: -.025em; }
 .escena.demo { flex: 1; }
 
-/* 13 · Por dentro */
+/* 14 · Por dentro */
 .por-dentro .cuerpo { flex: 1; display: grid; grid-template-columns: 1fr 500px; gap: 40px; min-height: 0; }
 .por-dentro .cuerpo > .escena { margin: -20px 0 -40px -60px; }
 .por-dentro-lado { display: flex; flex-direction: column; justify-content: center; gap: 28px; }
@@ -691,7 +691,7 @@ sup { font-size: .6em; line-height: 0; }
 .por-dentro .pie > * { font-size: 34px; line-height: 1.3; }
 .clave-idea { font-size: 30px !important; font-weight: 600; padding-top: 24px; border-top: 2px solid var(--c-linea); }
 
-/* 14 · Resultados: los 100 candados a todo el ancho y, debajo, el recuento y la respuesta a la apuesta */
+/* 15 · Resultados: los 100 candados a todo el ancho y, debajo, el recuento y la respuesta a la apuesta */
 .resultados { gap: 0; padding-bottom: 104px; }
 .resultados .cabecera { gap: 14px; }
 .resultados .lede { max-width: none; }
@@ -728,7 +728,7 @@ sup { font-size: .6em; line-height: 0; }
 .recuerdo p { font-size: 27px; line-height: 1.35; color: var(--c-tenue); }
 .recuerdo b { color: var(--c-tinta); font-weight: 650; }
 
-/* 15 · Mapa conceptual: la cadena en 3D (js/figuras/mapa.js) y, encima, los nombres y las frases. Todo va en los
+/* 16 · Mapa conceptual: la cadena en 3D (js/figuras/mapa.js) y, encima, los nombres y las frases. Todo va en los
    píxeles de la escena, que mide 1920 × 440: entre dos eslabones hay 372. */
 .mapa { gap: 0; padding-bottom: 104px; }
 .mapa .cabecera { gap: 14px; }
@@ -758,7 +758,7 @@ sup { font-size: .6em; line-height: 0; }
 .mapa-defensas p { font-size: 25px; line-height: 1.26; color: var(--c-eje); text-wrap: balance; }
 .mapa-defensas .t-marca { font-size: 24px; font-weight: 650; color: var(--c-acento); }
 
-/* 16 · Contramedidas: la montaña a todo el ancho y, debajo, una tarjeta por versión, cada una bajo la suya */
+/* 17 · Contramedidas: la montaña a todo el ancho y, debajo, una tarjeta por versión, cada una bajo la suya */
 .contramedidas { gap: 0; padding-bottom: 104px; }
 .contramedidas .cabecera { gap: 14px; }
 /* A todo el ancho: al alejarse la cámara, las otras montañas entran desde el borde de la diapositiva. */
@@ -785,7 +785,7 @@ sup { font-size: .6em; line-height: 0; }
 /* La tarjeta de la versión que se está viendo destaca sobre las de antes; con las tres montañas, todas por igual. */
 .contramedidas:not(:has(.garantia.visible)) .medidas > li.visible:has(~ li.visible) { opacity: .5; }
 
-/* 17 · Conclusiones: la caja fuerte a todo el ancho y, debajo, lo fuerte y lo débil */
+/* 18 · Conclusiones: la caja fuerte a todo el ancho y, debajo, lo fuerte y lo débil */
 .conclusiones { gap: 0; padding-bottom: 104px; }
 .conclusiones .cabecera { gap: 14px; }
 .conclusiones .lede { max-width: none; }
@@ -802,7 +802,7 @@ sup { font-size: .6em; line-height: 0; }
 .balance li { font-size: 28px; line-height: 1.3; letter-spacing: -.014em; }
 .balance li b { font-weight: 650; }
 
-/* 17 · Preguntas */
+/* 19 · Preguntas */
 .preguntas { display: grid; grid-template-columns: 1fr 380px; grid-template-rows: auto auto; align-content: center; column-gap: 80px; row-gap: 64px; }
 .preguntas h2 { grid-column: 1; }
 .preguntas .enlaces { grid-column: 1; }

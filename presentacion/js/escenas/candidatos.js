@@ -1,4 +1,4 @@
-// De las diez monedas del juego a 256: los valores posibles de un byte de la clave (diapositiva 3). Es un esquema:
+// De las diez monedas del juego a 256: los valores posibles de un byte de la clave (diapositiva 4). Es un esquema:
 // no hay ninguna medida, y ninguna moneda se marca como la buena, porque no se sabe cuál es.
 //
 //   paso 0  las diez monedas salen donde estaban en el juego y se reparten en una cuadrícula de 16 × 16; el
