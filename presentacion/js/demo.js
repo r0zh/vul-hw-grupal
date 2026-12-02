@@ -713,7 +713,7 @@ export function mount(container, options = {}) {
   function reward(n) {
     rewarded = true;
     const secs = (performance.now() - t0) / 1000;
-    // La cifra de la apuesta (diapositiva 11) se queda en la tarjeta: el contador de trazas sigue subiendo.
+    // La cifra de la apuesta (diapositiva 12) se queda en la tarjeta: el contador de trazas sigue subiendo.
     $('.demo-kpi-con').textContent = `con ${n} trazas en ${coma(secs, 1)} s`;
     if (soundOn()) sound().then((m) => m?.play?.('success', { volume: 0.6 }));
     burst($('.demo-bytes'));

@@ -28,7 +28,8 @@ const TOTALS = [0, 1, 10, 100, 1000, 1000];
 const DEFAULT_SEED = 2026;
 const BASE = 1.12, HEIGHT = 4.42, EDGE = 4.91, FRONT = 0.16;
 const FILL_WIDTH = .364, FILL_INSET = .065, FILL_HEIGHT = HEIGHT - 2 * FILL_INSET;
-const REST = -20 * Math.PI / 180, TAU = 2 * Math.PI;
+export const REST = -20 * Math.PI / 180;
+const TAU = 2 * Math.PI;
 const { clamp, lerp, smoothstep } = THREE.MathUtils;
 const ease = t => 1 - (1 - t) ** 5;
 const columnX = i => i - 4.5;
@@ -92,7 +93,8 @@ function historyFor(seed, rigged) {
 
 // El perfil está en milímetros. Una moneda ocupa el 82 % del paso entre columnas.
 const DIAMETER = 23.25, CORE_RADIUS = 8, HALF_THICKNESS = 2.33 / 2;
-const COIN_WIDTH = 0.82, MM = COIN_WIDTH / DIAMETER;
+export const COIN_WIDTH = 0.82;
+const MM = COIN_WIDTH / DIAMETER;
 
 function turnedProfile(profile, segments) {
   const positions = [], indices = [], uvs = [];
@@ -439,7 +441,11 @@ function dieTextures(paint) {
     roughnessMap: texture(rough, THREE.NoColorSpace, THREE.UnsignedByteType) };
 }
 
-function euroCoins(instances, environment) {
+// La moneda de 1 €, con una InstancedMesh por pieza (instances(geometría, material) las crea). Mide
+// COIN_WIDTH de ancho y mira hacia +z; girada REST sobre x enseña la cara. detail < 1 la hace con menos
+// segmentos para cuando sale pequeña (js/escenas/candidatos.js), y entonces el canto va sin estrías,
+// que con pocos segmentos dibujarían un dentado falso. Sin environment, toma el de la escena.
+export function euroCoins(instances, environment = null, detail = 1) {
   // Colores del propio metal (reflectancia), no de la interfaz: latón níquel dorado pálido y
   // cuproníquel plateado algo cálido. El oro de PALETA, más anaranjado, daba un anillo tostado.
   const brass = new THREE.Color(0xdcbd7a);
@@ -448,13 +454,15 @@ function euroCoins(instances, environment) {
     color, metalness: 1, roughness: maps.roughnessMap ? 1 : 0.28, envMap: environment, ...maps,
   });
   const rim = DIAMETER / 2;
-  const edge = turnedProfile([[11.50, -1.06], [rim, -.86, .075], [rim, -.68, .16],
-    [rim, .68, .16], [rim, .86, .075], [11.50, 1.06]], 432);
+  const segments = n => Math.max(24, Math.round(n * detail));
+  const reed = detail >= 1 ? 1 : 0;
+  const edge = turnedProfile([[11.50, -1.06], [rim, -.86, .075 * reed], [rim, -.68, .16 * reed],
+    [rim, .68, .16 * reed], [rim, .86, .075 * reed], [11.50, 1.06]], segments(432));
   const meshes = [instances(edge, metal(brass))];
   const ring = turnedProfile([[11.50, 1.06], [11.40, HALF_THICKNESS], [11.21, HALF_THICKNESS],
-    [11.09, 1.115], [10.98, .984], [10.86, .97], [8.09, .97], [CORE_RADIUS, .925]], 144);
-  const coreLip = turnedProfile([[CORE_RADIUS, .925], [7.94, .97], [7.82, .98]], 144);
-  const field = new THREE.CircleGeometry(7.82 * MM, 144).translate(0, 0, .98 * MM);
+    [11.09, 1.115], [10.98, .984], [10.86, .97], [8.09, .97], [CORE_RADIUS, .925]], segments(144));
+  const coreLip = turnedProfile([[CORE_RADIUS, .925], [7.94, .97], [7.82, .98]], segments(144));
+  const field = new THREE.CircleGeometry(7.82 * MM, segments(144)).translate(0, 0, .98 * MM);
   const uv = field.attributes.uv, position = field.attributes.position;
   for (let i = 0; i < uv.count; i++)
     uv.setXY(i, .5 + position.getX(i) / COIN_WIDTH, .5 + position.getY(i) / COIN_WIDTH);
@@ -487,7 +495,7 @@ function studioBox(direction, halfWidth, halfHeight, intensity) {
 // arriba a la izquierda, una tira estrecha a la derecha que perfila el reborde y un cenital que
 // da el destello al girar. El suelo no baja de gris medio: ninguna cara se queda negra.
 // Se hornea una sola vez en el PMREM compartido por los dos encuadres.
-function coinStudio() {
+export function coinStudio() {
   const studio = new THREE.Scene();
   const sky = new THREE.SphereGeometry(20, 96, 48);
   const boxes = [
@@ -589,6 +597,49 @@ function guide(label, color) {
 function lineBetween(line, x, y, dx, dy) {
   line.style.width = Math.hypot(dx, dy) + 'px';
   line.style.transform = `translate(${x}px,${y}px) rotate(${Math.atan2(dy, dx)}rad)`;
+}
+
+const fontFor = (w, h) => clamp(Math.min(w / 38, h / 32), 12, 24);
+
+// Encuadre de la fila de monedas en un escenario de w × h px. Lo usan mount() y coinRow().
+function frameRow(camera, w, h) {
+  const font = fontFor(w, h);
+  const countFont = Math.min(font * 2, h * 0.065);
+  // El contador, la revelación y los porcentajes tienen cada uno su propia altura.
+  const topSpace = countFont * 1.15 + font * 3.6 + 30;
+  const sideMargin = font * 6.8 + 32;
+  const wideBottom = font + 50;
+  const compact = (w - 2 * sideMargin) / 10.12 < .85 * (h - topSpace - wideBottom) / 6.36;
+  const bottomSpace = compact ? font * 4.8 + 18 : wideBottom;
+  const pitch = Math.max(1, Math.min((w - (compact ? 56 : 2 * sideMargin)) / 10.12,
+    (h - topSpace - bottomSpace) / 6.36));
+  const distance = h / (2 * Math.tan(camera.fov * Math.PI / 360) * pitch);
+  const tilt = 10 * Math.PI / 180, focusY = 2.84;
+  // Cámara alta pero mirando en horizontal, con el encuadre descentrado (como un objetivo
+  // descentrable): las barras salen verticales y paralelas, sin converger hacia abajo.
+  const rise = distance * Math.sin(tilt);
+  camera.aspect = w / h;
+  camera.position.set(0, focusY + rise, distance);
+  camera.lookAt(0, focusY + rise, 0);
+  camera.setViewOffset(w, h, 0, rise * pitch + (bottomSpace - topSpace) / 2, w, h);
+  camera.updateMatrixWorld();
+  return { font, countFont, compact, pitch };
+}
+
+// Dónde caen las diez monedas del juego, en reposo, en un escenario de w × h px: el centro de cada una
+// y su diámetro, en px. js/escenas/candidatos.js empieza con ellas ahí.
+export function coinRow(w, h) {
+  const camera = new THREE.PerspectiveCamera(20, 1, 0.1, 300);
+  frameRow(camera, w, h);
+  const point = new THREE.Vector3();
+  const screen = (x) => {
+    point.set(x, 0.417, 0.46).project(camera);
+    return [(1 + point.x) * w / 2, (1 - point.y) * h / 2];
+  };
+  return Array.from(LETTERS, (_, i) => {
+    const [x, y] = screen(columnX(i)), [left] = screen(columnX(i) - COIN_WIDTH / 2);
+    return { x, y, d: 2 * (x - left) };
+  });
 }
 
 export function mount(container, options = {}) {
@@ -862,7 +913,7 @@ export function mount(container, options = {}) {
     container.dataset.ready = '1';
   }
 
-  function fontSize() { return clamp(Math.min(width / 38, height / 32), 12, 24); }
+  function fontSize() { return fontFor(width, height); }
   function resize() {
     const w = stage.clientWidth, h = stage.clientHeight;
     if (disposed || w === width && h === height) return;
@@ -885,28 +936,11 @@ export function mount(container, options = {}) {
       draw();
       return;
     }
-    const font = fontSize();
-    const countFont = Math.min(font * 2, h * 0.065);
+    const framed = frameRow(camera, w, h);
+    const { font, countFont, compact } = framed;
+    pitch = framed.pitch;
     stage.style.setProperty('--monedas-font', font + 'px');
     stage.style.setProperty('--monedas-count-font', countFont + 'px');
-    // El contador, la revelación y los porcentajes tienen cada uno su propia altura.
-    const topSpace = countFont * 1.15 + font * 3.6 + 30;
-    const sideMargin = font * 6.8 + 32;
-    const wideBottom = font + 50;
-    const compact = (w - 2 * sideMargin) / 10.12 < .85 * (h - topSpace - wideBottom) / 6.36;
-    const bottomSpace = compact ? font * 4.8 + 18 : wideBottom;
-    pitch = Math.min((w - (compact ? 56 : 2 * sideMargin)) / 10.12,
-      (h - topSpace - bottomSpace) / 6.36);
-    pitch = Math.max(1, pitch);
-    const distance = h / (2 * Math.tan(camera.fov * Math.PI / 360) * pitch);
-    const tilt = 10 * Math.PI / 180, focusY = 2.84;
-    // Cámara alta pero mirando en horizontal, con el encuadre descentrado (como un objetivo
-    // descentrable): las barras salen verticales y paralelas, sin converger hacia abajo.
-    const rise = distance * Math.sin(tilt);
-    camera.position.set(0, focusY + rise, distance);
-    camera.lookAt(0, focusY + rise, 0);
-    camera.setViewOffset(w, h, 0, rise * pitch + (bottomSpace - topSpace) / 2, w, h);
-    camera.updateMatrixWorld();
     const countBottom = Math.min(40, h * 0.035) + countFont * 1.1;
     counter.object.position.set(0, 1 - 2 * countBottom / h, 0).unproject(camera);
     // En los extremos, dos cimas a distinta altura se acercan por la perspectiva.
