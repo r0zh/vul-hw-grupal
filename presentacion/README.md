@@ -252,7 +252,7 @@ por lista (`data-ready`) hasta que han llegado los dos modelos.
 | Paso | Qué se ve | Qué se dice |
 |---|---|---|
 | 0 | El chip solo, en su placa de pruebas, y la pregunta escrita | «¿Con qué aparato veríais su corriente?» |
-| 1 | La mesa entera: sale la resistencia, se pincha la sonda, crecen los cables y el osciloscopio dibuja el cifrado entero | «Con un osciloscopio… es la mesa que íbamos a montar» |
+| 1 | La mesa entera: se pincha la sonda en la resistencia ya montada, crecen los cables y el osciloscopio dibuja el cifrado entero | «Con un osciloscopio… es la mesa que íbamos a montar» |
 | 2 | La CW1101 delante, a su escala, con la mesa desvaída detrás | «Todo eso, en esta placa», con la placa de verdad en la mano |
 | 3 a 7 | El vídeo V2, un trozo por paso, y la mesa en un recuadro arriba a la derecha | La cámara de la mesa enfoca lo que hace lo mismo que la pieza del vídeo: el chip, la resistencia con la sonda, la pantalla con un punto por muestra, el osciloscopio con el portátil y el cable de disparo |
 

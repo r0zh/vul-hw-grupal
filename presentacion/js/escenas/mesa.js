@@ -6,7 +6,7 @@
 // mount(container, { static, step, ventana }) → { steps: 8, start, stop, step(n), update(datos), dispose }
 //   Pasos 0 a 2, la historia, a todo el contenedor y con rótulos:
 //     0  el chip en su placa de pruebas, de cerca; lo demás queda en la niebla
-//     1  la mesa entera: sale la resistencia, se pincha la sonda, crecen los cables y la pantalla dibuja una traza
+//     1  la mesa entera: se pincha la sonda, crecen los cables y la pantalla dibuja una traza
 //     2  la CW1101 delante, con la mesa desvaída detrás
 //   Pasos 3 a 7, el recuadro que acompaña al vídeo V2, sin rótulos: la cámara enfoca lo que equivale a cada
 //   pieza de la placa (3 el chip, 4 la resistencia y la sonda, 5 la pantalla del osciloscopio con un punto por
@@ -62,6 +62,16 @@ const MODELS = {
   scope: new URL('../../modelos/rigol-ds1102d.glb', import.meta.url).href,
   laptop: new URL('../../modelos/hp-victus-15.glb', import.meta.url).href,
 };
+const studioUrl = new URL('../../modelos/studio-small-03.rgba16', import.meta.url);
+let studioPixels;
+function loadStudio() {
+  studioPixels ??= fetch(studioUrl).then(async response => {
+    if (!response.ok) throw new Error(response.statusText);
+    return new Uint16Array(await response.arrayBuffer());
+  });
+  return studioPixels;
+}
+
 const loaded = new Map();
 function loadModel(url) {
   if (!loaded.has(url)) loaded.set(url, new GLTFLoader().loadAsync(url));
@@ -78,7 +88,7 @@ const VEIL = 0.62;        // y lo que tapa: la mesa se sigue reconociendo
 // (acimut y elevación, en grados) y dónde empieza y acaba la niebla, en mm más allá del objetivo. El paso 2 no usa
 // niebla: la mesa entera se desvae por igual tras un velo, y delante queda la CW1101.
 const POSES = [
-  { at: 'chip', fit: [180, 72], az: -14, el: 38, fog: [32, 68] },
+  { at: 'chip', fit: [190, 83], az: -14, el: 38, fog: [32, 68] },
   { at: v3(120, 92, 20), fit: [1000, 390], az: -5, el: 17 },
   { at: v3(110, 108, 78), fit: [820, 345], az: -2, el: 17 },
   { at: 'chip', fit: [116, 62], az: 16, el: 36, fog: [38, 86] },
@@ -144,21 +154,6 @@ function jumper(a, b, height, radius, material) {
   return new THREE.Mesh(new THREE.TubeGeometry(curve, 28, radius, 8), material);
 }
 
-// Un camino recto con las esquinas redondeadas (las patas dobladas de la resistencia).
-function bentPath(points, bend) {
-  const path = new THREE.CurvePath();
-  let from = points[0];
-  for (let i = 1; i < points.length; i++) {
-    const corner = points[i], next = points[i + 1];
-    if (!next) { path.add(new THREE.LineCurve3(from, corner)); break; }
-    const a = corner.clone().add(from.clone().sub(corner).setLength(bend));
-    const b = corner.clone().add(next.clone().sub(corner).setLength(bend));
-    path.add(new THREE.LineCurve3(from, a), new THREE.QuadraticBezierCurve3(a, corner, b));
-    from = b;
-  }
-  return path;
-}
-
 // Un cable tendido por unos puntos. Se puede enseñar a medias, desde su principio (grow).
 function cable(points, radius, material, segments = 110) {
   const radial = 10;
@@ -190,7 +185,6 @@ function makeMaterials() {
     pcb: surface(PALETA.pcb, 0.6, 0.05),
     cream: surface(mix(PALETA.oro, PALETA.serigrafia, 0.42), 0.58, 0.06),
     red: surface(mix(PALETA.mal, PALETA.serigrafia, 0.12), 0.55),
-    pale: surface(mix(PALETA.superficie, PALETA.linea, 0.6), 0.6),
     cable: surface(cableColor, 0.62),
     signal: surface(PALETA.acento, 0.5),                                  // la medida, en azul como en el vídeo
     triggerCable: surface(cableColor, 0.62),
@@ -200,66 +194,20 @@ function makeMaterials() {
 }
 
 // ── La placa de pruebas, con el chip, la resistencia, la sonda y el adaptador USB-serie ──
-function breadboardTexture() {
-  const S = 12, W = 80, D = 53;
-  const canvas = makeCanvas(W * S, D * S), g = canvas.getContext('2d');
-  const px = (x) => (x + W / 2) * S, pz = (z) => (z + D / 2) * S;
-  g.fillStyle = css(PALETA.superficie);
-  g.fillRect(0, 0, canvas.width, canvas.height);
-  g.fillStyle = style(mix(PALETA.superficie, PALETA.linea, 0.65));
-  g.fillRect(0, pz(-1.25), canvas.width, 2.5 * S);                       // el canal central
-  const line = (z, color) => { g.fillStyle = color; g.fillRect(px(-37.5), pz(z) - 0.3 * S, 75 * S, 0.6 * S); };
-  const plus = style(mix(PALETA.mal, PALETA.superficie, 0.3)), minus = style(mix(PALETA.acento, PALETA.superficie, 0.4));
-  line(17.9, plus); line(24, minus); line(-17.9, plus); line(-24, minus);
-  g.fillStyle = style(mix(PALETA.linea, PALETA.tenue, 0.6));
-  const hole = (x, z) => { g.beginPath(); g.roundRect(px(x) - 0.55 * S, pz(z) - 0.55 * S, 1.1 * S, 1.1 * S, 0.2 * S); g.fill(); };
-  for (let i = 0; i < COLUMNS; i++) {
-    for (const z of Object.values(ROW)) hole(col(i), z);
-    if (i % 6 !== 5) for (const z of Object.values(RAIL)) hole(col(i), z);
-  }
-  return canvasTexture(canvas);
-}
-
 function buildBreadboard(mat) {
   const group = new THREE.Group();
   const put = (mesh, x, y, z, parent = group) => { mesh.position.set(x, y, z); parent.add(mesh); return mesh; };
-  put(new THREE.Mesh(new RoundedBoxGeometry(82, TOP, 55, 3, 1.4), mat.board), 0, TOP / 2, 0);
-  const face = put(new THREE.Mesh(new THREE.PlaneGeometry(80, 53),
-    new THREE.MeshStandardMaterial({ map: breadboardTexture(), roughness: 0.84 })), 0, TOP + 0.04, 0);
-  face.rotation.x = -Math.PI / 2;
-
-  // El chip, de 28 patillas, a caballo del canal.
   const chipX = (col(CHIP.first) + col(CHIP.last)) / 2;
-  put(new THREE.Mesh(new RoundedBoxGeometry(35.2, 3.4, 6.7, 2, 0.45), mat.dark), chipX, TOP + 2.9, 0);
-  put(new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.12, 20), mat.print), col(CHIP.first) + 0.3, TOP + 4.6, 2.1);
-  const pins = CHIP.last - CHIP.first + 1;
-  const legs = new THREE.InstancedMesh(new THREE.BoxGeometry(0.62, 3.2, 0.32), mat.metal, pins * 2);
-  const shoulders = new THREE.InstancedMesh(new THREE.BoxGeometry(1.25, 0.32, 0.75), mat.metal, pins * 2);
-  const temp = new THREE.Object3D();
-  for (let k = 0; k < pins * 2; k++) {
-    const side = k < pins ? 1 : -1, x = col(CHIP.first + (k % pins));
-    temp.position.set(x, TOP + 1.3, side * 3.81); temp.updateMatrix(); legs.setMatrixAt(k, temp.matrix);
-    temp.position.set(x, TOP + 2.75, side * 3.5); temp.updateMatrix(); shoulders.setMatrixAt(k, temp.matrix);
-  }
-  group.add(legs, shoulders);
-
-  // La alimentación del chip. En el paso 0 llega por un puente; después, por la resistencia, en el mismo sitio.
-  const a = v3(SUPPLY.x, TOP, SUPPLY.from), b = v3(SUPPLY.x, TOP, SUPPLY.to);
-  const middle = a.clone().lerp(b, 0.5).setY(TOP + 2.8);
-  const bridge = jumper(a, b, 6.5, 0.55, mat.red);
-  group.add(bridge);
-  const shunt = new THREE.Group();
-  shunt.position.copy(middle);
-  const legPath = [a.clone().setY(TOP - 0.6), a.clone().setY(TOP + 2.8), b.clone().setY(TOP + 2.8), b.clone().setY(TOP - 0.6)];
-  shunt.add(new THREE.Mesh(new THREE.TubeGeometry(bentPath(legPath.map((p) => p.sub(middle)), 0.9), 40, 0.3, 8), mat.metal));
-  shunt.add(new THREE.Mesh(alongZ(new THREE.CapsuleGeometry(1.3, 4.2, 6, 16)), mat.cream));
-  // Las franjas de una resistencia de 27 Ω, la del Nano: rojo, violeta, negro y oro (código de colores).
-  for (const [z, color] of [[2.1, 0xc1272d], [1.05, 0x7d4fb8], [0, PALETA.tinta], [-1.9, PALETA.oro]]) {
-    const band = new THREE.Mesh(alongZ(new THREE.CylinderGeometry(1.36, 1.36, 0.6, 16)), new THREE.MeshStandardMaterial({ color, roughness: 0.5 }));
-    band.position.z = z;
-    shunt.add(band);
-  }
-  group.add(shunt);
+  const component = (file, x, y, z) => loadModel(new URL('../../modelos/' + file, import.meta.url).href)
+    .then(model => put(model, x, y, z));
+  const middle = v3(SUPPLY.x, TOP + 2.8, (SUPPLY.from + SUPPLY.to) / 2);
+  const ready = Promise.all([
+    component('resistencia-27.glb', middle.x, middle.y, middle.z),
+    component('breadboard-400.glb', 0, 0, 0),
+    component('atmega328p.glb', chipX, TOP, 0),
+    component('usb-uart.glb', 66, 0, 2),
+    component('jumper-wires.glb', 0, 0, 0),
+  ]);
 
   // La sonda del osciloscopio, enganchada en la pata del lado del chip. Sale de su punta: crece desde ella.
   const probe = new THREE.Group();
@@ -274,24 +222,11 @@ function buildBreadboard(mat) {
   turned(1.8, 3.3, 9, 48.5, mat.rubber);      // salida del cable
   group.add(probe);
 
-  // El adaptador USB-serie: por él llegan del portátil la alimentación y los mensajes.
-  const adapter = new THREE.Group();
-  adapter.position.set(66, 0, 2);
-  put(new THREE.Mesh(new THREE.BoxGeometry(34, 1.6, 17), mat.pcb), 0, 1.4, 0, adapter);
-  put(new THREE.Mesh(new RoundedBoxGeometry(9, 4.2, 8, 2, 0.8), mat.metal), 13.5, 4.3, 0, adapter);
-  put(new THREE.Mesh(new THREE.BoxGeometry(5.5, 1.1, 5.5), mat.dark), -1, 2.75, 0, adapter);
-  put(new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.6, 10.4), mat.dark), -15, 3.5, 0, adapter);
-  group.add(adapter);
-  const header = (k) => v3(51, 4.8, 2 + (k - 1.5) * PITCH);
-  group.add(jumper(header(0), v3(col(27), TOP, RAIL.backMinus), 13, 0.5, mat.cable));          // masa
-  group.add(jumper(header(1), v3(col(22), TOP, ROW.b), 10, 0.5, mat.pale));                    // datos
-  group.add(jumper(header(2), v3(col(21), TOP, ROW.c), 9, 0.5, mat.pale));
-  group.add(jumper(header(3), v3(col(27), TOP, RAIL.frontPlus), 13, 0.5, mat.red));            // alimentación
   group.add(jumper(v3(col(15), TOP, ROW.c), v3(col(14), TOP, RAIL.backMinus), 5.5, 0.5, mat.cable)); // masa del chip
 
   group.updateMatrixWorld(true);   // aún en el origen: los puntos de la sonda salen en los ejes de la placa
   return {
-    group, bridge, shunt, probe,
+    group, ready, probe,
     // puntos en los ejes de la placa de pruebas; mount() los pasa a los de la mesa
     points: {
       chip: v3(chipX, TOP + 4.6, 0),
@@ -623,7 +558,7 @@ export function mount(container, options = {}) {
   const scene = new THREE.Scene();
   // La niebla tiene el color de la diapositiva: lo que queda lejos se desvanece en el fondo.
   scene.fog = new THREE.Fog(PALETA.fondo, 1e5, 2e5);
-  scene.environmentIntensity = 0.83;
+  scene.environmentIntensity = 0.48;
   const camera = new THREE.PerspectiveCamera(FOV, 2.5, 8, 4000);
 
   // ── La mesa ──
@@ -714,7 +649,19 @@ export function mount(container, options = {}) {
   let width = 0, height = 0, environment = null, frameId = null, running = false, fresh = true, disposed = false;
   let data = null, updated = false, screenMode = SCREENS[current], drawnScreen = '', modelsReady = false;
   // Los modelos llegan después del montaje: hasta entonces la escena no se da por lista.
-  Promise.all([scope.ready, laptop.ready]).catch((error) => console.warn('mesa: no se pudo cargar un modelo', error))
+  const studioReady = loadStudio().then(pixels => {
+    if (disposed) return;
+    const texture = new THREE.DataTexture(pixels, 256, 128, THREE.RGBAFormat, THREE.HalfFloatType);
+    texture.mapping = THREE.EquirectangularReflectionMapping;
+    texture.needsUpdate = true;
+    const generator = new THREE.PMREMGenerator(renderer);
+    environment?.dispose();
+    environment = generator.fromEquirectangular(texture);
+    scene.environment = environment.texture;
+    generator.dispose();
+    texture.dispose();
+  });
+  Promise.all([bread.ready, scope.ready, laptop.ready, studioReady]).catch((error) => console.warn('mesa: no se pudo cargar un modelo', error))
     .finally(() => { modelsReady = true; schedule(); });
 
   function go(name, to, duration = 0, delay = 0) {
@@ -754,11 +701,7 @@ export function mount(container, options = {}) {
     camera.lookAt(state.x, state.y, state.z);
     scene.fog.near = state.fogNear;
     scene.fog.far = state.fogFar;
-    // La medida: la resistencia ocupa el sitio del puente, sale la sonda y crece su cable hasta el canal 1.
-    const swap = part(state.measure, 0, 0.3), out = part(state.measure, 0.12, 0.5), grown = part(state.measure, 0.35, 1);
-    bread.bridge.visible = swap < 0.5;
-    bread.shunt.visible = swap >= 0.5;
-    bread.shunt.scale.setScalar(0.7 + 0.3 * back(part(swap, 0.5, 1)));
+    const out = part(state.measure, 0.12, 0.5), grown = part(state.measure, 0.35, 1);
     bread.probe.visible = out > 0;
     bread.probe.scale.setScalar(Math.max(0.001, back(out)));
     grow(cables.probe, grown);
