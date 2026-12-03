@@ -145,3 +145,22 @@ test('el dial de la caja fuerte se para en la clave de laboratorio', () => {
   const key = read('../js/escenas/caja.js').match(/^const KEY = \[([^\]]+)\];/m)[1];
   assert.equal(key.replace(/0x|[,\s]/g, ''), data('nano-tinyaes.json').key);
 });
+
+test('el ejemplo del atacante (diapositiva «atacante») sale de las trazas grabadas', async () => {
+  // «50 trazas: 12 de 16 bytes ya son los primeros; para los otros 4, 3500 combinaciones».
+  // Se recalcula con el mismo CPA de la demo sobre nano-tinyaes.json: puestos por byte con las N primeras
+  // trazas; las que están en el puesto 1 salen enseguida y el producto de los puestos son las claves a probar.
+  const { createAccumulator, attack, fromCampaignJSON } = await import('../../web/js/model/cpa.js');
+  const obj = data('nano-tinyaes.json');
+  const key = Uint8Array.from(obj.key.match(/../g).map((h) => parseInt(h, 16)));
+  const camp = fromCampaignJSON(obj);
+  const acc = createAccumulator(camp.nSamples);
+  acc.add(camp, 0, 50);
+  const ranks = attack(acc, key).map((b) => b.rank);
+  const first = ranks.filter((r) => r === 1).length;
+  const combos = ranks.reduce((a, r) => a * r, 1);
+  assert.equal(first, 12, `con 50 trazas hay ${first} bytes en el puesto 1, no 12`);
+  assert.equal(combos, 3500, `el producto de los puestos es ${combos}, no 3500`);
+  assert.ok(html.includes('<b>50</b> trazas: <b>12</b> de 16 bytes ya son los primeros'));
+  assert.ok(html.includes('prueba <b>3500</b> combinaciones'));
+});

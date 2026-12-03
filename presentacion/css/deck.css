@@ -637,6 +637,33 @@ sup { font-size: .6em; line-height: 0; }
 .mesa-pie { display: grid; min-height: 68px; align-items: start; }
 .mesa-pie > p { grid-area: 1 / 1; font-size: 26px; line-height: 1.3; font-weight: 500; letter-spacing: -.012em; }
 
+/* 11 · Un caso real: la tarjeta. Tres pasos del escenario y, al final, el enlace con la demo. */
+.caso-cuerpo { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-content: center; column-gap: 72px; }
+.caso-pasos { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 24px; }
+.caso-pasos .panel { display: grid; grid-template-columns: 76px 1fr; align-items: center; gap: 28px; padding: 26px 34px; }
+.caso-n {
+  width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--c-acento-suave); color: var(--c-acento);
+  font-size: 40px; font-weight: 650; font-variant-numeric: tabular-nums;
+}
+.caso-n.mal { background: #fdeceb; color: var(--c-mal); }
+.caso-pasos b { display: block; font-size: 38px; line-height: 1.12; font-weight: 650; letter-spacing: -.022em; }
+.caso-pasos span { display: block; margin-top: 4px; font-size: 29px; line-height: 1.25; color: var(--c-tenue); }
+.caso-pasos .sombrio { background: #fbfaf6; }
+.caso-nexo { align-self: center; padding: 40px 44px; border: 2px solid var(--c-acento); box-shadow: none; }
+.caso-nexo b { font-size: 42px; line-height: 1.12; font-weight: 650; letter-spacing: -.024em; color: var(--c-acento); }
+.caso-nexo span { display: block; margin-top: 16px; font-size: 32px; line-height: 1.32; color: var(--c-tinta); }
+.caso-pie { font-size: 30px; font-weight: 500; color: var(--c-tenue); letter-spacing: -.012em; }
+
+/* 15 · ¿Y un atacante de verdad? Dos tarjetas: comprobar la clave y enumerar. */
+.atacante-cuerpo { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-content: center; }
+.atacante-card { padding: 44px 48px; display: flex; flex-direction: column; gap: 22px; }
+.atacante-card h3 { font-size: 44px; line-height: 1.1; letter-spacing: -.024em; }
+.atacante-card p { font-size: 33px; line-height: 1.34; color: var(--c-tinta); }
+.atacante-card .atacante-num { font-size: 36px; font-weight: 500; }
+.atacante-card b { font-weight: 680; color: var(--c-acento); font-variant-numeric: tabular-nums; }
+.atacante-pie { font-size: 30px; font-weight: 500; color: var(--c-tenue); letter-spacing: -.012em; }
+
 /* 12 · Apuesta */
 .apuesta .cuerpo { flex: 1; display: grid; grid-template-columns: 1fr 900px; gap: 80px; align-items: center; }
 .apuesta .titulo { font-size: 88px; }

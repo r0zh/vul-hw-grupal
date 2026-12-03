@@ -44,7 +44,8 @@ test('el orden de las diapositivas es el del guion (NARRATIVA.md)', () => {
   // El índice va justo tras la portada; después, el juego de las monedas y sus 256 monedas; el puente juego → ataque,
   // antes de elegir la clave y votar.
   const order = ['portada', 'indice', 'juego', 'candidatos', 'montaje', 'spa', 'punto-de-ataque', 'fuga',
-    'dpa-cpa', 'puente', 'pregunta', 'apuesta', 'demo', 'por-dentro', 'resultados', 'mapa', 'contramedidas', 'conclusiones', 'preguntas'];
+    'dpa-cpa', 'puente', 'caso', 'pregunta', 'apuesta', 'demo', 'atacante', 'por-dentro', 'resultados', 'mapa',
+    'contramedidas', 'conclusiones', 'preguntas'];
   assert.deepEqual(slides.slice(0, order.length).map((s) => s.attrs.id), order);
   const script = readFileSync(new URL('../NARRATIVA.md', import.meta.url), 'utf8');
   const schedule = [...script.matchAll(/^\| \d+ \| `([\w-]+)` \|/gm)].map((row) => row[1]);

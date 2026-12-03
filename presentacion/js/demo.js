@@ -274,7 +274,7 @@ const TEMPLATE = `
   </header>
   <section class="demo-clave">
     <div class="demo-bytes" role="group" aria-label="Clave que deduce el ataque, byte a byte">
-      ${Array.from({ length: 16 }, (_, j) => `<button type="button" class="demo-byte" data-j="${j}" aria-pressed="${j === 0}"><b>·</b><small></small><i class="demo-check">${CHECK}</i></button>`).join('')}
+      ${Array.from({ length: 16 }, (_, j) => `<button type="button" class="demo-byte" data-j="${j}" aria-pressed="${j === 0}"><b>·</b><small></small><u class="demo-n"></u><i class="demo-check">${CHECK}</i></button>`).join('')}
     </div>
   </section>
   <div class="demo-cuerpo">
@@ -324,6 +324,9 @@ export function mount(container, options = {}) {
   // Estado de la demo y de la captura en curso.
   let modo = 'grabado', estado = 'listo', servidor = null, nanoMotivo = SIN_SERVIDOR;
   let sel = 0, gen = 0, received = 0, S = 0, offset = 0, key = null, ascii = false;
+  // Trazas con las que cada byte llegó por primera vez al puesto 1 (0 = aún no). Al acabar,
+  // se enseña en la casilla: con las mismas trazas salen los 16, y la clave cae con el más lento.
+  let firstN = new Array(16).fill(0);
   // Eje x: axisTo es el escalón actual y axisAt, el que se dibuja, que va de axisFrom a axisTo desde axisT0.
   let axisTo = axisFor(0, o.n), axisAt = axisTo, axisFrom = axisTo, axisT0 = 0;
   // stopAt: la traza en la que la captura para sola (0 mientras no se haya recuperado la clave).
@@ -377,6 +380,7 @@ export function mount(container, options = {}) {
     abort?.(); abort = null;
     gen++; received = 0; history = []; shown = null; last = null; key = null; chartDirty = true;
     ending = false; rewarded = false; streak = 0; stopAt = 0; pending = false; dirty = false;
+    firstN = new Array(16).fill(0);
     sceneData = null;
     resetAxis(o.n);
     sceneBox.classList.add('vacia');
@@ -513,6 +517,7 @@ export function mount(container, options = {}) {
     if (!history.length || r.n > history.at(-1).n) {
       history.push({ n: r.n, c: Float32Array.from(r.bytes, (b) => b.correct), w: Float32Array.from(r.bytes, (b) => b.wrong) });
     }
+    r.bytes.forEach((b, j) => { if (b.rank === 1 && !firstN[j]) firstN[j] = r.n; });
     paintCells(r.bytes);
     chartDirty = true;
     const rec = recoveredCount(r);
@@ -535,7 +540,9 @@ export function mount(container, options = {}) {
       cell.classList.toggle('ok', !!b && b.rank === 1);
       cell.querySelector('b').textContent = g == null ? '·' : ascii ? (printable(g) ? String.fromCharCode(g) : '·') : hex2(g);
       cell.querySelector('small').textContent = g == null || !ascii ? '' : hex2(g);
-      cell.setAttribute('aria-label', g == null ? `byte ${j}: sin datos` : `byte ${j}: 0x${hex2(g)}${b.rank === 1 ? ', acertado' : ''}`);
+      cell.querySelector('.demo-n').textContent = firstN[j] ? firstN[j] : '';
+      cell.setAttribute('aria-label', g == null ? `byte ${j}: sin datos`
+        : `byte ${j}: 0x${hex2(g)}${b.rank === 1 ? `, acertado con ${firstN[j]} trazas` : ''}`);
     });
   }
 

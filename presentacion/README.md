@@ -1,9 +1,9 @@
 # Presentación
 
-Presentación oral del trabajo: 25 diapositivas (19 y 6 anexos para las preguntas) que abren con un
+Presentación oral del trabajo: 27 diapositivas (21 y 6 anexos para las preguntas) que abren con un
 juego de monedas ([más abajo](#el-juego-de-las-monedas-diapositiva-3)), con escenas 3D, dos vídeos
 path-traced ([más abajo](#vídeos-path-traced)), una demo del ataque en directo sobre una clave que elige el público desde el móvil
-([más abajo](#la-sala-la-clave-la-pone-el-público-diapositiva-11)) y notas del ponente. El
+([más abajo](#la-sala-la-clave-la-pone-el-público-diapositiva-12)) y notas del ponente. El
 guion del equipo (orden, tiempos, vocabulario y prueba de comprensión) está en
 [`NARRATIVA.md`](NARRATIVA.md). HTML, CSS y módulos ES sin paso de build. Three.js 0.187, las fuentes, los sonidos y los
 vídeos van en el repositorio ([`vendor/`](vendor/README.md) y [`video/`](video/)), así que funciona sin
@@ -41,7 +41,7 @@ se escala a cualquier pantalla.
 | → ↓ AvPág Espacio Intro | Paso siguiente o diapositiva siguiente |
 | ← ↑ RePág | Paso anterior; al volver se cae en el último paso de la diapositiva anterior |
 | Inicio, Fin | Primera y última diapositiva |
-| Número + Intro | Salta a esa diapositiva (los anexos van del 20 al 25) |
+| Número + Intro | Salta a esa diapositiva (los anexos van del 22 al 27) |
 | F | Pantalla completa |
 | B o «.» | Pantalla en negro; Esc la quita |
 | N | Abre la vista del ponente |
@@ -116,13 +116,27 @@ es la del puente, la 10. Es un esquema y no una medida, y lo dicen las notas del
 - La pregunta que cierra el juego («¿Podríamos descubrir la clave de un chip mirando cuánta corriente
   consume?») se hace al final de esta diapositiva y da paso al montaje, que empieza a contestarla.
 
-## La sala: la clave la pone el público (diapositiva 11)
+## El caso de la tarjeta y el atacante (diapositivas 11 y 15)
 
-Con la sala, que va activa salvo con `--sin-sala`, la diapositiva 11 enseña un código QR. Cada móvil que lo abre recibe uno de los 16 bytes
+La parte de Alberto abre y cierra con dos diapositivas de contexto, sin 3D (SVG y HTML, `js/figuras/`
+no hace falta): no repiten el montaje (5), el puente (10) ni la fuga (8), que ya lo cuentan.
+
+- **11 · «Un caso real: una tarjeta»** (`caso`) encuadra la demo antes de elegir la clave: una tarjeta
+  de transporte cifra retos con una clave que no enseña, alguien mide su corriente y saca la clave;
+  nuestra demo hace lo mismo. En pantalla se dice que es una comparación y que no se ataca ninguna
+  tarjeta; una real lleva defensas, como el anexo 25 y las defensas (19).
+- **15 · «¿Y un atacante de verdad?»** (`atacante`) cierra la demo: el atacante comprueba la clave
+  cifrando un mensaje capturado, y no le hace falta que los 16 bytes salgan los primeros. El ejemplo
+  (50 trazas, 12 de 16, 3500 combinaciones frente a 2¹²⁸) se recalcula con el CPA de la demo sobre
+  `web/data/nano-tinyaes.json` en `tests/cifras.test.js`: si esas trazas cambian, el test avisa.
+
+## La sala: la clave la pone el público (diapositiva 12)
+
+Con la sala, que va activa salvo con `--sin-sala`, la diapositiva 12 enseña un código QR. Cada móvil que lo abre recibe uno de los 16 bytes
 de la clave y elige su valor, de 00 a FF. En pantalla solo se ve cuántos han elegido; al pulsar
 «Guardar en el chip» el azar pone los bytes que falten y la clave queda para la demo. Nadie la ve
 entera: cada persona conoce su byte, y cuando el ataque lo saca del consumo su móvil se pone verde.
-En la diapositiva 12 esos mismos móviles apuestan cuántas trazas harán falta.
+En la diapositiva 13 esos mismos móviles apuestan cuántas trazas harán falta.
 
 ```sh
 sudo pacman -S cloudflared                         # una vez; no hace falta cuenta
@@ -142,10 +156,10 @@ Cómo está hecho, y qué sale a internet:
 - **No se guardan datos de nadie:** cada móvil lleva un identificador al azar y de él solo se apunta
   su posición, su byte y su apuesta, en memoria, hasta que se para el servidor.
 - Los **16 primeros** móviles tienen byte; los demás (hasta 300) miran y apuestan. «Cambiar», en la
-  diapositiva 11, empieza otra ronda.
+  diapositiva 12, empieza otra ronda.
 - A un móvil se le avisa cuando su byte lleva tres cálculos seguidos en primer puesto, o al acabar la
   captura. En «Grabado» no se avisa a nadie: esas trazas son de la clave de laboratorio.
-- **Sin sala** (con `--sin-sala`, sin `cloudflared`, sin red o con otro servidor) la diapositiva 11 se
+- **Sin sala** (con `--sin-sala`, sin `cloudflared`, sin red o con otro servidor) la diapositiva 12 se
   queda con el formulario de la palabra de la clase, y todo lo demás funciona igual. Con sala, el
   enlace «Sin móviles: una palabra» lleva al mismo formulario.
 
@@ -157,9 +171,9 @@ clave» sin esa primera mitad.
 de verdad no se ha probado** (en el equipo donde se escribió no estaba `cloudflared`): hay que hacerlo
 antes de clase, con un móvil con datos y otro en la wifi del aula.
 
-## La demo (diapositiva 13)
+## La demo (diapositiva 14)
 
-La clave sale de la diapositiva 11: la de la sala o, sin ella, la palabra de la clase (las tildes y las
+La clave sale de la diapositiva 12: la de la sala o, sin ella, la palabra de la clase (las tildes y las
 eñes se quitan solas y se rellena hasta 16 bytes con espacios; la de la sala se enseña en hexadecimal).
 La demo la lee al pulsar «Capturar», y el
 CPA se hace en un Web Worker sin mirarla: la clave real solo sirve para pintar de verde los bytes
@@ -184,6 +198,12 @@ solo se puede pulsar si el servidor ve la placa; si no, su botón explica por qu
 Una captura nueva cancela la anterior, así que recargar o volver a pulsar «Capturar» nunca deja la
 demo bloqueada.
 
+Cada casilla guarda con cuántas trazas ese byte llegó por primera vez al puesto 1 (`firstN` en
+`js/demo.js`) y, al acertar, lo enseña en pequeño debajo del valor. Las mismas trazas valen para los
+16 bytes: la clave entera sale cuando cae el más lento (el máximo, no la suma). A ritmos altos apenas
+hay cálculos intermedios y los números se parecen; al ritmo de la placa (unas 18 trazas/s) cada byte
+sale con el suyo (con «Grabado», entre ~25 y ~81).
+
 Para ensayar sin el deck, [`demo.html`](demo.html) admite
 `?modo=nano|grabado|simulado&ritmo=<trazas/s>&n=<trazas>&static=1`.
 
@@ -193,7 +213,7 @@ Para ensayar sin el deck, [`demo.html`](demo.html) admite
    los móviles, diciendo que las trazas son simuladas; y después «Grabado», diciendo que son las
    trazas medidas el 13-11-2026 con la clave de laboratorio.
 2. **El QR no sale, el túnel se cae o no hay cobertura:** «Sin móviles: una palabra» en la
-   diapositiva 11 y la apuesta, a mano alzada. Si el túnel se cae después de guardar la clave, la demo
+   diapositiva 12 y la apuesta, a mano alzada. Si el túnel se cae después de guardar la clave, la demo
    funciona igual; solo dejan de ponerse verdes los móviles.
 3. **El servidor de la demo no arranca:** `python3 -m http.server 8000 --bind 127.0.0.1` desde la
    raíz. La demo reproduce las 400 trazas de `web/data/nano-tinyaes.json` como «Grabado».
@@ -225,7 +245,7 @@ Antes de clase, en el portátil que irá conectado (detalles en
    que falta `cloudflared` o que no hay dirección, se arregla la red o se va sin sala.
 6. **La sala, con dos móviles** (uno con datos y otro en la wifi del aula): escanear el QR desde el
    fondo del aula, elegir un byte en cada uno, «Guardar en el chip», apostar en la 12 y capturar. Los
-   dos tienen que acabar en verde. Después, «Cambiar» en la 11 para dejar la ronda limpia.
+   dos tienen que acabar en verde. Después, «Cambiar» en la 12 para dejar la ronda limpia.
 7. **Captura de prueba** con una palabra cualquiera: tiene que parar sola poco después de los 16 bytes. Con las trazas grabadas, el 90 %
    de las ordenaciones da la clave con 112 trazas; en directo debería ser del mismo orden, pero con la
    placa en el aula no se ha probado.
@@ -244,7 +264,7 @@ Antes de clase, en el portátil que irá conectado (detalles en
 ## Ensayo
 
 - Recorrer la presentación con el servidor de la demo y la vista del ponente, cronómetro en marcha.
-  El guion está pensado para unos 19 min 50 s con la demo; qué se recorta primero está en
+  El guion está pensado para unos 22 min 20 s con la demo; qué se recorta primero está en
   [`NARRATIVA.md`](NARRATIVA.md#2-orden-tiempos-y-qué-se-pulsa).
 - Jugar el juego entero en el portátil de clase y en el proyector: las monedas solo se han probado con
   WebGL por software.
@@ -350,11 +370,11 @@ baja es un esquema, no una medida. Cada defensa cambia además su miniatura:
 |---|---|---|
 | se mezcla con el mensaje | Enmascarar | El byte intermedio sale distinto en cada vuelta |
 | sus unos lo cambian | Balancear o meter ruido | La barra del consumo ya no dice cuántos unos tiene |
-| la placa lo mide | Ocultar (la medida en la 17) | Las trazas dejan de coincidir |
+| la placa lo mide | Ocultar (la medida en la 19) | Las trazas dejan de coincidir |
 | se comparan con los 256 | Renovar la clave | Solo quedan tres de las seis trazas |
 
 - **Medidas.** `js/figuras/mapa.js` le pasa a `js/escenas/cadena.js` seis trazas seguidas y la montaña del
-  byte 0 con las 400 de `web/data/nano-tinyaes.json`, la de la 13. La montaña es la de la 16 en pequeño
+  byte 0 con las 400 de `web/data/nano-tinyaes.json`, la de la 14. La montaña es la de la 18 en pequeño
   (`makeBlock`, en `js/escenas/defensas.js`). Los dos bytes son los del ejemplo de la 7.
 - **Sin WebGL** se queda el póster (`img/escenas/cadena-paso1.png`) con los textos encima, y → saca las
   tarjetas.
