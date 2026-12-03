@@ -125,13 +125,16 @@
 }
 .demo-byte b { font-size: 60px; font-weight: 600; line-height: 1; letter-spacing: -.02em; white-space: pre; min-height: 60px; }
 .demo-byte small { font: 500 20px/1 var(--mono); color: var(--apagado); min-height: 20px; }
-/* Trazas con las que el byte se puso primero: abajo del todo, discreto, solo cuando acierta. */
+/* «N=31»: desde qué traza el byte es el primero. Con «N=», como la cabecera de la montaña, para que no se
+   lea como otro byte en hexadecimal. Abajo, discreto; el más lento, en verde lleno: con él sale la clave. */
 .demo-byte .demo-n {
-  position: absolute; left: 0; right: 0; bottom: 8px;
-  font: 600 19px/1 var(--mono); font-style: normal; color: var(--apagado);
-  opacity: 0; transition: opacity .45s var(--e);
+  position: absolute; left: 50%; bottom: 7px; transform: translateX(-50%);
+  padding: 2px 7px; border-radius: 8px;
+  font: 600 18px/1 var(--mono); color: var(--apagado); white-space: nowrap;
+  opacity: 0; transition: opacity .45s var(--e), background-color .45s var(--e), color .45s var(--e);
 }
 .demo-byte.ok .demo-n { opacity: 1; color: var(--ok); }
+.demo-byte.lento .demo-n { background: var(--ok); color: #fff; }
 .demo-hex .demo-byte b { font: 600 42px/60px var(--mono); letter-spacing: 0; }
 .demo-byte.ok { background: #eaf7ee; color: var(--ok); }
 .demo-byte.ok small { color: var(--ok); }

@@ -121,13 +121,13 @@ es la del puente, la 10. Es un esquema y no una medida, y lo dicen las notas del
 La parte de Alberto abre y cierra con dos diapositivas de contexto, sin 3D (SVG y HTML, `js/figuras/`
 no hace falta): no repiten el montaje (5), el puente (10) ni la fuga (8), que ya lo cuentan.
 
-- **11 · «Un caso real: una tarjeta»** (`caso`) encuadra la demo antes de elegir la clave: una tarjeta
+- **11 · «Fuera del laboratorio: una tarjeta»** (`caso`) encuadra la demo antes de elegir la clave: una tarjeta
   de transporte cifra retos con una clave que no enseña, alguien mide su corriente y saca la clave;
   nuestra demo hace lo mismo. En pantalla se dice que es una comparación y que no se ataca ninguna
   tarjeta; una real lleva defensas, como el anexo 25 y las defensas (19).
 - **15 · «¿Y un atacante de verdad?»** (`atacante`) cierra la demo: el atacante comprueba la clave
   cifrando un mensaje capturado, y no le hace falta que los 16 bytes salgan los primeros. El ejemplo
-  (50 trazas, 12 de 16, 3500 combinaciones frente a 2¹²⁸) se recalcula con el CPA de la demo sobre
+  (50 trazas, 12 de 16 y la clave entre 3500 combinaciones de los mejores candidatos, frente a 2¹²⁸) se recalcula con el CPA de la demo sobre
   `web/data/nano-tinyaes.json` en `tests/cifras.test.js`: si esas trazas cambian, el test avisa.
 
 ## La sala: la clave la pone el público (diapositiva 12)
@@ -190,7 +190,7 @@ de 112 para los 16 bytes (todas los tienen con 132), y el 2026-11-28 «Grabado»
 | Modo | Trazas | Clave | Dónde para (2026-11-28) |
 |---|---|---|---|
 | **En directo** | Capturadas ahora en el Nano, a unas 18,6 trazas/s, muestras 440 a 740 de cada cifrado | La de la clase | Clave con 25 a 35 trazas (tres intentos, en un PC de sobremesa): acaba hacia la 80, en unos 4 s (sin medir aún con la parada automática) |
-| **Grabado** | Las primeras 400 de las 1000 trazas de `datos/20261113-nano-tinyaes-respaldo`, reproducidas a 18,6 trazas/s | La de laboratorio (no se puede elegir) | Clave con 85 trazas: acaba en la 170, a los 9 s |
+| **Grabado** | Las primeras 400 de las 1000 trazas de `datos/20261113-nano-tinyaes-respaldo`, reproducidas a 18,6 trazas/s | La de laboratorio (no se puede elegir) | La tarjeta dice «con 80 trazas» (el «N=» del byte más lento; el cálculo lo confirma en la 85): acaba en la 170, a los 9 s |
 | **Simulado** | Sintéticas (`analisis/simulate.py`) con SNR 0,5, del orden de la medida (0,52 a 0,71) | La de la clase | Clave con 70 a 85 trazas: acaba entre la 140 y la 170 |
 
 El modo que se usa se ve siempre en la barra de la demo y hay que decirlo en voz alta. «En directo»
@@ -198,11 +198,13 @@ solo se puede pulsar si el servidor ve la placa; si no, su botón explica por qu
 Una captura nueva cancela la anterior, así que recargar o volver a pulsar «Capturar» nunca deja la
 demo bloqueada.
 
-Cada casilla guarda con cuántas trazas ese byte llegó por primera vez al puesto 1 (`firstN` en
-`js/demo.js`) y, al acertar, lo enseña en pequeño debajo del valor. Las mismas trazas valen para los
-16 bytes: la clave entera sale cuando cae el más lento (el máximo, no la suma). A ritmos altos apenas
-hay cálculos intermedios y los números se parecen; al ritmo de la placa (unas 18 trazas/s) cada byte
-sale con el suyo (con «Grabado», entre ~25 y ~81).
+Cada casilla guarda desde qué traza ese byte sigue en el puesto 1 sin perderlo (`firstN` en
+`js/demo.js`, el «rango 1 estable» de la memoria; el primer acierto puede ser suerte) y lo enseña debajo
+del valor como «N=27», con «N=» para que no se lea como otro byte. Las mismas trazas valen para los 16
+bytes: la clave entera sale cuando cae el más lento (el máximo, no la suma), y esa casilla se resalta en
+verde lleno. Con las 400 grabadas, recalculando tras cada traza, los 16 salen entre la 22 y la 76; el
+primer acierto habría dado números más bajos en 9 de ellos. A ritmos altos hay menos cálculos
+intermedios y los números salen más gruesos.
 
 Para ensayar sin el deck, [`demo.html`](demo.html) admite
 `?modo=nano|grabado|simulado&ritmo=<trazas/s>&n=<trazas>&static=1`.

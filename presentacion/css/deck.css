@@ -34,6 +34,7 @@
   --c-acento-suave: #e8f1fc;
   --c-ok-suave: #e8f6ec;
   --c-gris-suave: #ececf0;
+  --c-mal-suave: #fdeceb;
   /* Texto de ejes y rótulos de figuras: más oscuro que --c-tenue para el proyector. */
   --c-eje: #515154;
 
@@ -637,32 +638,37 @@ sup { font-size: .6em; line-height: 0; }
 .mesa-pie { display: grid; min-height: 68px; align-items: start; }
 .mesa-pie > p { grid-area: 1 / 1; font-size: 26px; line-height: 1.3; font-weight: 500; letter-spacing: -.012em; }
 
-/* 11 · Un caso real: la tarjeta. Tres pasos del escenario y, al final, el enlace con la demo. */
-.caso-cuerpo { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-content: center; column-gap: 72px; }
-.caso-pasos { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 24px; }
-.caso-pasos .panel { display: grid; grid-template-columns: 76px 1fr; align-items: center; gap: 28px; padding: 26px 34px; }
+/* 11 · Fuera del laboratorio: la tarjeta. Una cadena de tres eslabones con flechas y, debajo, el enlace
+   con la demo a todo el ancho. Clases propias (caso-t, caso-d): nada de `span` genérico, que pisaba el círculo. */
+.caso { gap: 36px; }
+.caso-cadena { list-style: none; margin: auto 0 0; padding: 0; display: grid; grid-template-columns: 1fr 64px 1fr 64px 1fr; align-items: stretch; }
+.caso-eslabon { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 32px 36px 34px; }
 .caso-n {
-  width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center;
+  display: grid; place-items: center; flex: none; width: 64px; height: 64px; margin-bottom: 14px; border-radius: 50%;
   background: var(--c-acento-suave); color: var(--c-acento);
-  font-size: 40px; font-weight: 650; font-variant-numeric: tabular-nums;
+  font-size: 34px; font-weight: 650; line-height: 1; font-variant-numeric: tabular-nums;
 }
-.caso-n.mal { background: #fdeceb; color: var(--c-mal); }
-.caso-pasos b { display: block; font-size: 38px; line-height: 1.12; font-weight: 650; letter-spacing: -.022em; }
-.caso-pasos span { display: block; margin-top: 4px; font-size: 29px; line-height: 1.25; color: var(--c-tenue); }
-.caso-pasos .sombrio { background: #fbfaf6; }
-.caso-nexo { align-self: center; padding: 40px 44px; border: 2px solid var(--c-acento); box-shadow: none; }
-.caso-nexo b { font-size: 42px; line-height: 1.12; font-weight: 650; letter-spacing: -.024em; color: var(--c-acento); }
-.caso-nexo span { display: block; margin-top: 16px; font-size: 32px; line-height: 1.32; color: var(--c-tinta); }
-.caso-pie { font-size: 30px; font-weight: 500; color: var(--c-tenue); letter-spacing: -.012em; }
+.caso-n.mal { background: var(--c-mal-suave); color: var(--c-mal); }
+.caso-t { display: block; font-size: 38px; line-height: 1.12; font-weight: 650; letter-spacing: -.022em; }
+.caso-d { display: block; font-size: 29px; line-height: 1.28; color: var(--c-tenue); }
+.caso-flecha { align-self: center; text-align: center; font-size: 48px; line-height: 1; color: var(--c-acento); }
+.caso-nexo { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 40px; padding: 28px 40px; box-shadow: inset 0 0 0 2px var(--c-acento); }
+.caso-nexo .caso-t { color: var(--c-acento); white-space: nowrap; }
+.caso-nexo .caso-d { color: var(--c-tinta); }
+.caso .pie { margin-bottom: auto; }
 
-/* 15 · ¿Y un atacante de verdad? Dos tarjetas: comprobar la clave y enumerar. */
-.atacante-cuerpo { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-content: center; }
-.atacante-card { padding: 44px 48px; display: flex; flex-direction: column; gap: 22px; }
+/* 15 · ¿Y un atacante de verdad? Dos tarjetas: comprobar la clave y enumerar, con «3500» en grande:
+   es la cifra que la sala tiene que recordar frente a 2^128. */
+.atacante { gap: 36px; }
+.atacante-cuerpo { margin-block: auto 0; display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: stretch; }
+.atacante-card { padding: 40px 48px 44px; display: flex; flex-direction: column; gap: 18px; }
 .atacante-card h3 { font-size: 44px; line-height: 1.1; letter-spacing: -.024em; }
-.atacante-card p { font-size: 33px; line-height: 1.34; color: var(--c-tinta); }
-.atacante-card .atacante-num { font-size: 36px; font-weight: 500; }
-.atacante-card b { font-weight: 680; color: var(--c-acento); font-variant-numeric: tabular-nums; }
-.atacante-pie { font-size: 30px; font-weight: 500; color: var(--c-tenue); letter-spacing: -.012em; }
+.atacante-card p { font-size: 32px; line-height: 1.34; color: var(--c-tinta); }
+.atacante-card p b { font-weight: 680; color: var(--c-acento); font-variant-numeric: tabular-nums; }
+.atacante-cifra { display: flex; align-items: baseline; gap: 24px; }
+.atacante-cifra b { flex: none; font-size: 120px; line-height: .9; font-weight: 650; letter-spacing: -.05em; }
+.atacante-cifra span { font-size: 29px; line-height: 1.28; color: var(--c-tenue); }
+.atacante .pie { margin-bottom: auto; }
 
 /* 12 · Apuesta */
 .apuesta .cuerpo { flex: 1; display: grid; grid-template-columns: 1fr 900px; gap: 80px; align-items: center; }

@@ -274,7 +274,7 @@ const TEMPLATE = `
   </header>
   <section class="demo-clave">
     <div class="demo-bytes" role="group" aria-label="Clave que deduce el ataque, byte a byte">
-      ${Array.from({ length: 16 }, (_, j) => `<button type="button" class="demo-byte" data-j="${j}" aria-pressed="${j === 0}"><b>·</b><small></small><u class="demo-n"></u><i class="demo-check">${CHECK}</i></button>`).join('')}
+      ${Array.from({ length: 16 }, (_, j) => `<button type="button" class="demo-byte" data-j="${j}" aria-pressed="${j === 0}"><b>·</b><small></small><span class="demo-n"></span><i class="demo-check">${CHECK}</i></button>`).join('')}
     </div>
   </section>
   <div class="demo-cuerpo">
@@ -324,8 +324,9 @@ export function mount(container, options = {}) {
   // Estado de la demo y de la captura en curso.
   let modo = 'grabado', estado = 'listo', servidor = null, nanoMotivo = SIN_SERVIDOR;
   let sel = 0, gen = 0, received = 0, S = 0, offset = 0, key = null, ascii = false;
-  // Trazas con las que cada byte llegó por primera vez al puesto 1 (0 = aún no). Al acabar,
-  // se enseña en la casilla: con las mismas trazas salen los 16, y la clave cae con el más lento.
+  // Traza desde la que cada byte sigue en el puesto 1 sin perderlo (0 = ahora no es el primero): el
+  // «rango 1 estable» de la memoria, no el primer acierto, que puede ser suerte. Se enseña en la casilla;
+  // con las mismas trazas salen los 16, y la clave cae con el más lento, que se resalta.
   let firstN = new Array(16).fill(0);
   // Eje x: axisTo es el escalón actual y axisAt, el que se dibuja, que va de axisFrom a axisTo desde axisT0.
   let axisTo = axisFor(0, o.n), axisAt = axisTo, axisFrom = axisTo, axisT0 = 0;
@@ -517,7 +518,7 @@ export function mount(container, options = {}) {
     if (!history.length || r.n > history.at(-1).n) {
       history.push({ n: r.n, c: Float32Array.from(r.bytes, (b) => b.correct), w: Float32Array.from(r.bytes, (b) => b.wrong) });
     }
-    r.bytes.forEach((b, j) => { if (b.rank === 1 && !firstN[j]) firstN[j] = r.n; });
+    r.bytes.forEach((b, j) => { firstN[j] = b.rank === 1 ? firstN[j] || r.n : 0; });
     paintCells(r.bytes);
     chartDirty = true;
     const rec = recoveredCount(r);
@@ -535,14 +536,18 @@ export function mount(container, options = {}) {
 
   // ── Pintar ──────────────────────────────────────────────────────────
   function paintCells(bytes) {
+    // Con los 16 en el puesto 1, el último en quedarse primero es el que decide cuándo sale la clave.
+    const all = !!bytes && bytes.every((b) => b.rank === 1) && firstN.every(Boolean);
+    const slow = all ? firstN.indexOf(Math.max(...firstN)) : -1;
     cells.forEach((cell, j) => {
       const b = bytes?.[j], g = b ? b.guess : null;
       cell.classList.toggle('ok', !!b && b.rank === 1);
       cell.querySelector('b').textContent = g == null ? '·' : ascii ? (printable(g) ? String.fromCharCode(g) : '·') : hex2(g);
       cell.querySelector('small').textContent = g == null || !ascii ? '' : hex2(g);
-      cell.querySelector('.demo-n').textContent = firstN[j] ? firstN[j] : '';
+      cell.querySelector('.demo-n').textContent = firstN[j] ? `N=${firstN[j]}` : '';
+      cell.classList.toggle('lento', j === slow);
       cell.setAttribute('aria-label', g == null ? `byte ${j}: sin datos`
-        : `byte ${j}: 0x${hex2(g)}${b.rank === 1 ? `, acertado con ${firstN[j]} trazas` : ''}`);
+        : `byte ${j}: 0x${hex2(g)}${b.rank === 1 ? `, primero desde la traza ${firstN[j]}${j === slow ? ', el último en salir' : ''}` : ''}`);
     });
   }
 
@@ -720,8 +725,11 @@ export function mount(container, options = {}) {
   function reward(n) {
     rewarded = true;
     const secs = (performance.now() - t0) / 1000;
-    // La cifra de la apuesta (diapositiva 12) se queda en la tarjeta: el contador de trazas sigue subiendo.
-    $('.demo-kpi-con').textContent = `con ${n} trazas en ${coma(secs, 1)} s`;
+    // La cifra de la apuesta (diapositiva 13) se queda en la tarjeta: el contador de trazas sigue subiendo.
+    // Es la traza desde la que los 16 son los primeros (el «N=» del más lento), no la del cálculo que lo
+    // confirma, para que la tarjeta y la casilla resaltada digan lo mismo.
+    const at = firstN.every(Boolean) ? Math.max(...firstN) : n;
+    $('.demo-kpi-con').textContent = `con ${at} trazas en ${coma(secs, 1)} s`;
     if (soundOn()) sound().then((m) => m?.play?.('success', { volume: 0.6 }));
     burst($('.demo-bytes'));
   }

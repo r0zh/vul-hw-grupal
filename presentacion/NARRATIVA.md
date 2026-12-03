@@ -65,10 +65,10 @@ elige la clave, vota con el móvil y ve el resultado en la demo. Roberto explica
 | 8 | `fuga` | El consumo depende de los datos | → 4 veces | «¿Qué gasta más, ceros o unos?» | Brian | 1 min 15 s | 6:45 |
 | 9 | `dpa-cpa` | Así se nota el candidato correcto | → 1 vez | «¿Cambian las medidas?» | Brian | 1 min | 8:00 |
 | 10 | `puente` | En el juego → en el ataque | Una fila por pulsación y, al final, las 16 partidas | — | Brian | 50 s | 9:00 |
-| 11 | `caso` | Un caso real: una tarjeta | → 2 veces: la escucha de la corriente y el enlace con la demo | — | Alberto | 1 min | 9:50 |
+| 11 | `caso` | Fuera del laboratorio: una tarjeta | → 2 veces: la escucha de la corriente y el enlace con la demo | — | Alberto | 1 min | 9:50 |
 | 12 | `pregunta` | La clave la elegís vosotros | «Guardar en el chip» cuando se llenen las casillas (sin red: «Sin móviles: una palabra») | Cada móvil elige un byte; mientras esperan, Alberto plantea la apuesta | Alberto | 1 min 20 s | 10:50 |
 | 13 | `apuesta` | ¿Cuántas trazas harán falta? | La opción más votada | Los móviles apuestan (o manos): ¿más o menos que vuestras tiradas? | Alberto | 40 s | 12:10 |
-| 14 | `demo` | En directo | «Capturar» | «Avisad del primer verde»; al acabar, el número de trazas de cada casilla y los móviles en verde | Alberto | 2 min 30 s | 12:50 |
+| 14 | `demo` | En directo | «Capturar» | «Avisad del primer verde»; al acabar, el «N=» de cada casilla (el más lento, resaltado) y los móviles en verde | Alberto | 2 min 30 s | 12:50 |
 | 15 | `atacante` | ¿Y un atacante de verdad? | → 2 veces: comprobar la clave y la enumeración | — | Alberto | 1 min 30 s | 15:20 |
 | 16 | `por-dentro` | Qué acaba de pasar | → 3 veces (vídeo V3) | «¿Subirá la cresta?» | Roberto | 1 min 15 s | 16:50 |
 | 17 | `resultados` | ¿Cuántas trazas hicieron falta? | → 2 veces: se abren los candados y la respuesta (opcional: pulsar una barra) | Se resuelve la apuesta y vuelven las tiradas del juego | Roberto | 1 min 15 s | 18:05 |
@@ -82,7 +82,7 @@ Son unos 22 min 20 s con la demo, para un hueco por grupo acorde con los 30 a 40
 profesor por WhatsApp el 2026-12-03 (sin confirmar por escrito; `AGENTS.md` y el enunciado siguen con los
 15 a 20 min anteriores). Reparto: Juan Diego habla 5 min 5 s (1 a 5), Brian 4 min 45 s (6 a 10),
 Alberto 7 min con la demo y el caso de la tarjeta (11 a 15) y Roberto 5 min 30 s (16 a 20). La parte de
-Alberto se amplió el 2026-12-03 con el caso real (11) y el atacante de verdad (15). Las preguntas, cada
+Alberto se amplió el 2026-12-03 con la tarjeta (11) y el atacante de verdad (15). Las preguntas, cada
 uno las de su parte.
 
 **Si hay que recortar** (algo más de un minuto), por este orden:
