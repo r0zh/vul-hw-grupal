@@ -52,12 +52,13 @@
 
   <!-- 2 · Índice -->
   <section class="diapo indice" id="indice" data-titulo="Índice" data-seccion="" data-partes>
+    <p class="rotulo">Índice</p>
     <div class="cabecera">
       <h2 class="titulo">De la fuga a la clave</h2>
       <p class="lede">Importa: ya ha salido del laboratorio, de bombillas a procesadores (Ronen et al., 2017; Lipp et al., 2021).</p>
     </div>
     <ol class="partes">
-      <li><span class="n">1</span><b>El juego</b><span>Diez monedas y una trucada</span></li>
+      <li><span class="n">1</span><b>El juego/<wbr>analogía</b><span>Diez monedas y una trucada</span></li>
       <li><span class="n">2</span><b>La medida</b><span>La placa y la señal que medimos</span></li>
       <li><span class="n">3</span><b>El ataque</b><span>Del consumo a la clave, byte a byte</span></li>
       <li><span class="n">4</span><b>La demo</b><span>Vuestra clave, la apuesta y el resultado</span></li>
@@ -76,7 +77,7 @@
   </section>
 
   <!-- 3 · El juego de las monedas (js/figuras/juego-monedas.js): se juega con Tirar, Seguir tirando/Parar, tocando la moneda y Comprobar -->
-  <section class="diapo completa" id="juego" data-titulo="Una de estas monedas está trucada" data-seccion="El juego">
+  <section class="diapo completa" id="juego" data-titulo="Una de estas monedas está trucada" data-seccion="El juego/analogía">
     <h2 class="titulo">Una de estas monedas está trucada</h2>
     <div class="escena juego" data-modulo="js/figuras/juego-monedas.js" data-3d>
       <img class="poster" src="img/escenas/monedas-paso0.png" alt="">
@@ -94,7 +95,7 @@
   </section>
 
   <!-- 4 · De 10 monedas a 256 (js/escenas/candidatos.js): un adelanto. Las monedas son los 256 valores posibles de un byte de la clave; la equivalencia entera (tirada, trampa, franja) es la del puente, la 10. -->
-  <section class="diapo completa cuadricula" id="candidatos" data-titulo="De 10 monedas a 256" data-seccion="El juego" data-pasos="2">
+  <section class="diapo completa cuadricula" id="candidatos" data-titulo="De 10 monedas a 256" data-seccion="El juego/analogía" data-pasos="2">
     <h2 class="titulo">De 10 monedas a 256</h2>
     <p class="lede" data-paso="1">Cada moneda, un candidato: un valor posible de un byte de la clave. Una es la buena; no sabemos cuál.</p>
     <div class="escena candidatos" data-modulo="js/escenas/candidatos.js" data-opciones='{"desde":"#juego .escena"}' data-3d>
@@ -934,7 +935,7 @@
     </aside>
   </section>
 
-  <ol class="indicador tira" aria-hidden="true" hidden></ol>
+  <ol class="indicador tira" aria-label="Partes de la presentación" hidden></ol>
   <div class="indicador numero" aria-hidden="true"></div>
   <button type="button" class="sonido" aria-pressed="false">
     <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6a1.4 1.4 0 0 1-1 .4H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.8"/></svg>

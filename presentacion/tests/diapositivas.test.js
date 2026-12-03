@@ -126,7 +126,7 @@ test('las partes del índice son las de la tira de abajo, y solo las diapositiva
   // La tira «en qué parte estamos» (js/deck.js) sale de los data-seccion, en su orden.
   const sections = [...new Set(slides.map((s) => s.attrs['data-seccion']).filter((x) => x && x !== 'Anexos'))];
   const index = slides.find((s) => s.attrs.id === 'indice');
-  const listed = [...index.body.matchAll(/<li><span class="n">\d<\/span><b>([^<]+)<\/b>/g)].map((m) => m[1]);
+  const listed = [...index.body.matchAll(/<li><span class="n">\d<\/span><b>(.+?)<\/b>/g)].map((m) => m[1].replace(/<wbr>/g, ''));
   assert.deepEqual(listed, sections, 'el índice y los data-seccion no dicen las mismas partes');
   assert.match(html, /<section class="diapo indice"[^>]*\sdata-partes[\s>]/, 'el índice tiene que enseñar la tira (data-partes)');
   const at = slides.indexOf(index);

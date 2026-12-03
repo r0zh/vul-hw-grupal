@@ -46,7 +46,8 @@ se escala a cualquier pantalla.
 | B o «.» | Pantalla en negro; Esc la quita |
 | N | Abre la vista del ponente |
 
-El ratón y la rueda no navegan: sirven para los botones (el juego, la clave, la apuesta, la demo) y
+El ratón solo navega con la tira de partes de abajo: «0 Índice» y cada parte son botones que saltan a su
+primera diapositiva. Por lo demás, el ratón y la rueda sirven para los botones (el juego, la clave, la apuesta, la demo) y
 para girar la placa de la portada (la rueda la acerca). Escribiendo en el campo de la clave solo navegan AvPág y RePág, que son las
 teclas de los mandos de presentación. La dirección admite `#n` (desde 1) o `#id`
 (`index.html#demo`). El botón «Silencio», abajo a la izquierda, activa los cuatro sonidos que hay (al
