@@ -9,7 +9,7 @@ ataque lo saca del consumo y su móvil se pone verde.
 Hay dos servidores y solo uno sale a internet:
 
 - El del público (`serve_audience`): escucha en 127.0.0.1 y se publica con un
-  túnel (`captura.vivo --sala`). Solo tiene cuatro rutas, no sirve ficheros y
+  túnel (`captura.vivo`, salvo con `--sin-sala`). Solo tiene cuatro rutas, no sirve ficheros y
   nunca da la clave ni los bytes de los demás:
 
       GET  /                la página del móvil (presentacion/sala.html)

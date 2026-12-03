@@ -1,7 +1,7 @@
 // La apuesta de la clase: ¿cuántas trazas harán falta para sacar la clave?
 //   { modo: 'votar' }    (diapositiva «apuesta») el ponente pulsa la opción más votada;
 //                        queda marcada y se guarda en sessionStorage('demo:apuesta').
-//                        Con la sala (captura.vivo --sala), mientras la diapositiva
+//                        Con la sala (captura.vivo, salvo con --sin-sala), mientras la diapositiva
 //                        está en pantalla los móviles pueden apostar: cada opción
 //                        enseña sus votos y la que va ganando se señala.
 //   { modo: 'resolver' } («resultados», paso 2) dice si la clase acertó. La

@@ -1,9 +1,9 @@
 """Servidor local de la demo en directo del ataque (para la presentación).
 
-    uv run python -m captura.vivo                    # http://127.0.0.1:8000/presentacion/
+    uv run python -m captura.vivo --abrir            # http://127.0.0.1:8000/presentacion/, con la sala
+    uv run python -m captura.vivo --sin-sala         # sin la sala: la clave es la palabra de la clase
     uv run python -m captura.vivo --puerto 8320 --abrir
     uv run python -m captura.vivo --comprobar        # prueba sin placa; sale con 0 o 1
-    uv run python -m captura.vivo --sala --abrir     # con la sala: el público elige la clave desde el móvil
 
 Sirve la raíz del repositorio, solo en 127.0.0.1 porque maneja la placa, de
 modo que /presentacion/ y /web/ funcionan igual que con un servidor estático.
@@ -38,8 +38,8 @@ marcha (que recibe un `error`), espera a que suelte la placa y empieza. Así,
 recargar la página o pulsar «Capturar» otra vez nunca deja la demo bloqueada.
 Si el cliente se desconecta, la captura se para al enviar el lote siguiente.
 
-La sala (`captura/sala.py`): con `--sala`, el público elige desde el móvil los
-16 bytes de la clave. Un segundo servidor, en 127.0.0.1:8001, atiende a los
+La sala (`captura/sala.py`), activa salvo con `--sin-sala`: el público elige desde
+el móvil los 16 bytes de la clave. Un segundo servidor, en 127.0.0.1:8001, atiende a los
 móviles; `cloudflared` lo publica con un túnel y su dirección sale en un QR.
 Ese servidor no tiene acceso a la placa ni a los ficheros. Con `--sala-url` se
 da la dirección a mano (otro túnel, o http://127.0.0.1:8001/ para ensayar en
@@ -105,7 +105,7 @@ MAX_LOCAL_BODY = 2000      # bytes de cuerpo que se leen de un POST de las diapo
 # La dirección de un túnel rápido son varias palabras con guiones; así no se confunde con
 # https://api.trycloudflare.com, que cloudflared nombra cuando no consigue abrir el túnel.
 TUNNEL_URL = re.compile(r"https://[a-z0-9]+(?:-[a-z0-9]+)+\.trycloudflare\.com")
-NO_ROOM = "La sala no está activa: arranca el servidor con --sala"
+NO_ROOM = "La sala no está activa: arranca el servidor sin --sin-sala"
 
 ROOM = sala.Room()         # sin dirección pública hasta que serve() la ponga
 
@@ -776,7 +776,7 @@ def _check_room(base: str, expect) -> None:
 
         ROOM = sala.Room()
         expect(_call(base + "/api/sala")[1]["activa"] is False and _call(base + "/api/sala/cerrar", {})[0] == 409
-               and _call(base + "/api/sala/qr.svg")[0] == 503, "sin --sala: no hay sala ni QR")
+               and _call(base + "/api/sala/qr.svg")[0] == 503, "con --sin-sala: no hay sala ni QR")
         _check_tunnel(expect)
     finally:
         audience.shutdown()
@@ -896,11 +896,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--abrir", action="store_true", help="abre la presentación en el navegador")
     parser.add_argument("--comprobar", action="store_true",
                         help="prueba el servidor sin placa en un puerto libre y sale con 0 o 1")
-    parser.add_argument("--sala", action="store_true",
-                        help="el público elige la clave desde el móvil: publica la sala con cloudflared")
+    parser.add_argument("--sin-sala", dest="sala", action="store_false",
+                        help="sin la sala; por defecto, el público elige la clave desde el móvil "
+                             "y la sala se publica con cloudflared")
+    parser.add_argument("--sala", action="store_true", help=argparse.SUPPRESS)  # el de antes; ya es lo normal
     parser.add_argument("--sala-url", metavar="URL",
                         help="dirección pública de la sala ya montada (o http://127.0.0.1:8001/ para ensayar)")
     parser.add_argument("--puerto-sala", type=int, default=ROOM_PORT, help=f"puerto local de la sala ({ROOM_PORT})")
+    parser.set_defaults(sala=True)
     args = parser.parse_args(argv)
     if args.comprobar:
         return check()

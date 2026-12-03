@@ -1,7 +1,7 @@
 // La clave del público (diapositiva «pregunta»): la que la demo programará en
 // el chip y recuperará del consumo. Hay dos formas de elegirla:
 //
-// - La sala (captura.vivo --sala): un QR lleva a cada móvil a elegir un byte de
+// - La sala (captura.vivo, salvo con --sin-sala): un QR lleva a cada móvil a elegir un byte de
 //   la clave. Aquí se ven 16 casillas que se llenan, nunca sus valores. Al
 //   pulsar «Guardar en el chip» el servidor cierra la ronda, pone al azar los
 //   bytes que falten y da la clave, que se guarda en

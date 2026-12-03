@@ -19,8 +19,8 @@ Hace falta un servidor: los módulos ES no se cargan desde `file://`. El de la d
 del repositorio y añade la API de captura:
 
 ```sh
-uv run python -m captura.vivo --abrir            # http://127.0.0.1:8000/presentacion/
-uv run python -m captura.vivo --sala --abrir     # con la sala: el público elige la clave con el móvil
+uv run python -m captura.vivo --abrir            # http://127.0.0.1:8000/presentacion/, con la sala
+uv run python -m captura.vivo --sin-sala --abrir # sin la sala: la clave es la palabra de la clase
 uv run python -m captura.vivo --puerto 8330      # otro puerto
 ```
 
@@ -118,7 +118,7 @@ es la del puente, la 10. Es un esquema y no una medida, y lo dicen las notas del
 
 ## La sala: la clave la pone el público (diapositiva 11)
 
-Con `--sala`, la diapositiva 11 enseña un código QR. Cada móvil que lo abre recibe uno de los 16 bytes
+Con la sala, que va activa salvo con `--sin-sala`, la diapositiva 11 enseña un código QR. Cada móvil que lo abre recibe uno de los 16 bytes
 de la clave y elige su valor, de 00 a FF. En pantalla solo se ve cuántos han elegido; al pulsar
 «Guardar en el chip» el azar pone los bytes que falten y la clave queda para la demo. Nadie la ve
 entera: cada persona conoce su byte, y cuando el ataque lo saca del consumo su móvil se pone verde.
@@ -126,7 +126,7 @@ En la diapositiva 12 esos mismos móviles apuestan cuántas trazas harán falta.
 
 ```sh
 sudo pacman -S cloudflared                         # una vez; no hace falta cuenta
-uv run python -m captura.vivo --sala --abrir       # abre el túnel y dice la dirección de los móviles
+uv run python -m captura.vivo --abrir             # abre el túnel y dice la dirección de los móviles
 uv run python -m captura.vivo --sala-url http://127.0.0.1:8001/   # ensayo en este equipo, sin túnel
 uv run python -m captura.vivo --sala-url https://…  # la dirección de un túnel montado a mano
 ```
@@ -145,7 +145,7 @@ Cómo está hecho, y qué sale a internet:
   diapositiva 11, empieza otra ronda.
 - A un móvil se le avisa cuando su byte lleva tres cálculos seguidos en primer puesto, o al acabar la
   captura. En «Grabado» no se avisa a nadie: esas trazas son de la clave de laboratorio.
-- **Sin sala** (sin `--sala`, sin `cloudflared`, sin red o con otro servidor) la diapositiva 11 se
+- **Sin sala** (con `--sin-sala`, sin `cloudflared`, sin red o con otro servidor) la diapositiva 11 se
   queda con el formulario de la palabra de la clase, y todo lo demás funciona igual. Con sala, el
   enlace «Sin móviles: una palabra» lleva al mismo formulario.
 
@@ -220,7 +220,7 @@ Antes de clase, en el portátil que irá conectado (detalles en
    TinyAES (el SHA-256 del `.hex` está en `hardware/README.md`). Lo último que se programó en la placa
    fue la variante con retardos de la contramedida (`datos/20261113-cm-retardos.json`), y con ella el
    CPA da 0 de 16 bytes. El servidor carga la clave de la clase en cada captura.
-5. **Servidor:** `uv run python -m captura.vivo --sala --abrir`; la consola tiene que decir
+5. **Servidor:** `uv run python -m captura.vivo --abrir`; la consola tiene que decir
    «Placa: ChipWhisperer-Nano enchufado» y «Sala (móviles): https://….trycloudflare.com/». Si dice
    que falta `cloudflared` o que no hay dirección, se arregla la red o se va sin sala.
 6. **La sala, con dos móviles** (uno con datos y otro en la wifi del aula): escanear el QR desde el
