@@ -141,6 +141,16 @@ fallaría. Solo necesita `datos/`, así que se puede rehacer sin `reales.json`:
 uv run python -m analisis.reales --solo-defensas
 ```
 
+`web/data/nano-claves.json` dice qué bytes salen en cada repetición de la curva
+de éxito: una máscara de 16 bits (el bit b, si el byte b sale primero) por
+ordenación y por número de trazas. La presentación lo dibuja como cien claves
+de 16 casillas. Repite las 100 ordenaciones con la misma semilla (unos 6 min)
+y, si no dan las curvas de `web/data/nano-curvas.json`, falla sin escribir nada:
+
+```sh
+uv run python -m analisis.reales --solo-claves
+```
+
 `web/tests/curves.test.js` compara esas curvas, y los números de las medidas que
 la web escribe en su texto, con las macros de la memoria.
 

@@ -307,19 +307,21 @@ test('la respuesta de la apuesta y su sonido salen con su panel, y no antes, con
   assert.match(answer.textContent, /acertasteis/);
 });
 
-test('en los resultados, los candados y el recuento van en el mismo paso, y la respuesta, después', () => {
-  const { body, steps, sceneSteps, block } = closingScene('resultados', 'candados');
-  assert.match(block, /data-modulo="js\/figuras\/candados\.js"[^>]*data-3d/);
+test('en los resultados, las claves y el recuento van en el mismo paso, y la respuesta, después', () => {
+  const slide = slides.find((s) => s.attrs.id === 'resultados');
+  const body = withoutNotes(slide.body), steps = Number(slide.attrs['data-pasos'] ?? 0);
+  assert.match(body, /<div class="escena claves" data-modulo="js\/figuras\/claves\.js"><\/div>/);
   // Los dos módulos tienen un paso más que la espera: si no, con → a mitad del recuento sale ya la respuesta.
   assert.equal(steps, 2);
-  assert.equal(sceneSteps, steps + 1);
-  assert.match(readFile('js/figuras/recuento.js'), new RegExp(`^    steps: ${steps + 1},`, 'm'));
+  for (const path of ['js/figuras/recuento.js', 'js/figuras/claves.js']) {
+    assert.match(readFile(path), new RegExp(`^    steps: ${steps + 1},`, 'm'), path);
+  }
   assert.match(body, /<div class="escena recuento" data-paso="1" data-modulo="js\/figuras\/recuento\.js">/);
   const answer = body.match(/<div class="panel respuesta" data-paso="2">[\s\S]*$/)?.[0] ?? '';
   assert.match(answer, /js\/figuras\/apuesta\.js/);
   assert.match(answer, /js\/figuras\/recuerdo\.js/);
   // El recuento y la escena comparten el horario y las medidas.
-  for (const path of ['js/figuras/recuento.js', 'js/figuras/candados.js']) assert.match(readFile(path), /from '\.\/repeticiones\.js'/);
+  for (const path of ['js/figuras/recuento.js', 'js/figuras/claves.js']) assert.match(readFile(path), /from '\.\/repeticiones\.js'/);
   // La respuesta cambia con la apuesta de la clase: si la fila no tiene alto fijo, mueve la escena.
   assert.match(readFile('css/deck.css'), /\.marcas \{[^}]*height: \d+px/);
 });
@@ -332,7 +334,9 @@ test('en el mapa, cada eslabón tiene su defensa y los textos van en los píxele
   const chains = Number(scene.match(/\bCHAINS = (\d+);/)[1]);
   assert.deepEqual([...body.matchAll(/<button type="button" class="eslabon" style="--k:(\d)"/g)].map((m) => Number(m[1])),
     Array.from({ length: chains }, (_, k) => k), 'un botón por cadena, en su orden');
-  assert.equal((body.match(/<li class="panel" data-paso="1"><h3>/g) ?? []).length, chains, 'una defensa por cadena');
+  // Las tarjetas salen de una en una (mapa.js) en los pasos de cerca, y todas en el último.
+  assert.equal((body.match(new RegExp(`<li class="panel" data-paso="${steps}"><h3>`, 'g')) ?? []).length, chains, 'una defensa por cadena');
+  assert.equal(steps, chains + 1, 'un paso de cerca por defensa, más el de la cadena entera y el final');
   // 100 px por unidad: la distancia entre dos peanas es la que hay entre dos eslabones.
   const gap = Math.round(100 * Number(scene.match(/^const GAP = ([\d.]+);/m)[1]));
   assert.match(css, new RegExp(`\\.eslabon \\{[^}]*var\\(--k\\) \\* ${gap}px`));
@@ -358,16 +362,16 @@ test('en las defensas, cada montaña cae sobre su tarjeta', () => {
 });
 
 test('las conclusiones responden a la pregunta del principio y dan lo fuerte y lo débil', () => {
-  const { body, steps, sceneSteps, known, labels, block } = closingScene('conclusiones', 'caja');
-  assert.match(block, /data-modulo="js\/escenas\/caja\.js"[^>]*data-3d/);
-  assert.equal(steps, sceneSteps - 1, 'data-pasos no es el número de pasos de js/escenas/caja.js');
+  const { body, steps, sceneSteps, known, labels, block } = closingScene('conclusiones', 'placas');
+  assert.match(block, /data-modulo="js\/escenas\/placas\.js"[^>]*data-3d/);
+  assert.equal(steps, sceneSteps - 1, 'data-pasos no es el número de pasos de js/escenas/placas.js');
   assert.deepEqual(labels, known, 'los rótulos de la diapositiva no son los de la escena');
   // La pregunta del principio, la que cierra las 256 monedas (4) y da paso al montaje, es la del subtítulo.
   const question = slides.find((s) => s.attrs.id === 'candidatos').body.match(/«(¿Podríamos descubrir[^»]+)»/)?.[1];
   assert.ok(question, 'las 256 monedas ya no acaban con la pregunta');
   assert.ok(text(body.match(/<p class="lede">([\s\S]*?)<\/p>/)[1]).startsWith(question), 'el subtítulo no es la pregunta del principio');
-  // Una frase por paso, y tres puntos de cada. Lo de las claves compartidas y lo del acceso físico llevan su fuente.
   for (let k = 0; k <= steps; k++) assert.match(body, new RegExp(`<p(?: class="arriba")? data-solo="${k}">`), `falta la frase del paso ${k}`);
+  // Tres puntos de cada, uno por paso. Lo de las claves compartidas y lo del acceso físico llevan su fuente.
   const lists = [...body.matchAll(/<h3>.*?<\/i>([^<]+)<\/h3>\s*<ul>([\s\S]*?)<\/ul>/g)];
   assert.deepEqual(lists.map((m) => m[1]), ['Puntos fuertes', 'Puntos débiles']);
   for (const [, name, items] of lists) assert.equal((items.match(/<li\b/g) ?? []).length, 3, `${name}: no son tres`);

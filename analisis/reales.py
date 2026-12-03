@@ -105,8 +105,12 @@ def _correct_correlation(traces: np.ndarray, values: np.ndarray) -> np.ndarray:
 
 
 def success_curve(data: campana.Campaign, steps: list[int], orderings: int,
-                  seed: int = SEED) -> dict:
-    """Tasa de éxito y rango frente a N sobre `orderings` permutaciones."""
+                  seed: int = SEED, with_ranks: bool = False) -> dict:
+    """Tasa de éxito y rango frente a N sobre `orderings` permutaciones.
+
+    Con `with_ranks`, el resultado lleva además `rangos` (ordenaciones × pasos ×
+    16), que no va al JSON de resultados: lo usa `export_web_keys`.
+    """
     traces = data.traces.astype(np.float64)
     key = data.key.astype(np.intp)
     rng = np.random.default_rng(seed)
@@ -128,7 +132,9 @@ def success_curve(data: campana.Campaign, steps: list[int], orderings: int,
         per_ordering.append(steps[0] if len(bad) == 0 else
                             (None if bad[-1] == len(steps) - 1 else steps[bad[-1] + 1]))
     reached = [n for n in per_ordering if n is not None]
+    extra = {"rangos": ranks} if with_ranks else {}
     return {
+        **extra,
         "pasos": steps,
         "ordenaciones": orderings,
         "exito_clave_completa": success.tolist(),
@@ -511,6 +517,29 @@ def export_web_curves(results: dict, web_dir: Path) -> Path:
     return path
 
 
+def export_web_keys(curve: dict, web_dir: Path) -> Path:
+    """Qué bytes salen en cada repetición, para «Resultados» de la presentación.
+
+    `curve` es la de `success_curve(..., with_ranks=True)` del ataque: con las
+    mismas ordenaciones (misma semilla) que `nano-curvas.json`. Por cada
+    ordenación y cada paso va una máscara de 16 bits, el bit b a 1 si el byte b
+    sale en el puesto 1; la clave entera es la máscara 0xffff.
+    """
+    ranks = curve["rangos"]
+    weights = 1 << np.arange(16)
+    masks = ((ranks == 1) * weights).sum(axis=2)              # (ordenaciones, pasos)
+    payload = {
+        "synthetic": False,
+        "ordenaciones": curve["ordenaciones"],
+        "pasos": curve["pasos"],
+        "mascaras": masks.astype(int).tolist(),
+    }
+    web_dir.mkdir(parents=True, exist_ok=True)
+    path = web_dir / "nano-claves.json"
+    path.write_text(json.dumps(payload, separators=(",", ":")) + "\n")
+    return path
+
+
 #: Montaña de las defensas (diapositiva 16 de la presentación): el byte de la
 #: clave que se dibuja, con cuántas trazas de cada variante (las mismas, para
 #: que el azar llegue igual de alto en las tres), qué muestras y cuántas por
@@ -831,6 +860,9 @@ def main(argv: list[str] | None = None) -> int:
                         help="solo escribe el .tex de macros, a partir del JSON existente")
     parser.add_argument("--solo-web", action="store_true",
                         help="solo escribe los datos de la web, a partir de datos/ y del JSON existente")
+    parser.add_argument("--solo-claves", action="store_true",
+                        help="solo escribe nano-claves.json (repite las ordenaciones del ataque, ~7 min) y lo "
+                             "coteja con nano-curvas.json")
     parser.add_argument("--solo-defensas", action="store_true",
                         help="solo escribe nano-defensas.json, a partir de datos/ (sin el JSON de resultados)")
     args = parser.parse_args(argv)
@@ -861,6 +893,19 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Macros: {args.macros}")
         return 0
 
+    # Qué bytes salen en cada repetición: repite las ordenaciones del ataque con la
+    # misma semilla y comprueba que dan las mismas curvas que el JSON guardado.
+    if args.solo_claves:
+        orderings = 10 if args.rapido else args.ordenaciones
+        curve = success_curve(_load("tinyaes"), _geometric_steps(300, 5, 26), orderings, with_ranks=True)
+        saved = args.web / "nano-curvas.json"
+        if saved.exists():
+            serie = json.loads(saved.read_text())["series"]["tinyaes"]
+            if serie["pasos"] != curve["pasos"] or not np.allclose(serie["exito"], curve["exito_clave_completa"], atol=1e-4):
+                raise SystemExit(f"Las ordenaciones no dan las curvas de {saved}: no se escribe nano-claves.json")
+        print(f"Web: {export_web_keys(curve, args.web)}")
+        return 0
+
     # La montaña de las defensas solo necesita las campañas versionadas.
     if args.solo_defensas:
         print(f"Web: {export_web_defenses({name: _load(name) for name, _, _ in VARIANTS}, args.web)}")
@@ -887,7 +932,9 @@ def main(argv: list[str] | None = None) -> int:
     tiny = _load("tinyaes")
     results["tinyaes"] = attack_summary(tiny)
     written += [figure_correlation(tiny, args.figuras), figure_candidates(tiny, args.figuras)]
-    curve = success_curve(tiny, _geometric_steps(300, 5, 26), orderings)
+    curve = success_curve(tiny, _geometric_steps(300, 5, 26), orderings, with_ranks=True)
+    written.append(export_web_keys(curve, args.web))
+    del curve["rangos"]
     results["tinyaes"]["curva"] = curve
     results["tinyaes"]["cola_fuga"] = leak_tail(tiny)
     written.append(figure_rank(curve, args.figuras))
