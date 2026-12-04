@@ -1,18 +1,18 @@
 // Figura «por dentro»: la montaña de correlación con las trazas medidas de la web
-// (web/data/nano-tinyaes.json) y el CPA de web/js/model/cpa.js, con N = 5, 20, 100
-// y 400 trazas en los pasos 0 a 3. La cámara se queda en la vista general.
+// (web/data/nano-tinyaes.json) y el CPA de web/js/model/cpa.js, con N = 5, 20, 27, 100
+// y 400 trazas en los pasos 0 a 4 (con 27, el correcto pasa a primero). La cámara se queda en la vista general.
 //
 // Es el respaldo del vídeo V3 (js/figuras/cine-v3.js): como él, anuncia en cada paso el evento «cine-fotograma»
 // (burbujea) con { n, puesto, empates, correcto, mejorFalso }, para la columna de la diapositiva (marcador.js).
 //
-// mount(container, options) → { steps: 4, start, stop, step, dispose }
+// mount(container, options) → { steps: 5, start, stop, step, dispose }
 //   options.byte    byte de la clave (0 por defecto).
-//   options.static  dibuja una sola vez el paso options.step (o el 3).
+//   options.static  dibuja una sola vez el paso options.step (o el último).
 //   options.showN   chip «N = … trazas» de la escena (por defecto no: el deck lleva contador).
 import { mount as mountMountain } from '../escenas/montana.js';
 import { fromCampaignJSON, createAccumulator, correlate, peaks } from '../../../web/js/model/cpa.js';
 
-export const COUNTS = [5, 20, 100, 400];
+export const COUNTS = [5, 20, 27, 100, 400];
 const indexOfStep = (n) => Math.max(0, Math.min(COUNTS.length - 1, Math.trunc(Number(n)) || 0));
 let request;
 

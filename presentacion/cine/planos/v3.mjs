@@ -9,8 +9,10 @@
 // Un solo vídeo de 313 fotogramas a 30 fps; PASOS dice qué trozo reproduce cada paso de la diapositiva:
 //   0          paso 0, el póster: N = 5
 //   1–60       paso 1: N = round(5·4^(i/59)), de 5 a 20
-//   61–150     paso 2: N = round(20·5^(i/89)), de 20 a 100; en el fotograma 77 (0,53 s) llega a 27 y el correcto pasa a primero
-//   151–312    paso 3: N = round(100·4^(i/89)) hasta 400 (3,0 s), quieto 0,4 s y baja a la vista frontal en 2,0 s
+//   61–150     N = round(20·5^(i/89)), de 20 a 100, partido en dos pasos para pararse donde el correcto pasa a primero:
+//   61–77      paso 2: de 20 a 27 (fotograma 77, 0,53 s)
+//   78–150     paso 3: de 27 a 100
+//   151–312    paso 4: N = round(100·4^(i/89)) hasta 400 (3,0 s), quieto 0,4 s y baja a la vista frontal en 2,0 s
 //
 // Marco M del guion, en mm: origen en el centro de la cara de arriba de la base, X el tiempo, Y |ρ| y Z el candidato
 // (0x00 al fondo). En la escena, metros: mundo = 0,001 · (X, Y + 6, Z), porque la base mide 6 mm y apoya en el suelo.
@@ -23,10 +25,10 @@ import { fromCampaignJSON, createAccumulator, correlate, peaks } from '../../../
 import { BACKGROUND, orbit, studio } from '../estudio.mjs';
 
 export const fps = 30;
-export const PASOS = [[0, 0], [1, 60], [61, 150], [151, 312]]; // [primer, último] fotograma de cada paso
+export const PASOS = [[0, 0], [1, 60], [61, 77], [78, 150], [151, 312]]; // [primer, último] fotograma de cada paso
 const TOTAL = PASOS.at(-1)[1] + 1;
 export const duration = TOTAL / fps;
-const MOVE = [253, 312]; // la cámara baja de 3,4 a 5,4 s del paso 3 (el último fotograma ya es la vista frontal)
+const MOVE = [253, 312]; // la cámara baja de 3,4 a 5,4 s del paso 4 (el último fotograma ya es la vista frontal)
 
 // N de cada fotograma.
 export function countAt(i) {
@@ -160,8 +162,8 @@ const rowPoints = (abs) => Array.from({ length: S }, (_, t) => [xOf(t), yOf(abs[
 // ── Cámara ──
 const LENS = { fov: 24, fStop: 11 };
 const VIEWS = [
-  { eye: [206.4, 335.0, 486.3], target: [12.4, 36.4, -9.7], focus: 666 }, // 3/4, pasos 0 a 3
-  { eye: [0.0, 94.8, 616.6], target: [23.1, 45.6, -2.4], focus: 659 }, // frontal, final del paso 3
+  { eye: [206.4, 335.0, 486.3], target: [12.4, 36.4, -9.7], focus: 666 }, // 3/4, pasos 0 a 4
+  { eye: [0.0, 94.8, 616.6], target: [23.1, 45.6, -2.4], focus: 659 }, // frontal, final del paso 4
 ];
 // cubic-bezier(.65, 0, .35, 1) del guion: x(s) = t por bisección.
 function ease(t) {

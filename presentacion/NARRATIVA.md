@@ -33,16 +33,17 @@ moneda trucada destaca tras muchas tiradas.
 | Una tirada | Una traza: la corriente mientras el chip cifra un mensaje nuevo (**no** una ronda ni un ciclo). Se mide el principio del cifrado, donde está la fuga | 3, 5, 6 y 10 |
 | El % de caras; 50 % si la moneda es normal | El parecido entre lo que predice un candidato y el consumo, de 0 a 1 (no es un porcentaje); cerca de 0 si es falso | 9, 10 y 16 |
 | La trampa: sale cara el 60 % | La fuga: el consumo se parece a lo que predice la clave correcta | 8, 9 y 10 |
-| Lo que puede hacer el azar (la franja azul), que se estrecha con más tiradas | El azar de los 255 falsos (el plano de la montaña, la línea gris de la demo), que baja con más trazas | 10, 14 y 16 |
-| La trucada se sale de la franja | El correcto se sale del azar: su cresta en la montaña | 10, 14 y 16 |
+| Lo que puede hacer el azar (la franja azul), que se estrecha con más tiradas | El azar de los 255 falsos (el plano de la montaña, la línea gris de la demo), que baja con más trazas | 10, 15 y 16 |
+| La trucada se sale de la franja | El correcto se sale del azar: su cresta en la montaña | 10, 15 y 16 |
 | La trampa solo actúa en una de cada 16 tiradas, sin saber en cuáles | Barajar el orden en que pasan los 16 bytes por la S-box | 19 |
 | No saber cuándo mirar | Esperas al azar (retardos aleatorios) | 19 |
-| Darle la vuelta a la moneda sin avisar | Enmascarar (no medido) | 18 |
+| Darle la vuelta a la moneda sin avisar | Enmascarar (no medido) | Solo si preguntan: en la 18 las defensas se cuentan con la cadena, sin monedas |
 | (El juego no tiene «cuándo») | El instante en que mirar: la ronda 1, y la segunda cresta, cuando las mezclas siguientes vuelven a cargar el byte | 6, 10, 16 y 19 |
 
-El cierre (20) usa otra comparación: AES es una buena caja fuerte, el estetoscopio es medir la corriente,
-las 16 luces son los bytes de la clave y las otras cajas, más aparatos iguales. Nadie la revienta: la
-escuchan.
+El cierre (20) no usa ninguna comparación nueva: es nuestra placa, la de la portada, con la corriente de la
+víctima en azul y su clave detrás, en un cuadro de 16 casillas como los de la 17. La clave sale byte a byte
+sin tocar el cifrado; después salen más placas iguales: con claves distintas solo cae la nuestra, y con la
+misma clave caen todas. AES sigue en pie; cae una implementación.
 
 ### Del montaje a la apuesta
 
@@ -70,18 +71,18 @@ elige la clave, vota con el móvil y ve el resultado en la demo. Roberto explica
 | 13 | `apuesta` | ¿Cuántas trazas harán falta? | La opción más votada | Los móviles apuestan (o manos): ¿más o menos que vuestras tiradas? | Alberto | 40 s | 12:10 |
 | 14 | `demo` | En directo | «Capturar» | «Avisad del primer verde»; al acabar, las trazas de cada casilla (el más lento, resaltado) y los móviles en verde | Alberto | 2 min 30 s | 12:50 |
 | 15 | `atacante` | ¿Y un atacante de verdad? | → 2 veces: comprobar la clave y la enumeración | — | Alberto | 1 min 30 s | 15:20 |
-| 16 | `por-dentro` | Qué acaba de pasar | → 3 veces (vídeo V3) | «¿Subirá la cresta?» | Roberto | 1 min 15 s | 16:50 |
+| 16 | `por-dentro` | Qué acaba de pasar | → 4 veces (vídeo V3): 20 trazas, se para en 27 (el correcto pasa a primero en el podio), 100 y 400 | «¿Subirá la cresta?» | Roberto | 1 min 15 s | 16:50 |
 | 17 | `resultados` | ¿Cuántas trazas hicieron falta? | → 2 veces: se abren los candados y la respuesta (opcional: pulsar una barra) | Se resuelve la apuesta y vuelven las tiradas del juego | Roberto | 1 min 15 s | 18:05 |
-| 18 | `mapa` | El ataque es una cadena | Clic en el eslabón que digan (opcional) y → 1 vez | «Si fuerais el fabricante, ¿qué eslabón cortaríais?» | Roberto | 50 s | 19:20 |
-| 19 | `contramedidas` | Defensas: esconder la trampa | → 3 veces: barajar, esperas y las tres montañas juntas (opcional: girarla con el ratón) | — | Roberto | 1 min 10 s | 20:10 |
-| 20 | `conclusiones` | No rompe AES: rompe una implementación | → 3 veces: se abre la caja fuerte, salen las demás y se abren todas (opcional: girar la primera con el ratón) | Vuelta a la pregunta del principio, con la caja fuerte | Roberto | 1 min | 21:20 |
-| 21 | `preguntas` | ¿Preguntas? | Número + Intro para un anexo | Preguntas y QR | Los cuatro: cada uno, las de su parte | lo que quede | 22:20 |
+| 18 | `mapa` | El ataque es una cadena | → 5 veces: cada defensa de cerca, con su tarjeta en grande, que baja a su hueco al pasar a la siguiente; al final, las cuatro | «Si fuerais el fabricante, hay cuatro sitios donde frenarlo» | Roberto | 1 min 20 s | 19:20 |
+| 19 | `contramedidas` | ¿Cuánto frenan barajar y esperar? | → 3 veces: barajar, esperas y las tres montañas juntas (opcional: girarla con el ratón) | — | Roberto | 1 min 10 s | 20:40 |
+| 20 | `conclusiones` | No rompe AES: rompe una implementación | → 3 veces: la clave de la placa sale byte a byte, salen más placas (solo cae la nuestra) y, con la misma clave, caen todas (opcional: girar la placa con el ratón) | Vuelta a la pregunta del principio, con nuestra placa | Roberto | 1 min | 21:50 |
+| 21 | `preguntas` | ¿Preguntas? | Número + Intro para un anexo | Preguntas | Los cuatro: cada uno, las de su parte | lo que quede | 22:50 |
 | 22 a 27 | `anexo-*` | Hamming, captura, enmascaramiento, dispositivo real, AES por hardware y qué es el «parecido» | — | — | quien responda | solo si preguntan | — |
 
-Son unos 22 min 20 s con la demo, para un hueco por grupo acorde con los 30 a 40 min que indicó el
+Son unos 22 min 50 s con la demo, para un hueco por grupo acorde con los 30 a 40 min que indicó el
 profesor por WhatsApp el 2026-12-03 (sin confirmar por escrito; `AGENTS.md` y el enunciado siguen con los
 15 a 20 min anteriores). Reparto: Juan Diego habla 5 min 5 s (1 a 5), Brian 4 min 45 s (6 a 10),
-Alberto 7 min con la demo y el caso de la tarjeta (11 a 15) y Roberto 5 min 30 s (16 a 20). La parte de
+Alberto 7 min con la demo y el caso de la tarjeta (11 a 15) y Roberto 6 min (16 a 20). La parte de
 Alberto se amplió el 2026-12-03 con la tarjeta (11) y el atacante de verdad (15). Las preguntas, cada
 uno las de su parte.
 
@@ -131,7 +132,7 @@ No se dice:
 - «Siempre sale». Se dice «en las 100 repeticiones».
 - Que el plano de la montaña es una fórmula: es el falso con más suerte, medido. La franja del juego
   sí es una cuenta (± 1,5/√N, tres desviaciones típicas), y está en el anexo 27.
-- «Barajar no sirve» o «las esperas lo hacen imposible». Medimos ×3,6 y 7 de 16 sumando ventanas.
+- «Barajar no sirve» o «las esperas lo hacen imposible». Medimos ×3,6 y 7 de 16 mirando un tramo de 300 muestras en vez de un instante.
 - «Barajar es cambiar las monedas de sitio»: las monedas son candidatos, hipótesis del atacante, y el chip
   no las mueve. Lo que se baraja es el orden de los bytes: la trampa de cada uno solo asoma en una de cada
   16 tiradas.
@@ -152,8 +153,8 @@ No se dice:
 - Que estos ataques siempre necesitan tener el aparato delante. El nuestro, sí; PLATYPUS mide por software.
 - «No es el fin del mundo» sin su condición: vale si cada aparato tiene su clave. Si la comparten, basta con
   uno. Y el ataque a las bombillas no es el nuestro: es otro CPA, contra un AES por hardware.
-- Que la caja fuerte es una medida. Es una comparación: el dial se para en los bytes de la clave de
-  laboratorio solo para enseñar que salen de uno en uno.
+- Que las siete placas del cierre son una medida. Lo medido es que la clave de la nuestra sale; las demás
+  ilustran qué pasa si varios aparatos comparten clave, y eso depende del fabricante.
 - «Tiempo constante» sin explicarlo. No sale en la charla.
 - «Hemos adivinado vuestra clave» sin decir cómo llegó al chip: el portátil se la pasa a la placa, como
   haría quien la configura. Lo que hace el ataque es leerla del consumo sin mirarla, y eso sí se dice.
@@ -174,9 +175,7 @@ y se saltan si va justo de tiempo.
 | La clave del público | 12 → 14 | Un QR: cada móvil recibe uno de los 16 bytes de la clave y elige su valor. En pantalla solo se ve cuántos han elegido. Al guardar, el azar pone los que falten | En la 14, cada byte que sale pone verde el móvil de su dueño: «¿quién lo tiene en verde?». Sin red, la palabra de la clase, dictada y guardada sin leerla |
 | La apuesta de trazas | 13 | «¿Más o menos que vuestras tiradas?»: los móviles votan (o manos) y se pulsa la más votada | En la 17, paso 2: «unas 100» y, debajo, las tiradas de la clase |
 | El primer verde | 14 | «Avisad cuando veáis el primer byte en verde» | En la propia demo |
-| ¿Sube la cresta? | 16, antes del paso 3 | Predicción a mano alzada | En el paso 3: no sube, baja el azar |
-| Cortar un eslabón | 18, paso 0 | «¿Qué eslabón cortaríais?» (está escrito): una o dos ideas del público, y se pulsa el que digan | Sale su defensa y el pulso sigue, más flojo. En el paso 1, las que falten |
-| El QR de la web | 21 | Escanear la web | — |
+| ¿Sube la cresta? | 16, antes del paso 4 | Predicción a mano alzada | En el paso 4: no sube, baja el azar |
 
 **Humor.** La rúbrica lo valora y va en las notas, marcado como opcional: el QR «que se puede escanear
 sin miedo» (12) y quien eligió 00 «para ponérnoslo difícil» (14). Una frase, sin forzarla.
@@ -221,5 +220,5 @@ Para quien haga de público en un ensayo:
 | 4 | Porque con pocas medidas la suerte hace que cualquier candidato parezca bueno, como cualquier moneda puede parecer trucada con pocas tiradas. Solo al repetir mucho, la trampa sale de lo que puede hacer el azar | «Porque la placa mide mal» o «porque una traza no contiene la clave» |
 | 5 | La altura es cuánto se parece cada candidato al consumo en cada instante. El plano es lo que puede hacer el azar, hasta donde llega el falso con más suerte. Con más trazas baja el plano y la cresta del correcto no crece (hasta baja un poco: la suerte también la inflaba) | «La cresta del correcto crece con más trazas» |
 | 6 | Unas 100: con 112, la clave entera sale en 96 de cada 100 repeticiones. Son unos segundos de captura (unos 6 s para 112) | Dar el número de tiradas del juego como si fuera el del chip, creer que hicieron falta 100 × 112 trazas o que cada candado es un byte |
-| 7 | Barajar cambia el orden de los bytes: la trampa de cada uno solo asoma en una de cada 16 tiradas, y cuesta más verla. Las esperas impiden saber cuándo mirar. Barajar solo multiplicó por 3,6 porque solo se barajó la S-box, y las mezclas siguientes vuelven a cargar cada byte en el mismo instante de todas las trazas: la segunda cresta. Con esperas, 0 de 16 incluso con 20 000 trazas, pero sumando ventanas el atacante recupera 7 | «Barajar no sirve» o «las esperas hacen el chip invulnerable» |
+| 7 | Barajar cambia el orden de los bytes: la trampa de cada uno solo asoma en una de cada 16 tiradas, y cuesta más verla. Las esperas impiden saber cuándo mirar. Barajar solo multiplicó por 3,6 porque solo se barajó la S-box, y las mezclas siguientes vuelven a cargar cada byte en el mismo instante de todas las trazas: la segunda cresta. Con esperas, 0 de 16 incluso con 20 000 trazas, pero mirando un tramo de 300 muestras en vez de un instante (sumándolas) el atacante recupera 7 | «Barajar no sirve» o «las esperas hacen el chip invulnerable» |
 | 8 | No: ataca una implementación que filtra por la corriente. Hace falta conocer los mensajes, tener el aparato delante para medirlo y muchos cifrados con la misma clave, del orden de cien. Basta con uno cuando todos comparten la clave, como en las bombillas | «AES ya no es seguro», «como hay que tener el aparato delante, da igual» o «todos los ataques de consumo necesitan el aparato» |

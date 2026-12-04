@@ -46,7 +46,8 @@ se escala a cualquier pantalla.
 | B o «.» | Pantalla en negro; Esc la quita |
 | N | Abre la vista del ponente |
 
-El ratón y la rueda no navegan: sirven para los botones (el juego, la clave, la apuesta, la demo) y
+El ratón solo navega con la tira de partes de abajo: «0 Índice» y cada parte son botones que saltan a su
+primera diapositiva. Por lo demás, el ratón y la rueda sirven para los botones (el juego, la clave, la apuesta, la demo) y
 para girar la placa de la portada (la rueda la acerca). Escribiendo en el campo de la clave solo navegan AvPág y RePág, que son las
 teclas de los mandos de presentación. La dirección admite `#n` (desde 1) o `#id`
 (`index.html#demo`). El botón «Silencio», abajo a la izquierda, activa los cuatro sonidos que hay (al
@@ -281,7 +282,7 @@ Antes de clase, en el portátil que irá conectado (detalles en
 ## Ensayo
 
 - Recorrer la presentación con el servidor de la demo y la vista del ponente, cronómetro en marcha.
-  El guion está pensado para unos 22 min 20 s con la demo; qué se recorta primero está en
+  El guion está pensado para unos 22 min 50 s con la demo; qué se recorta primero está en
   [`NARRATIVA.md`](NARRATIVA.md#2-orden-tiempos-y-qué-se-pulsa).
 - Jugar el juego entero en el portátil de clase y en el proyector: las monedas solo se han probado con
   WebGL por software.
@@ -344,35 +345,42 @@ los rótulos en HTML, las transiciones y el ciclo de vida que pide el motor. Sol
 cambia (la cadena de la 16, siempre, porque el pulso no para), y con movimiento reducido pasan de un paso
 a otro sin transición.
 
-### 15 · Los cien candados
+### 17 · Las cien claves
 
-Cada candado es una repetición del ataque, y se abre si con esas trazas sale la clave entera. Cuántos se
-abren con cada número de trazas está medido (`web/data/nano-curvas.json`); cuáles, no, porque las
-repeticiones no se guardan una a una: el orden es al azar, siempre el mismo. Solo se paran en las medidas
-que hay, sin interpolar.
+Cien cuadros de 16 casillas (`js/figuras/claves.js`, HTML y CSS, sin WebGL): cada cuadro es una repetición
+del ataque con otras trazas y cada casilla, un byte, como las casillas de la demo. Una casilla se pone verde
+si con esas trazas su byte sale primero, y el cuadro entero se marca si sale la clave entera. Todo está
+medido: qué bytes salen en cada repetición viene de `web/data/nano-claves.json`, que hace
+`analisis/reales.py --solo-claves` (unos 6 min) con las mismas 100 ordenaciones que `nano-curvas.json`, y
+comprueba que dan las mismas curvas. Solo se paran en las medidas que hay, sin interpolar.
 
 | Trazas | 50 | 58 | 69 | 81 | 95 | 112 | 132 |
 |---|---|---|---|---|---|---|---|
-| Candados abiertos | 0 | 1 | 8 | 47 | 85 | 96 | 100 |
+| Claves enteras | 0 | 1 | 8 | 47 | 85 | 96 | 100 |
+
+Con 81 trazas sale ya el 95 % de los bytes, pero a 37 de las 53 claves sin terminar les falta un solo byte,
+cada vez uno distinto: la clave entera tarda más que cada byte. Lo dicen las notas y lo comprueba
+`tests/cifras.test.js`.
 
 | Paso | Qué se ve |
 |---|---|
-| 0 | Los cien candados cerrados, para recordar la apuesta |
-| 1 | Pasan las medidas hasta 112 en unos 5 s: el contador, una barra por medida y los candados, por tandas |
+| 0 | Los cien cuadros en gris, para recordar la apuesta |
+| 1 | Pasan las medidas hasta 112 en unos 5 s: el contador, una barra por medida y las casillas, que se encienden |
 | 2 | La respuesta a la apuesta y, debajo, las tiradas del juego |
 
-- **Tres módulos, un horario.** `js/figuras/candados.js` monta la escena (`js/escenas/candados.js`) y
-  `js/figuras/recuento.js` lleva el contador y las barras. Los dos leen las medidas y cuándo toca cada una
-  de `js/figuras/repeticiones.js`. Si no hay WebGL, el recuento funciona igual.
-- **Las barras se pueden pulsar** cuando acaba el recuento, y los candados van a esa medida. Al pasar de
+- **Dos módulos, un horario.** `js/figuras/claves.js` lleva los cuadros y `js/figuras/recuento.js`, el
+  contador y las barras. Los dos leen las medidas y cuándo toca cada una de `js/figuras/repeticiones.js`.
+- **Las barras se pueden pulsar** cuando acaba el recuento, y los cuadros van a esa medida. Al pasar de
   paso vuelven a 112.
+- Los candados de antes (`js/figuras/candados.js`, `js/escenas/candados.js` y su póster) siguen en el repo
+  sin usar, por si se vuelve atrás.
 - **Alto fijo.** La respuesta cambia con la apuesta de la clase, así que la fila de abajo (`.marcas`) tiene
   alto fijo para no mover la escena.
 - **En directo sale con menos trazas** (entre 25 y 35 el 28 de noviembre) que en estas repeticiones, que
   usan las grabadas el 13: con 50 no sale ninguna. No se ha medido a qué se debe. Está en las notas de la
   14 para decirlo antes de que lo pregunten.
 
-### 16 · La cadena
+### 18 · La cadena
 
 El mapa conceptual: cinco peanas con su miniatura y una cadena entre cada dos, por la que corre un pulso.
 Los nombres, las frases y la flecha de vuelta van encima, en un `<svg>` con la descripción del mapa. La
@@ -391,12 +399,12 @@ baja es un esquema, no una medida. Cada defensa cambia además su miniatura:
 | se comparan con los 256 | Renovar la clave | Solo quedan tres de las seis trazas |
 
 - **Medidas.** `js/figuras/mapa.js` le pasa a `js/escenas/cadena.js` seis trazas seguidas y la montaña del
-  byte 0 con las 400 de `web/data/nano-tinyaes.json`, la de la 14. La montaña es la de la 18 en pequeño
+  byte 0 con las 400 de `web/data/nano-tinyaes.json`, la de la 14. La montaña es la de la 19 en pequeño
   (`makeBlock`, en `js/escenas/defensas.js`). Los dos bytes son los del ejemplo de la 7.
 - **Sin WebGL** se queda el póster (`img/escenas/cadena-paso1.png`) con los textos encima, y → saca las
   tarjetas.
 
-### 17 · Las tres montañas
+### 19 · Las tres montañas
 
 `js/figuras/defensas.js` monta `js/escenas/defensas.js` con las superficies de
 `web/data/nano-defensas.json`: |ρ(k, t)| del byte 0 con las 1000 primeras trazas de cada versión, que
@@ -418,25 +426,26 @@ sitio.
   `tests/diapositivas.test.js` la coteja con `css/deck.css`.
 - **Sin WebGL** se quedan el póster de las tres montañas (`img/escenas/defensas-paso3.png`) y las tarjetas.
 
-### 18 · La caja fuerte
+### 20 · Nuestra placa
 
-`js/escenas/caja.js` es una comparación, no una medida: AES es una buena caja fuerte, y nadie la
-revienta, la escuchan. El tubo del estetoscopio va en azul, como la medida en las demás escenas, y las
-luces en verde, como los bytes recuperados. Mientras hay una sola caja, se puede girar con el ratón.
+`js/escenas/placas.js` reutiliza la CW1101 de la portada (`buildBoardModel` y `signalPath`, exportados de
+`js/escenas/placa.js`) y el estudio del cierre (`estudio.js`). Detrás del extremo de la víctima, su clave: un
+cuadro de 16 casillas, como los de la 17, con los bytes de la clave de laboratorio (`tests/cifras.test.js` lo
+comprueba). Las demás placas son `clone()` de la misma, que comparten geometrías y materiales. Es una
+ilustración: lo medido es que la clave sale.
 
 | Paso | Qué se ve | Debajo |
 |---|---|---|
-| 0 | La caja cerrada y el estetoscopio, que se posa en la puerta | — |
-| 1 | El dial se para en cada byte de la clave de laboratorio; con las 16 luces, la puerta se abre sin un rasguño | Puntos fuertes |
-| 2 | La cámara se aleja: hay nueve cajas y, con una clave distinta en cada una, solo se abre la que se escucha | Puntos débiles |
-| 3 | Con la misma clave en todas, se abren en cadena desde la del centro | Clave compartida (Ronen et al., 2017) |
+| 0 | La placa de cerca, con la corriente de la víctima en azul y la clave en gris; se puede girar con el ratón | — |
+| 1 | Las 16 casillas se ponen verdes una a una, con su byte | Puntos fuertes |
+| 2 | La cámara se aleja: siete placas en fila, cada una con su clave; solo la nuestra («La nuestra») está en verde | Puntos débiles |
+| 3 | Con la misma clave en todas, se ponen verdes las demás | Clave compartida (Ronen et al., 2017) |
 
-- **Las nueve cajas** son copias de un molde: `replicate`, en `estudio.js`, usa una `InstancedMesh` por
-  pieza.
-- **Las frases** (`.moraleja`) cambian con el paso y se entienden solas, porque el PDF solo enseña la
-  última.
-- **Sin WebGL** se quedan el póster de las nueve cajas abiertas (`img/escenas/caja-paso3.png`), las
-  frases y los puntos.
+- **Las frases** (`.moraleja`) cambian con el paso y se entienden solas, porque el PDF solo enseña la última.
+- **Sin WebGL** se quedan el póster de las siete placas (`img/escenas/placas-paso3.png`, sacado con
+  `?m=escenas/placas.js&step=3&w=1920&h=514`), las frases y los puntos.
+- La escena de la caja fuerte (`js/escenas/caja.js`, su póster y sus reglas de CSS) y las reglas del
+  contraste en cifras (`.contraste`) siguen en el repo sin usar, por si se vuelve atrás.
 
 ## Vídeos path-traced
 
@@ -457,8 +466,12 @@ dicen las notas del ponente.
   van en `index.html`, en `<template data-etiqueta>` con su fuente; las anclas y las cifras de cada
   fotograma, en `video/v2.json` y `video/v3.json`, que escriben los planos con la misma cámara. En
   palabras sencillas: \|ρ\| es el «parecido» y el velo del mejor falso, «lo que puede hacer el azar»,
-  como la franja del juego. En la 14, `js/figuras/marcador.js` pone el número de trazas y el puesto del
-  correcto con el evento `cine-fotograma` (con empates, «empate con 86 falsos»).
+  como la franja del juego. En la 16, `js/figuras/marcador.js` pone el número de trazas y el podio con el
+  evento `cine-fotograma`: los tres candidatos que más se parecen y, si no está entre ellos, el correcto con su
+  puesto (con empates, «87 empatados»). El podio lo calcula en el navegador con el CPA y las trazas del vídeo, y
+  `tests/cifras.test.js` comprueba que su puesto es el de `video/v3.json` en los 313 fotogramas. La 14 tiene
+  5 pasos: el vídeo se para con 27 trazas, donde el correcto pasa a primero (foto fija `v3-2.jpg`, sacada
+  del fotograma 77 del vídeo y no renderizada aparte).
 - **Respaldo.** Si un vídeo no carga, su módulo lanza `cine-respaldo` y el motor monta en su sitio la
   escena Three.js de `data-respaldo` (`placa.js` en la 5, con los trozos en el orden del vídeo;
   `por-dentro.js` en la 14), que anuncia las mismas cifras. Sin WebGL se quedan las fotos fijas de
@@ -551,8 +564,8 @@ El de las 256 monedas sale con `?m=escenas/candidatos.js&step=2&w=1792&h=810` y 
 
 El motor no desmonta las escenas al salir de su diapositiva, así que cada escena 3D se queda con su contexto
 WebGL y, al volver, sigue donde estaba. Chrome admite unos 16 por página; al pasarse, pierde el más viejo y esa
-escena se queda en blanco. Recorrido el deck entero de ida y vuelta hay 10 vivos a la vez (12 si fallan los
-dos vídeos y entran sus respaldos), más el de la diapositiva en la que se esté si es la de las 256 monedas o la de la tarjeta (11),
+escena se queda en blanco. Recorrido el deck entero de ida y vuelta hay 9 vivos a la vez (11 si fallan los
+dos vídeos y entran sus respaldos; desde el 2026-12-03, la 17 no usa WebGL), más el de la diapositiva en la que se esté si es la de las 256 monedas o la de la tarjeta (11),
 que lo piden al entrar y lo sueltan al salir. Para comprobarlo tras añadir una escena:
 
 ```sh

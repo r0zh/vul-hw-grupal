@@ -17,7 +17,7 @@
 // - ?estatico: sin transiciones, cada diapositiva en su último paso (o en el de
 //   data-paso-pdf, que también recibe su escena como options.step) y los
 //   módulos con static: true (lo usa scripts/exportar.mjs para el PDF).
-// - Teclado (el ratón no navega): → ↓ AvPág Espacio Intro avanzan; ← ↑ RePág
+// - Teclado (el ratón solo navega con la tira de partes): → ↓ AvPág Espacio Intro avanzan; ← ↑ RePág
 //   retroceden; Inicio y Fin; un número + Intro salta; F pantalla completa;
 //   B o «.» pantalla en negro; N abre la vista del ponente (notas.html), que
 //   habla con esta página por BroadcastChannel('presentacion').
@@ -36,10 +36,23 @@ const indNumero = escenario.querySelector('.indicador.numero');
 // Las partes de la exposición salen de los data-seccion, en su orden. Abajo, en el centro,
 // se ven todas con la actual resaltada: en todo momento se sabe en qué parte estamos.
 // Los anexos no cuentan: van después de «¿Preguntas?» y conservan su número para saltar a ellos.
+// Delante va «0 Índice», la diapositiva con data-partes. Cada pastilla es un botón que salta a la
+// primera diapositiva de su parte.
 const ANEXOS = 'Anexos';
 const partes = [...new Set(diapos.map((d) => d.dataset.seccion).filter((s) => s && s !== ANEXOS))];
 const principales = diapos.filter((d) => d.dataset.seccion !== ANEXOS).length;
-indPartes.innerHTML = partes.map((p, k) => `<li><b>${k + 1}</b>${p}</li>`).join('') + `<li class="anexos">${ANEXOS}</li>`;
+const iIndice = diapos.findIndex((d) => d.hasAttribute('data-partes'));
+const pastilla = (destino, contenido, clase = '') =>
+  destino < 0 ? '' : `<li${clase ? ` class="${clase}"` : ''}><button type="button" data-ir="${destino}">${contenido}</button></li>`;
+const primeraDe = (s) => diapos.findIndex((d) => d.dataset.seccion === s);
+indPartes.innerHTML = pastilla(iIndice, '<b>0</b>Índice', 'indice')
+  + partes.map((p, k) => pastilla(primeraDe(p), `<b>${k + 1}</b>${p}`)).join('')
+  + pastilla(primeraDe(ANEXOS), ANEXOS, 'anexos');
+const pastillas = [...indPartes.children];
+indPartes.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-ir]');
+  if (b) saltar(+b.dataset.ir);
+});
 let indice = -1, paso = 0, navegaciones = 0;
 
 const pasosDe = (i) => Math.max(0, parseInt(diapos[i]?.dataset.pasos ?? '0', 10) || 0);
@@ -80,7 +93,8 @@ function ir(i, p) {
     const seccion = d.dataset.seccion ?? '', anexo = seccion === ANEXOS;
     indPartes.hidden = !(anexo || partes.includes(seccion) || d.hasAttribute('data-partes'));
     indPartes.classList.toggle('en-anexos', anexo);
-    [...indPartes.children].forEach((li, k) => li.classList.toggle('actual', anexo ? k === partes.length : partes[k] === seccion));
+    pastillas.forEach((li) => li.classList.toggle('actual', +li.firstChild.dataset.ir === primeraDe(seccion) && seccion !== ''
+      || (li.classList.contains('indice') && d.hasAttribute('data-partes'))));
     indNumero.textContent = i === 0 ? '' : anexo ? String(i + 1) : `${i + 1} / ${principales}`;
     try { history.replaceState(null, '', `#${d.id}`); } catch { /* file:// o sandbox */ }
     // La actual y la siguiente: así la siguiente ya está montada al llegar.

@@ -151,7 +151,10 @@ sup { font-size: .6em; line-height: 0; }
   white-space: nowrap;
 }
 .indicador.tira[hidden] { display: none; }
-.indicador.tira li {
+.indicador.tira li { display: flex; }
+/* Cada pastilla es un botón que salta a su parte (deck.js); el resto del escenario no recibe el ratón. */
+.indicador.tira button {
+  all: unset;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -159,8 +162,12 @@ sup { font-size: .6em; line-height: 0; }
   padding: 0 18px 0 10px;
   border-radius: var(--r-pill);
   color: var(--c-tenue);
+  cursor: pointer;
+  pointer-events: auto;
   transition: background-color .3s, color .3s;
 }
+.indicador.tira button:hover { color: var(--c-tinta); background: var(--c-gris-suave); }
+.indicador.tira button:focus-visible { outline: 3px solid var(--c-acento); outline-offset: 2px; }
 .indicador.tira li b {
   width: 28px;
   height: 28px;
@@ -173,9 +180,10 @@ sup { font-size: .6em; line-height: 0; }
   color: var(--c-tenue);
   transition: background-color .3s, color .3s;
 }
-.indicador.tira li.actual { background: var(--c-superficie); color: var(--c-tinta); font-weight: 650; box-shadow: var(--sh-1); }
+.indicador.tira li.actual button { background: var(--c-superficie); color: var(--c-tinta); font-weight: 650; box-shadow: var(--sh-1); }
 .indicador.tira li.actual b { background: var(--c-acento); color: #fff; }
-.indicador.tira li.anexos { display: none; padding: 0 18px; }
+.indicador.tira li.anexos { display: none; }
+.indicador.tira li.anexos button { padding: 0 18px; }
 .indicador.tira.en-anexos li { display: none; }
 .indicador.tira.en-anexos li.anexos { display: flex; }
 .sonido {
@@ -444,6 +452,8 @@ sup { font-size: .6em; line-height: 0; }
 
 /* 2 · Índice: seis partes */
 .indice { justify-content: center; gap: 64px; }
+/* «Índice» arriba a la izquierda, donde empieza el título en las demás diapositivas. */
+.indice .rotulo { position: absolute; top: 96px; left: 120px; font-size: 36px; line-height: 1; font-weight: 650; letter-spacing: -.02em; color: var(--c-acento); }
 .partes {
   list-style: none;
   padding: 0;
@@ -747,14 +757,33 @@ sup { font-size: .6em; line-height: 0; }
 .contador { display: flex; flex-direction: column; gap: 4px; }
 .contador .cifra-poster { color: var(--c-acento); font-size: 120px; }
 .contador > span:last-child { font-size: 30px; color: var(--c-tenue); }
-/* Puesto del correcto (marcador.js): en verde, con su marca, cuando llega a primero. */
-.puesto { display: flex; flex-direction: column; gap: 8px; }
-.puesto > span { font-size: 26px; color: var(--c-tenue); }
-.puesto b { display: flex; align-items: center; gap: 14px; height: 56px; font-size: 56px; line-height: 1; font-weight: 650; letter-spacing: -.035em; font-variant-numeric: tabular-nums; transition: color .3s; }
-.puesto[data-estado="empate"] b { font-size: 40px; letter-spacing: -.02em; color: var(--c-tenue); }
-.puesto[data-estado="primero"] b { color: var(--c-ok); }
+/* Podio (marcador.js): los tres que más se parecen y, si no está entre ellos, el correcto debajo con su puesto. El
+   correcto, en azul; en verde y con su marca cuando va primero. Con 5 trazas, en vez de filas, cuántos empatan. */
+.podio { display: flex; flex-direction: column; gap: 12px; }
+.podio-titulo { font-size: 26px; color: var(--c-tenue); }
+.podio ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; min-height: 236px; }
+.podio-fila { display: grid; grid-template-columns: 62px 96px 1fr 70px 36px; align-items: center; gap: 10px; height: 52px;
+  font-size: 30px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--c-eje); }
+.podio-fila[hidden] { display: none; }
+.podio-puesto { color: var(--c-tenue); font-weight: 500; }
+.podio-barra { height: 18px; border-radius: 9px; background: var(--c-gris-suave); position: relative; overflow: hidden; }
+.podio-barra::after { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--v, 0) * 100%); border-radius: inherit;
+  background: #aeaeb2; transition: width .15s linear; }
+.podio-v { text-align: right; }
+.podio-fuera { margin-top: 14px; position: relative; }
+.podio-fuera::before { content: "⋯"; position: absolute; left: 14px; top: -30px; font-size: 26px; color: var(--c-tenue); }
+.podio-fila[data-correcto="true"] { color: var(--c-acento); }
+.podio-fila[data-correcto="true"] .podio-puesto { color: var(--c-acento); font-weight: 650; }
+.podio-fila[data-correcto="true"] .podio-barra::after { background: var(--c-acento); }
+.podio-fila[data-primero="true"], .podio-fila[data-primero="true"] .podio-puesto { color: var(--c-ok); }
+.podio-fila[data-primero="true"] .podio-barra::after { background: var(--c-ok-vivo); }
+.podio-fila .puesto-ok { width: 36px; height: 36px; padding: 7px; }
+.podio-fila[data-primero="true"] .puesto-ok { opacity: 1; transform: none; }
+.podio-empate { display: none; margin: 0; min-height: 236px; font-size: 30px; line-height: 1.3; color: var(--c-tenue); }
+.podio-empate b { color: var(--c-tinta); font-size: 40px; }
+.podio[data-estado="empate"] ol { display: none; }
+.podio[data-estado="empate"] .podio-empate { display: block; }
 .puesto-ok { width: 44px; height: 44px; padding: 9px; border-radius: 50%; background: var(--c-ok-vivo); fill: none; stroke: #fff; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: scale(.5); transition: opacity .2s, transform .45s cubic-bezier(.34, 1.4, .64, 1); }
-.puesto[data-estado="primero"] .puesto-ok { opacity: 1; transform: none; }
 .por-dentro .pie > * { font-size: 34px; line-height: 1.3; }
 .clave-idea { font-size: 30px !important; font-weight: 600; padding-top: 24px; border-top: 2px solid var(--c-linea); }
 
@@ -763,6 +792,17 @@ sup { font-size: .6em; line-height: 0; }
 .resultados .cabecera { gap: 14px; }
 .resultados .lede { max-width: none; }
 .escena.candados { flex: 1; margin: 8px -120px 12px; }
+/* Las 100 repeticiones como cuadros de 16 casillas (js/figuras/claves.js): verde, el byte sale; el cuadro, la clave entera */
+.escena.claves { flex: 1; display: grid; place-items: center; margin: 14px -60px 18px; }
+.claves-rejilla { display: grid; grid-template-columns: repeat(20, 76px); gap: 14px 9px; }
+.claves-rejilla .clave { display: grid; grid-template-columns: repeat(4, 14px); gap: 3px; justify-content: center; padding: 6px 0;
+  border-radius: 10px; background: var(--c-superficie); box-shadow: 0 0 0 1.5px var(--c-linea);
+  transition: box-shadow .35s var(--ease), background .35s var(--ease); }
+.claves-rejilla .clave i { width: 14px; height: 14px; border-radius: 3.5px; background: #bfc5cf;
+  transition: background .3s var(--ease) var(--d, 0s); }
+.claves-rejilla .clave i.sale { background: var(--c-ok-vivo); }
+.claves-rejilla .clave.entera { background: #e9f8ed; box-shadow: 0 0 0 2.5px var(--c-ok-vivo); transition-delay: .3s; }
+.claves-rejilla.al-momento .clave, .claves-rejilla.al-momento .clave i { transition: none; }
 /* Alto fijo: la respuesta cambia con la apuesta de la clase y no puede mover la escena. */
 .marcas { display: grid; grid-template-columns: 1190px 1fr; gap: 28px; height: 242px; }
 .recuento { display: grid; grid-template-columns: 560px 1fr; gap: 28px; }
@@ -799,9 +839,24 @@ sup { font-size: .6em; line-height: 0; }
    píxeles de la escena, que mide 1920 × 440: entre dos eslabones hay 372. */
 .mapa { gap: 0; padding-bottom: 104px; }
 .mapa .cabecera { gap: 14px; }
+/* El subtítulo cambia con el paso: los dos en la misma celda, para que no ocupen dos líneas. */
+.mapa-lede { display: grid; }
+.mapa-lede > p { grid-area: 1 / 1; margin: 0; font: inherit; color: inherit; }
 .mapa-lienzo { position: relative; flex: 1; margin: 28px -120px 0; }
 .mapa-lienzo > .escena, .mapa-svg { position: absolute; left: 0; top: 0; width: 1920px; height: 440px; }
 .mapa-svg { pointer-events: none; }
+/* El escenario 3D sube hasta arriba de la diapositiva y la cubre entera (--arriba lo pone js/figuras/mapa.js), para
+   que cada defensa se vea de cerca; en la vista de toda la cadena, la franja de 1920 × 440 queda donde estaba. */
+.mapa-lienzo > .escena > .estudio3d { inset: auto; left: 0; top: calc(-1 * var(--arriba, 269px)); width: 1920px; height: 1080px; pointer-events: none; }
+/* De cerca, los textos de la cadena no casan con la vista: se esconden, y también las tarjetas que no están en grande. */
+.mapa-lienzo .mapa-svg, .mapa-lienzo .eslabon { transition: opacity .35s var(--ease); }
+.mapa-lienzo.enfoque .mapa-svg, .mapa-lienzo.enfoque .eslabon, .diapo.mapa .mapa-lienzo.enfoque .mapa-defensas > li:not(.grande) { opacity: 0; }
+.diapo.mapa .mapa-defensas > li { transition: opacity .4s var(--ease), transform .9s cubic-bezier(.65, 0, .35, 1), visibility 0s; }
+.diapo.mapa .mapa-defensas > li.puesta, .diapo.mapa .mapa-defensas > li.grande { opacity: 1; visibility: visible; pointer-events: auto; }
+.diapo.mapa .mapa-defensas > li.puesta:not(.grande) { transform: none; }
+.mapa-defensas li.grande { z-index: 2; box-shadow: 0 24px 60px -24px rgba(0, 0, 0, .28); }
+.mapa-defensas li.grande::before { opacity: 0; }
+.mapa-defensas li::before { transition: opacity .3s var(--ease); }
 .mapa-svg .t-nodo { font-size: 29px; font-weight: 650; letter-spacing: -.015em; }
 .mapa-svg .t-tenue { font-size: 25px; }
 .mapa-svg .t-frase { font-size: 24px; }
@@ -852,15 +907,30 @@ sup { font-size: .6em; line-height: 0; }
 /* La tarjeta de la versión que se está viendo destaca sobre las de antes; con las tres montañas, todas por igual. */
 .contramedidas:not(:has(.garantia.visible)) .medidas > li.visible:has(~ li.visible) { opacity: .5; }
 
-/* 18 · Conclusiones: la caja fuerte a todo el ancho y, debajo, lo fuerte y lo débil */
+/* 18 · Conclusiones: el contraste entre romper AES a la fuerza y el ataque y, debajo, lo fuerte y lo débil */
 .conclusiones { gap: 0; padding-bottom: 104px; }
 .conclusiones .cabecera { gap: 14px; }
 .conclusiones .lede { max-width: none; }
-.escena.caja { flex: 1; margin: 0 -120px 8px; }
-/* La frase de cada paso: junto a la caja y, cuando salen todas, encima. */
+.escena.caja, .escena.placas { flex: 1; margin: 0 -120px 8px; }
 .moraleja p { position: absolute; left: 120px; top: 400px; width: 640px; font-size: 54px; line-height: 1.14; font-weight: 500; letter-spacing: -.03em; text-wrap: balance; pointer-events: none; }
 .moraleja p.arriba { width: auto; right: 120px; top: 280px; font-size: 46px; text-align: center; }
 .moraleja b { font-weight: 650; }
+/* La clave: un bloque de 128 bits que, cuando sale la fuga, se parte en sus 16 bytes de 256 valores. */
+.contraste { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 26px; padding: 8px 0 28px; }
+.contraste-clave { position: relative; display: flex; gap: 0; height: 76px; border-radius: 14px; background: #c9ced8; transition: gap .7s var(--ease), background .4s var(--ease); }
+.contraste-clave::after { content: 'una clave: 128 bits'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 30px; font-weight: 600; color: #fff; transition: opacity .3s var(--ease); }
+.contraste-clave i { flex: 1; display: grid; place-items: center; border-radius: 14px; background: transparent; transition: background .7s var(--ease); }
+.contraste-clave span { font-style: normal; font-size: 26px; font-weight: 600; color: #fff; opacity: 0; transition: opacity .4s var(--ease) .4s; font-variant-numeric: tabular-nums; }
+.contraste-fuerza, .contraste-fuga { display: flex; align-items: baseline; gap: 28px; margin: 0; transition: opacity .5s var(--ease); }
+.contraste-fuerza b, .contraste-fuga b { font-weight: 650; letter-spacing: -.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.contraste-fuerza span, .contraste-fuga span { font-size: 30px; line-height: 1.25; color: var(--c-tenue); text-wrap: balance; }
+.contraste-fuerza b { font-size: 50px; }
+.contraste-fuga b { font-size: 76px; color: var(--c-ok); }
+.contraste:has(.contraste-fuga.visible) .contraste-clave { gap: 12px; background: transparent; }
+.contraste:has(.contraste-fuga.visible) .contraste-clave::after { opacity: 0; }
+.contraste:has(.contraste-fuga.visible) .contraste-clave i { background: var(--c-ok-vivo); }
+.contraste:has(.contraste-fuga.visible) .contraste-clave span { opacity: 1; }
+.contraste:has(.contraste-fuga.visible) .contraste-fuerza { opacity: .4; }
 .balance { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
 .balance .panel { padding: 20px 32px 22px; }
 .balance h3 { display: flex; align-items: center; gap: 14px; font-size: 30px; margin-bottom: 14px; }
@@ -870,13 +940,8 @@ sup { font-size: .6em; line-height: 0; }
 .balance li b { font-weight: 650; }
 
 /* 19 · Preguntas */
-.preguntas { display: grid; grid-template-columns: 1fr 380px; grid-template-rows: auto auto; align-content: center; column-gap: 80px; row-gap: 64px; }
-.preguntas h2 { grid-column: 1; }
-.preguntas .enlaces { grid-column: 1; }
-.preguntas .articulo { grid-column: 1 / -1; margin-top: 0 !important; }
-.qr { grid-column: 2; grid-row: 1 / span 2; align-self: center; margin: 0; padding: 36px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
-.qr img { width: 300px; height: 300px; image-rendering: pixelated; display: block; }
-.qr figcaption { font-size: 24px; color: var(--c-tenue); text-align: center; }
+.preguntas { display: grid; align-content: center; row-gap: 64px; }
+.preguntas .articulo { margin-top: 0 !important; }
 .preguntas h2 { font-size: 160px; letter-spacing: -.05em; line-height: 1; }
 .enlaces { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 28px; }
 .enlaces li { display: flex; flex-direction: column; gap: 4px; }
@@ -920,3 +985,9 @@ sup { font-size: .6em; line-height: 0; }
 .vista-notas .mandos { position: fixed; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; gap: 16px; padding: 16px; background: rgba(245, 245, 247, .9); backdrop-filter: blur(16px); }
 .vista-notas .mandos button { width: 160px; height: 72px; border: 0; border-radius: var(--r-pill); background: var(--c-acento); color: #fff; font-size: 40px; }
 .vista-notas .aviso { font-size: 24px; color: var(--c-tenue); }
+/* Rótulos de cerca del mapa (js/escenas/cadena.js): lo que cambia, en azul; lo que usa el chip con máscara, en rojo. */
+.diapo.mapa .estudio3d-rotulo.plano b { color: var(--c-acento); font-weight: 650; }
+.diapo.mapa .estudio3d-rotulo.plano b.mal { color: var(--c-mal); }
+.diapo.mapa .estudio3d-rotulo { font-size: 29px; max-width: 380px !important; }
+.diapo.mapa .estudio3d-rotulo.chico { font-size: 23px; }
+.diapo.mapa .estudio3d-rotulo.plano b.gris { color: #8a919e; }

@@ -87,6 +87,7 @@ function makeLabels(stage, specs, text) {
   const items = specs.map((spec) => {
     const card = document.createElement('div');
     card.className = `etiqueta-3d estudio3d-rotulo ${spec.tone ?? ''}`;
+    card.dataset.rotulo = spec.id;
     card.innerHTML = text(spec.id);
     card.style.transform = SIDES[spec.side ?? 'arriba'];
     if (spec.width) card.style.maxWidth = `${spec.width}px`;
@@ -135,6 +136,7 @@ function makeLabels(stage, specs, text) {
       };
       if (delay > 0) { set(true); timer = setTimeout(set, delay); } else set(false);
     },
+    card: (id) => items.find((item) => item.id === id)?.card,
     dispose() { clearTimeout(timer); layer.remove(); },
   };
 }
@@ -375,6 +377,9 @@ export function createStudio(container, options, config) {
     get still() { return still(); },      // sin transiciones: modo estático o movimiento reducido
     get width() { return width; },
     get height() { return height; },
+    // Los rótulos del paso n sin cambiar de paso (null: ninguno), y la tarjeta de un rótulo, para cambiar su texto.
+    showLabels(n, delay = 0) { labels.show(n, delay); },
+    label: (id) => labels.card(id),
     // Falso mientras la escena espera sus datos: data-ready no llega hasta que los dibuja.
     set ready(value) { ready = value; if (value) schedule(); },
     run(given) {

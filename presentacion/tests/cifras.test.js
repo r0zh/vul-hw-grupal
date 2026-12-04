@@ -7,7 +7,7 @@
 //   node --test 'presentacion/tests/*.test.js'
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { SBOX, HW } from '../../web/js/model/aes.js';
 import { measures } from '../js/figuras/repeticiones.js';
 
@@ -114,7 +114,26 @@ test('las montañas de las defensas cuentan lo que dice la diapositiva', () => {
   for (const { trazas } of Object.values(variantes)) assert.equal(trazas.length, 6, 'la figura enseña seis trazas');
 });
 
-test('los candados son las repeticiones medidas', () => {
+test('los cuadros de las claves son las mismas repeticiones que el recuento', () => {
+  const curves = data('nano-curvas.json'), keys = data('nano-claves.json');
+  const { total, steps } = measures(curves);
+  assert.equal(keys.synthetic, false);
+  assert.equal(keys.ordenaciones, total);
+  assert.deepEqual(keys.pasos, curves.series.tinyaes.pasos);
+  for (const { traces, open } of steps) {
+    const column = keys.mascaras.map((row) => row[keys.pasos.indexOf(traces)]);
+    assert.equal(column.filter((mask) => mask === 0xffff).length, open, `${traces} trazas: claves enteras`);
+  }
+  // Lo que dicen las notas de 81 trazas: el 95 % de los bytes y, de las claves sin terminar, 37 a las que les falta uno.
+  const at81 = keys.mascaras.map((row) => row[keys.pasos.indexOf(81)]);
+  const missing = at81.map((mask) => 16 - [...mask.toString(2)].filter((bit) => bit === '1').length);
+  assert.equal(Math.round((100 * missing.reduce((sum, m) => sum + 16 - m, 0)) / (16 * total)), 95);
+  assert.equal(missing.filter((m) => m > 0).length, 53);
+  assert.equal(missing.filter((m) => m === 1).length, 37);
+  assert.ok(html.includes('con 81 trazas ya sale el 95 % de los bytes, pero a 37 de las 53 claves sin terminar les falta un solo byte'));
+});
+
+test('el recuento son las repeticiones medidas', () => {
   const curves = data('nano-curvas.json');
   const { total, steps, goal } = measures(curves);
   assert.equal(total, Number(macros.realOrderings));
@@ -127,7 +146,7 @@ test('los candados son las repeticiones medidas', () => {
   assert.equal(steps[goal].traces, Number(macros.realTracesNinety));
   const open = (n) => steps.find((step) => step.traces === n).open;
   assert.ok(html.includes(`<span class="roll recuento-abiertos">${steps[goal].open}</span> de cada ${total}</b></p>`));
-  assert.ok(html.includes(`trazas, ninguno. Con 81, casi la mitad. Con <span data-cifra="realTracesNinety">${steps[goal].traces}</span>, ${steps[goal].open} de cada ${total}.`));
+  assert.ok(html.includes(`trazas, ninguna clave entera. Con 81, casi la mitad. Con <span data-cifra="realTracesNinety">${steps[goal].traces}</span>, ${steps[goal].open} de cada ${total}.`));
   assert.equal(open(50), 0);
   assert.ok(open(81) > 0.4 * total && open(81) < 0.5 * total, 'con 81 no es «casi la mitad»');
   assert.ok(html.includes('pasan seis medidas') && goal + 1 === 6);
@@ -141,8 +160,8 @@ test('el ejemplo de la fuga es el del FIPS-197', () => {
   assert.ok(html.includes('0x32 ⊕ 0x2b = 0x19 y SBox(0x19) = 0xd4, con cuatro unos'));
 });
 
-test('el dial de la caja fuerte se para en la clave de laboratorio', () => {
-  const key = read('../js/escenas/caja.js').match(/^const KEY = \[([^\]]+)\];/m)[1];
+test('la clave de las placas del cierre es la de laboratorio', () => {
+  const key = read('../js/escenas/placas.js').match(/^const KEY = \[([^\]]+)\];/m)[1];
   assert.equal(key.replace(/0x|[,\s]/g, ''), data('nano-tinyaes.json').key);
 });
 
@@ -203,4 +222,36 @@ test('la 15 no enseña un momento con más de 5 bytes por debajo: la cuenta no s
   const ranks = [2, 2, 1, 3, 35, 2, 3, 1, 1, 1, 5, 1, 3, 2, 6, 60];   // el de la captura que salió mal: 12 por debajo
   const store = { getItem: (k) => (k === MOMENT_KEY ? JSON.stringify({ n: 14, ranks, guesses: Array(16).fill(0), modo: 'nano', at: now }) : null) };
   assert.equal(read(now, store), null);
+});
+
+test('«Qué acaba de pasar» se para con 27 trazas, y el podio dice lo mismo que la montaña', async () => {
+  // por-dentro.js importa la escena 3D (Three.js): sus N se leen del fuente.
+  const COUNTS = JSON.parse(read('../js/figuras/por-dentro.js').match(/^export const COUNTS = (\[[^\]]*\]);/m)[1]);
+  const { podiumsFor } = await import('../js/figuras/marcador.js');
+  const { fromCampaignJSON } = await import('../../web/js/model/cpa.js');
+  const v3 = JSON.parse(read('../video/v3.json'));
+  const slide = html.match(/<section class="diapo por-dentro"[^>]*data-pasos="(\d+)"/);
+  // Un trozo del vídeo, un N del respaldo y una foto fija por paso de la diapositiva.
+  assert.equal(v3.pasos.length, Number(slide[1]) + 1, 'los trozos de video/v3.json no son los pasos de la diapositiva');
+  assert.deepEqual(v3.pasos.map(([, last]) => v3.fotogramas[last].n), COUNTS, 'el respaldo (por-dentro.js) no para en los N del vídeo');
+  for (let p = 0; p < v3.pasos.length; p++) assert.ok(existsSync(new URL(`../img/cine/v3-${p}.jpg`, import.meta.url)), `falta img/cine/v3-${p}.jpg`);
+  // El paso 2 acaba justo donde el correcto pasa a primero y ya no lo suelta.
+  const stop = v3.pasos[2][1], frames = v3.fotogramas;
+  assert.equal(frames[stop].n, 27);
+  assert.equal(frames[stop].puesto, 1);
+  assert.notEqual(frames[stop - 1].puesto, 1);
+  assert.ok(frames.slice(stop).every((f) => f.puesto === 1), 'desde 27 trazas, el correcto no debería bajar del primer puesto');
+  // El podio, con el mismo CPA que el vídeo: el puesto, los empates, el parecido del correcto y el mejor falso.
+  const campaign = fromCampaignJSON(JSON.parse(read('../../web/data/nano-tinyaes.json')));
+  const table = new Map();
+  for await (const [n, p] of podiumsFor(campaign, v3.byte)) table.set(n, p);
+  const key = campaign.key[v3.byte];
+  for (const f of frames) {
+    const p = table.get(f.n);
+    assert.equal(p.puesto, f.puesto, `N = ${f.n}: puesto`);
+    assert.equal(p.empates, f.empates, `N = ${f.n}: empates`);
+    assert.ok(Math.abs(p.correcto - f.correcto) < 5e-4, `N = ${f.n}: parecido del correcto`);
+    const best = Math.max(...p.top.filter(([k]) => k !== key).map(([, v]) => v));
+    assert.ok(Math.abs(best - f.mejorFalso) < 5e-4, `N = ${f.n}: mejor falso`);
+  }
 });

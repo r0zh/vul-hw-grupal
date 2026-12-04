@@ -3,8 +3,8 @@
 // (requestVideoFrameCallback). Cada paso reproduce su trozo; un paso atrás o un salto enseña el último fotograma del paso.
 // Las anclas, las cifras y los trozos vienen de video/v3.json, que escribe cine/planos/v3.mjs con la misma cámara.
 //
-// mount(container, options) → { steps: 4, start, stop, step, dispose }
-//   options.static   la foto fija del paso options.step (o del 3), con sus etiquetas, sin vídeo.
+// mount(container, options) → { steps: 5, start, stop, step, dispose }
+//   options.static   la foto fija del paso options.step (o del último), con sus etiquetas, sin vídeo.
 //   options.step     paso inicial.
 //   options.etiquetas  { id: html } con los textos de las etiquetas; si no, los <template data-etiqueta="id"> del
 //                    contenedor (así index.html los lleva con su fuente) y, si tampoco, los de TEXTOS. Se rellenan
@@ -19,6 +19,8 @@
 //                   y datos. (Los mismos nombres que js/figuras/cine-v2.js.)
 // Con prefers-reduced-motion no se reproduce nada: cada paso es su foto fija.
 const FPS = 30;
+// Pasos de la diapositiva: los trozos de video/v3.json (el 2 se para en N = 27, donde el correcto pasa a primero).
+const STEPS = 5;
 const RAIZ = new URL('../../', import.meta.url);
 // En palabras de todos los días: |ρ| es el «parecido» y el velo del mejor falso, «lo que puede hacer el azar», como la
 // franja del juego de las monedas.
@@ -116,7 +118,7 @@ export function mount(container, options = {}) {
     video.addEventListener('ended', () => { hasta = null; pintar(fotogramaDelVideo()); });
   }
 
-  let datos = null, etiquetas = null, paso = Math.max(0, Math.min(3, Math.trunc(Number(options.step ?? (fixed ? 3 : 0))) || 0));
+  let datos = null, etiquetas = null, paso = Math.max(0, Math.min(STEPS - 1, Math.trunc(Number(options.step ?? (fixed ? STEPS - 1 : 0))) || 0));
   let hasta = null, mostrado = -1, running = false, disposed = false, callback = 0, timer = 0, ancho = 0, alto = 0, blob = null;
   const final = (p) => datos.pasos[p][1];
 
@@ -170,7 +172,7 @@ export function mount(container, options = {}) {
       e.span.classList.toggle('ver', ver);
       e.g?.classList.toggle('ver', ver);
       // La que se oculta se desvanece donde estaba: si siguiera a su ancla, en el cambio de vista del fotograma 253
-      // (paso 3) saltaría a la nueva mientras se desvanece.
+      // (último paso) saltaría a la nueva mientras se desvanece.
       if (!ver) return;
       const [, dx, dy, alinea] = (d.vista === 2 && FRONTAL[e.id]) || SITIO[e.id] || ['marca', 0, 0, 'centro'];
       const ax = ox + d.anclas[2 * k] * datos.ancho * s, ay = oy + d.anclas[2 * k + 1] * datos.alto * s;
@@ -286,11 +288,11 @@ export function mount(container, options = {}) {
   }
 
   return {
-    steps: 4,
+    steps: STEPS,
     start() { running = true; },
     stop() { running = false; if (video && hasta !== null) saltar(hasta); },
     step(n) {
-      const p = Math.max(0, Math.min(3, Math.trunc(Number(n)) || 0));
+      const p = Math.max(0, Math.min(STEPS - 1, Math.trunc(Number(n)) || 0));
       const animar = p === paso + 1;
       paso = p;
       if (datos && (quieto || container.dataset.ready === '1' || container.dataset.cine === 'respaldo')) ir(p, animar);

@@ -565,7 +565,7 @@ function focusFrames() {
   });
 }
 
-function signalPath() {
+export function signalPath() {
   const group = new THREE.Group();
   const nodes = [[16.8,54.2],[18.35,54.2],[23,49.55],[23,47],[23,40.5],
     [23,36.02],[19.48,32.5],[18.8,32.5]].map(([x,y])=>point(x,y,H+1.81));
