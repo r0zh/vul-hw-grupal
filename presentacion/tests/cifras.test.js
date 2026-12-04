@@ -147,21 +147,60 @@ test('el dial de la caja fuerte se para en la clave de laboratorio', () => {
 });
 
 test('el ejemplo del atacante (diapositiva «atacante») sale de las trazas grabadas', async () => {
-  // «Con 50 trazas, 12 de 16 bytes ya son los primeros. La clave está entre 3500 combinaciones de sus mejores
-  // candidatos»: los mejores de cada byte hasta el puesto del correcto, que el atacante no conoce.
-  // Se recalcula con el mismo CPA de la demo sobre nano-tinyaes.json: puestos por byte con las N primeras
-  // trazas; las que están en el puesto 1 salen enseguida y el producto de los puestos son las claves a probar.
+  // Las 16 casillas: el puesto del byte correcto con las 50 primeras trazas de nano-tinyaes.json, con el mismo CPA de
+  // la demo. Las que van primeras enseñan su byte; las demás, «?» y su puesto. Debajo, el producto de los puestos.
   const { createAccumulator, attack, fromCampaignJSON } = await import('../../web/js/model/cpa.js');
+  const { encrypt, fromHex, toHex } = await import('../../web/js/model/aes.js');
   const obj = data('nano-tinyaes.json');
-  const key = Uint8Array.from(obj.key.match(/../g).map((h) => parseInt(h, 16)));
+  const key = fromHex(obj.key);
   const camp = fromCampaignJSON(obj);
   const acc = createAccumulator(camp.nSamples);
   acc.add(camp, 0, 50);
   const ranks = attack(acc, key).map((b) => b.rank);
-  const first = ranks.filter((r) => r === 1).length;
-  const combos = ranks.reduce((a, r) => a * r, 1);
-  assert.equal(first, 12, `con 50 trazas hay ${first} bytes en el puesto 1, no 12`);
-  assert.equal(combos, 3500, `el producto de los puestos es ${combos}, no 3500`);
-  assert.ok(html.includes('Con <b>50</b> trazas, <b>12</b> de 16 bytes ya son los primeros.'));
-  assert.ok(html.includes('<p class="atacante-cifra"><b>3500</b><span>combinaciones de sus mejores candidatos'));
+  const cells = [...html.matchAll(/<li class="(ok|duda)"><b>([^<]+)<\/b><small>(\d+)\.º<\/small><\/li>/g)];
+  assert.equal(cells.length, 16, 'faltan casillas');
+  cells.forEach(([, kind, value, rank], j) => {
+    assert.equal(Number(rank), ranks[j], `byte ${j}: la diapositiva dice ${rank}.º y con 50 trazas va ${ranks[j]}.º`);
+    assert.equal(kind, ranks[j] === 1 ? 'ok' : 'duda');
+    assert.equal(value, ranks[j] === 1 ? obj.key.slice(2 * j, 2 * j + 2) : '?');
+  });
+  const wrong = ranks.filter((r) => r > 1);
+  const product = ranks.reduce((a, r) => a * r, 1);
+  assert.ok(html.includes(`<b>${wrong.join(' × ')} = ${product}</b>`), `la cuenta tiene que ser ${wrong.join(' × ')} = ${product}`);
+  // La comprobación: el primer mensaje grabado, cifrado con la clave, da lo que respondió el chip. Esa respuesta es la
+  // medida (datos/20261113-nano-tinyaes-respaldo.npz, c8a6ffa5…) y captura/cw.py ya comprobó que coincide con AES.
+  const hex4 = (h) => h.slice(0, 8).match(/../g).join(' ');
+  const plain = obj.plaintexts[0];
+  const cipher = toHex(encrypt(fromHex(plain), key));
+  assert.equal(cipher.slice(0, 8), 'c8a6ffa5');
+  assert.ok(html.includes(`<small>Mensaje capturado</small><b class="mono">${hex4(plain)} …</b>`));
+  assert.ok(html.includes(`<small>AES con la clave sacada</small><b class="mono">${hex4(obj.key)} …</b>`));
+  assert.equal((html.match(new RegExp(`<b class="mono">${hex4(cipher)} …</b>`, 'g')) ?? []).length, 2, 'resultado y respuesta del chip');
+});
+
+test('la 15 enseña un momento de la captura de la demo, y si no hay, el ejemplo grabado', async () => {
+  const { read, view, MOMENT_KEY } = await import('../js/figuras/momento.js');
+  const store = (value) => ({ getItem: (k) => (k === MOMENT_KEY ? JSON.stringify(value) : null) });
+  const now = 1_000_000_000;
+  const ranks = [1, 1, 3, 1, 1, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1];
+  const moment = { n: 11, ranks, guesses: Array.from({ length: 16 }, (_, j) => j * 17), modo: 'nano', at: now - 1000 };
+  assert.deepEqual(read(now, store(moment))?.n, 11);
+  assert.equal(read(now, store({ ...moment, at: now - 4 * 3600e3 })), null, 'una captura de hace horas no vale');
+  assert.equal(read(now, store({ ...moment, ranks: Array(16).fill(1) })), null, 'sin bytes por debajo no hay nada que enseñar');
+  assert.equal(read(now, { getItem: () => null }), null);
+  const v = view(moment);
+  assert.equal(v.sum, '3 × 2 = 6');
+  assert.equal(v.first, 14);
+  assert.equal((v.cells.match(/class="duda"/g) ?? []).length, 2);
+  assert.ok(v.cells.startsWith('<li class="ok"><b>00</b><small>1.º</small></li><li class="ok"><b>11</b>'));
+  // Con muchos puestos por multiplicar, solo el resultado, con separador de miles.
+  assert.equal(view({ ...moment, ranks: [2, 3, 2, 3, 2, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1] }).sum, (216).toLocaleString('es-ES'));
+});
+
+test('la 15 no enseña un momento con más de 5 bytes por debajo: la cuenta no se leería', async () => {
+  const { read, MOMENT_KEY } = await import('../js/figuras/momento.js');
+  const now = 1_000_000_000;
+  const ranks = [2, 2, 1, 3, 35, 2, 3, 1, 1, 1, 5, 1, 3, 2, 6, 60];   // el de la captura que salió mal: 12 por debajo
+  const store = { getItem: (k) => (k === MOMENT_KEY ? JSON.stringify({ n: 14, ranks, guesses: Array(16).fill(0), modo: 'nano', at: now }) : null) };
+  assert.equal(read(now, store), null);
 });

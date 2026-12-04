@@ -155,8 +155,10 @@ export function mount(container, options = {}) {
     set(STORAGE_PUBLIC, null);
     set(STORAGE_KEY, null);
     if (hasRoom && wasRoom) paint(await room('/abrir', {}));
-    view(hasRoom && wasRoom ? 'sala' : 'palabra');
-    if (!(hasRoom && wasRoom)) input.focus();
+    // Con sala, siempre vuelve el QR, también si lo guardado era una palabra (de un ensayo, por ejemplo):
+    // desde ahí sigue a mano «Sin móviles: una palabra».
+    view(hasRoom ? 'sala' : 'palabra');
+    if (!hasRoom) input.focus();
   });
 
   refresh();

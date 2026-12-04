@@ -363,31 +363,30 @@
     </aside>
   </section>
 
-  <!-- 11 · Fuera del laboratorio: la tarjeta. Encuadra la demo; es una comparación, no se ataca ninguna tarjeta.
-       La cadena va en horizontal, con flechas, como el puente (10) y la primera ronda (7). -->
-  <section class="diapo caso" id="caso" data-titulo="Fuera del laboratorio: una tarjeta" data-seccion="La demo" data-pasos="2">
+  <!-- 11 · Ya pasó: una tarjeta de transporte. El caso real (Oswald y Paar, CHES 2011, MIFARE DESFire MF3ICD40) y,
+       después, el nuestro. La cadena va en horizontal, con flechas, como el puente (10) y la primera ronda (7). -->
+  <section class="diapo caso" id="caso" data-titulo="Ya pasó: una tarjeta de transporte" data-seccion="La demo" data-pasos="2">
     <div class="cabecera">
-      <h2 class="titulo">Fuera del laboratorio: una tarjeta</h2>
-      <p class="lede">Una tarjeta de transporte guarda una clave AES que nunca enseña.</p>
+      <h2 class="titulo">Ya pasó: una tarjeta de transporte</h2>
+      <p class="lede">Guarda una clave que nunca sale del chip.</p>
     </div>
-    <ol class="caso-cadena" role="list">
-      <li class="panel caso-eslabon"><span class="caso-n">1</span><b class="caso-t">El lector manda un reto</b><span class="caso-d">un número cualquiera</span></li>
-      <li class="caso-flecha" aria-hidden="true">→</li>
-      <li class="panel caso-eslabon"><span class="caso-n">2</span><b class="caso-t">La tarjeta lo cifra</b><span class="caso-d">con su clave, y devuelve el resultado</span></li>
-      <li class="caso-flecha" aria-hidden="true" data-paso="1">→</li>
-      <li class="panel caso-eslabon" data-paso="1"><span class="caso-n mal">3</span><b class="caso-t">Alguien mide su corriente</b><span class="caso-d">y saca la clave sin abrirla: un clon</span></li>
-    </ol>
-    <div class="panel caso-nexo" data-paso="2">
-      <b class="caso-t">Es lo que hace nuestra demo</b>
-      <span class="caso-d">El portátil hace de lector y el medidor escucha la corriente. Solo que la clave la ponéis vosotros.</span>
+    <div class="caso-cuerpo">
+      <div class="escena" data-modulo="js/escenas/tarjeta.js" data-3d>
+        <img class="poster" src="img/escenas/tarjeta-paso2.png" alt="">
+      </div>
+      <ol class="caso-pasos" role="list">
+        <li><span class="caso-n">1</span><div><b class="caso-t">El lector manda un reto</b><span class="caso-d">y la tarjeta lo devuelve cifrado con su clave</span></div></li>
+        <li data-paso="1"><span class="caso-n mal">2</span><div><b class="caso-t">2011, Universidad del Ruhr (Bochum)</b><span class="caso-d">midieron su corriente y sacaron la clave de una MIFARE DESFire</span></div></li>
+        <li data-paso="2"><span class="caso-n ok">3</span><div><b class="caso-t">Es lo que hace nuestra demo</b><span class="caso-d">el portátil hace de lector y la placa escucha la corriente</span></div></li>
+      </ol>
     </div>
-    <div class="pie"><p data-paso="1">Una comparación: no atacamos ninguna tarjeta. Una real lleva defensas; este chip, no.</p></div>
+    <div class="pie"><p data-paso="1">MIFARE DESFire, usada en transporte y pago (Oswald y Paar, CHES 2011).</p></div>
     <aside class="notas" data-quien="Alberto" data-tiempo="1 min">
       <ul>
-        <li>«Para que la demo no sea solo una placa de laboratorio, pensad en una tarjeta de transporte o de acceso. Dentro lleva una clave AES que nunca sale del chip. Cuando la acercáis al lector, este le manda un número, un reto, y la tarjeta se lo devuelve cifrado con su clave. Así el lector sabe que es de verdad.»</li>
-        <li>Pulsar → «Pero alguien puede acercar su propio lector, mandarle muchos retos y, mientras la tarjeta cifra, medir su corriente. Con eso deduce la clave sin abrir la tarjeta. Y con la clave, hace un clon.» Señalar el pie: es una comparación, no un ataque que hayamos hecho.</li>
-        <li>Pulsar → «Nuestra demo es exactamente esto: el portátil hace de lector, le manda mensajes al chip, y el medidor lee la corriente. Solo que aquí la clave la ponéis vosotros.»</li>
-        <li>Importante, para no exagerar: es una comparación. No hemos atacado ninguna tarjeta; una real lleva defensas y costaría mucho más, como se ve en las defensas y en el anexo del dispositivo real. Aquí el chip no tiene protecciones: es el caso de libro.</li>
+        <li>«Esto ya ha pasado. Las tarjetas de transporte llevan dentro una clave que nunca sale del chip. El lector les manda un número, un reto, y la tarjeta se lo devuelve cifrado con su clave: así sabe que es de verdad.»</li>
+        <li>Pulsar → «En 2011, dos investigadores de la Universidad del Ruhr en Bochum acercaron su propio lector a una de estas tarjetas, la MIFARE DESFire, que se usaba en transporte y en pago. Mientras cifraba, midieron su corriente y sacaron la clave sin abrirla. Con la clave, se puede hacer un clon.» La tarjeta se vuelve translúcida: dentro van la antena, que la alimenta desde el campo del lector, y el chip; la sonda se pone encima del chip.</li>
+        <li>Pulsar → «Nuestra demo es exactamente esto: el portátil hace de lector y la placa escucha la corriente. Solo que aquí la clave la ponéis vosotros.»</li>
+        <li>Solo si preguntan: aquella tarjeta cifraba con 3DES, no con AES, y además de la correlación usaron plantillas; la idea es la misma, escuchar la corriente mientras cifra. Fuente: Oswald y Paar, CHES 2011. La escena es un dibujo: ni la tarjeta, ni el lector, ni la curva de la pantalla son medidas.</li>
         <li>Enlaza con la 12: «Así que vosotros sois quien pone la clave. Vamos a ello.»</li>
       </ul>
     </aside>
@@ -481,8 +480,8 @@
         <li>Decir el modo en voz alta: «En directo, con vuestra clave». Si la placa falla: «Simulado, con vuestra clave: trazas calculadas, no medidas», y después «Grabado», las trazas del 13 de noviembre con la clave de laboratorio, que son las medidas de verdad.</li>
         <li>Antes de pulsar, qué mirar: «Cada traza es una tirada para las 256 monedas de cada byte, y para los 16 bytes a la vez. Abajo, la línea azul es el candidato correcto y la gris, lo que puede hacer el azar: el falso con más suerte. Las dos empiezan arriba, porque con pocas trazas todo parece trucado, pero la gris baja más deprisa. Cuando la azul queda por encima, el byte se pone verde. Avisad cuando veáis el primer verde.»</li>
         <li>Pulsar «Capturar» y callar hasta que estén las 16 casillas en verde (bajo «Bytes recuperados» sale con cuántas trazas, la respuesta a la apuesta): el primer verde llega en un par de segundos y la clave entera, en unos 3 con la placa (unos 5 con «Grabado»). La captura sigue un poco más, hasta el doble de esas trazas, para que se vea cómo la línea gris se separa de la azul, y para sola; el eje de la gráfica crece por escalones (50, 100, 200…). «El ataque no sabe la clave: en cada byte elige el candidato que más se parece. El verde lo ponemos nosotros con la clave real, solo para que lo veáis.»</li>
-        <li>Al acabar, señalar el «N=» de cada casilla: «Ahí pone desde qué traza es el primero cada byte, y ya no lo suelta. Las mismas trazas valen para los 16; la clave entera sale cuando cae el más lento, no sumando: es el que está en verde lleno.» Con la placa, esos números son de hoy y no se pueden prever. No abrir la montaña de ningún byte: eso es lo siguiente, con Roberto.</li>
-        <li>«Mirad el móvil. ¿Quién lo tiene en verde? ¿Es vuestro byte?», y esperar la reacción; pedir a dos personas que lo digan en voz alta. Humor, si encaja: «Quien eligió 00 para ponérnoslo difícil: también ha salido». Enlaza con la 15: «Pero un atacante no sabe la clave: ¿cómo sabría él que ha acertado?»</li>
+        <li>Al acabar, señalar las «trazas» de cada casilla: «Ahí pone desde qué traza es el primero cada byte, y ya no lo suelta. Las mismas trazas valen para los 16; la clave entera sale cuando cae el más lento, no sumando: es el que está en verde lleno.» Con la placa, esos números son de hoy y no se pueden prever. No abrir la montaña de ningún byte: eso es lo siguiente, con Roberto.</li>
+        <li>«Mirad el móvil. ¿Quién lo tiene en verde? ¿Es vuestro byte?», y esperar la reacción; pedir a dos personas que lo digan en voz alta. Humor, si encaja: «Quien eligió 00 para ponérnoslo difícil: también ha salido». Enlaza con la 15: «Pero quien ataca no sabe la clave: ¿cómo sabe que ha acertado?»</li>
       </ul>
     </aside>
   </section>
@@ -492,27 +491,34 @@
   <section class="diapo atacante" id="atacante" data-titulo="¿Y un atacante de verdad?" data-seccion="La demo" data-pasos="2">
     <div class="cabecera">
       <h2 class="titulo">¿Y un atacante de verdad?</h2>
-      <p class="lede">El verde lo poníamos nosotros. Quien ataca no tiene la clave: ¿cómo sabe que ha acertado?</p>
+      <p class="lede">No tiene la clave: ¿cómo sabe que ha acertado?</p>
     </div>
-    <div class="atacante-cuerpo">
-      <div class="panel atacante-card">
-        <h3>Se comprueba sin ayuda</h3>
-        <p>Cifra un mensaje capturado con la clave que le sale y lo compara con lo que respondió el chip. Si coincide, es la clave.</p>
-      </div>
-      <div class="panel atacante-card" data-paso="1">
-        <h3>No hace falta acertar los 16</h3>
-        <p>Con <b>50</b> trazas, <b>12</b> de 16 bytes ya son los primeros. La clave está entre</p>
-        <p class="atacante-cifra"><b>3500</b><span>combinaciones de sus mejores candidatos, frente a 2<sup>128</sup> probándolas todas</span></p>
-      </div>
+    <!-- Paso 0: el primer mensaje de las trazas grabadas el 13 de noviembre, cifrado con la clave que sale, y lo que
+         respondió el chip a ese mensaje (datos/20261113-nano-tinyaes-respaldo.npz). Paso 1: el puesto del byte correcto
+         con las 50 primeras trazas. tests/cifras.test.js lo recalcula todo. -->
+    <div class="comprueba" role="img" aria-label="El mensaje capturado 8a 15 87 c5 se cifra con la clave sacada y da c8 a6 ff a5, lo mismo que respondió el chip: es la clave.">
+      <div class="comprueba-caja"><small>Mensaje capturado</small><b class="mono">8a 15 87 c5 …</b></div>
+      <span class="comprueba-flecha" aria-hidden="true">→</span>
+      <div class="comprueba-caja aes"><small>AES con la clave sacada</small><b class="mono">2b 7e 15 16 …</b></div>
+      <span class="comprueba-flecha" aria-hidden="true">→</span>
+      <div class="comprueba-caja igual"><small>Resultado</small><b class="mono">c8 a6 ff a5 …</b></div>
+      <span class="comprueba-igual" aria-hidden="true">=</span>
+      <div class="comprueba-caja igual"><small>Lo que respondió el chip</small><b class="mono">c8 a6 ff a5 …</b></div>
+      <span class="comprueba-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
     </div>
-    <div class="pie"><p data-paso="2">Con una tarjeta, ya tendría el clon. Aquí paramos: la placa y la clave son nuestras.</p></div>
+    <div class="escena enumera" data-modulo="js/figuras/momento.js" data-paso="1">
+      <ol class="enumera-bytes" role="img" aria-label="Con 50 trazas, 12 bytes de la clave ya son los primeros; los otros 4 van segundo, decimocuarto, vigesimoquinto y quinto."><li class="ok"><b>2b</b><small>1.º</small></li><li class="duda"><b>?</b><small>2.º</small></li><li class="ok"><b>15</b><small>1.º</small></li><li class="duda"><b>?</b><small>14.º</small></li><li class="ok"><b>28</b><small>1.º</small></li><li class="ok"><b>ae</b><small>1.º</small></li><li class="ok"><b>d2</b><small>1.º</small></li><li class="duda"><b>?</b><small>25.º</small></li><li class="ok"><b>ab</b><small>1.º</small></li><li class="ok"><b>f7</b><small>1.º</small></li><li class="ok"><b>15</b><small>1.º</small></li><li class="ok"><b>88</b><small>1.º</small></li><li class="ok"><b>09</b><small>1.º</small></li><li class="ok"><b>cf</b><small>1.º</small></li><li class="duda"><b>?</b><small>5.º</small></li><li class="ok"><b>3c</b><small>1.º</small></li></ol>
+      <p class="enumera-cuenta"><span>Con 50 trazas grabadas:</span> <b>2 × 14 × 25 × 5 = 3500</b> <span>claves que prueba hasta dar con ella, frente a 2<sup>128</sup></span></p>
+      <p class="enumera-nota">Prueba de los más parecidos a los menos. El puesto lo sabemos nosotros, que tenemos la clave.</p>
+    </div>
+    <div class="pie"><p data-paso="2">Con una tarjeta, ya tendría el clon.</p></div>
     <aside class="notas" data-quien="Alberto" data-tiempo="1 min 30 s">
       <ul>
-        <li>«Os he dicho que el verde lo poníamos nosotros, porque conocemos la clave. Quien ataca no la tiene. Entonces, ¿cómo sabe que ha acertado?»</li>
-        <li>Paso 0: «Fácil: coge uno de los mensajes que capturó, lo cifra con la clave que le ha salido y lo compara con lo que respondió el chip. Si coinciden, es la clave. No necesita que nadie se lo confirme.»</li>
-        <li>Pulsar → «Y hay más: no le hace falta que los 16 bytes salgan los primeros. En nuestras trazas grabadas, con solo 50 ya salen 12 de 16. Para los otros 4 no sabe en qué puesto está el bueno, pero sí que anda entre los mejores: la clave está entre las 3500 combinaciones de sus mejores candidatos. Las comprueba una a una como antes, y para un ordenador eso es un instante.»</li>
-        <li>El contraste: 3500 frente a 2<sup>128</sup>, que es un 3 seguido de 38 cifras. Por eso bastan tan pocas trazas: no hay que acertar a la primera, solo acercarse.</li>
-        <li>Las cifras son medidas, de las trazas del 13 de noviembre; el número exacto de combinaciones depende de qué trazas toquen. Relevo a Roberto: «Vamos a ver despacio qué pasó en un byte.»</li>
+        <li>«El verde lo poníamos nosotros, porque conocemos la clave. Quien ataca no la tiene. ¿Cómo sabe que ha acertado?»</li>
+        <li>Paso 0, señalando de izquierda a derecha: «Coge uno de los mensajes que capturó, lo cifra con la clave que le ha salido y lo compara con lo que respondió el chip. Si coinciden, como aquí, es la clave.» Son datos de verdad: el primer mensaje de las trazas del 13 de noviembre y la respuesta que dio el chip.</li>
+        <li>Pulsar → «Y no le hace falta acertar los 16. Esto es vuestra captura de hace un minuto: con estas trazas, los verdes ya iban primeros. De los naranjas no sabe cuál es el bueno, pero va entre los mejores: probando hasta esos puestos salen estas claves. Para un ordenador, un instante. Probarlas todas serían 2 elevado a 128, un 3 seguido de 38 cifras.» Leer las cifras de la pantalla: cambian en cada captura.</li>
+        <li>Pulsar → «Con una tarjeta, ya tendría el clon.» De palabra, si encaja: «Nosotros paramos aquí: la placa y la clave son nuestras.»</li>
+        <li>Las casillas y la cuenta salen del momento de la demo en que iban primeros entre 8 y 12 bytes (`js/figuras/momento.js`), y la frase dice de dónde: «de vuestra captura», «simuladas» o «grabadas». Sin demo reciente salen las 50 primeras trazas grabadas: 2 × 14 × 25 × 5 = 3500. La comprobación de arriba es siempre la grabada: el primer mensaje del 13 de noviembre y lo que respondió el chip. Relevo a Roberto: «Ahora vamos a ver despacio qué pasó dentro, en un solo byte.»</li>
       </ul>
     </aside>
   </section>

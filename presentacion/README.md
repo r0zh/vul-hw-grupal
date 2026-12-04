@@ -121,14 +121,29 @@ es la del puente, la 10. Es un esquema y no una medida, y lo dicen las notas del
 La parte de Alberto abre y cierra con dos diapositivas de contexto, sin 3D (SVG y HTML, `js/figuras/`
 no hace falta): no repiten el montaje (5), el puente (10) ni la fuga (8), que ya lo cuentan.
 
-- **11 · «Fuera del laboratorio: una tarjeta»** (`caso`) encuadra la demo antes de elegir la clave: una tarjeta
-  de transporte cifra retos con una clave que no enseña, alguien mide su corriente y saca la clave;
-  nuestra demo hace lo mismo. En pantalla se dice que es una comparación y que no se ataca ninguna
-  tarjeta; una real lleva defensas, como el anexo 25 y las defensas (19).
+- **11 · «Ya pasó: una tarjeta de transporte»** (`caso`) abre la demo con un caso real: Oswald y Paar
+  (CHES 2011) sacaron la clave de una MIFARE DESFire MF3ICD40, usada en transporte y pago, midiendo su
+  consumo con un lector propio (`oswald2011desfire` en `memoria/referencias.bib`). Después, «Es lo que
+  hace nuestra demo». Aquella tarjeta usaba 3DES y el ataque añadía plantillas: lo dicen las notas, por
+  si preguntan. La escena 3D (`js/escenas/tarjeta.js`, con el estudio del cierre) es un dibujo: el lector,
+  la tarjeta con los anillos del reto, una sonda de campo con su espira sobre la tarjeta, el cable hasta el
+  osciloscopio Rigol DS1102D y el clon, con su sello. La tarjeta está modelada como es por dentro (85,6 × 54 mm,
+  la antena de cobre de cuatro vueltas junto al borde y el chip unido a ella): al bajar la sonda se vuelve
+  translúcida y se ve que la espira queda encima del chip. El osciloscopio es el modelo de Blender de la mesa de
+  laboratorio (`modelos/`), algo más pequeño que de verdad para que quepa junto a la tarjeta. A la derecha van, en texto, los
+  datos que hay que decir (2011, Universidad del Ruhr en Bochum, MIFARE DESFire). Como las 256 monedas,
+  solo tiene contexto WebGL mientras es la diapositiva actual. Póster: `?m=escenas/tarjeta.js&step=2&w=1072&h=668`.
 - **15 · «¿Y un atacante de verdad?»** (`atacante`) cierra la demo: el atacante comprueba la clave
   cifrando un mensaje capturado, y no le hace falta que los 16 bytes salgan los primeros. El ejemplo
   (50 trazas, 12 de 16 y la clave entre 3500 combinaciones de los mejores candidatos, frente a 2¹²⁸) se recalcula con el CPA de la demo sobre
-  `web/data/nano-tinyaes.json` en `tests/cifras.test.js`: si esas trazas cambian, el test avisa.
+  `web/data/nano-tinyaes.json` en `tests/cifras.test.js`: si esas trazas cambian, el test avisa. Es visual,
+  sin tarjetas de texto: arriba, cuatro cajas con datos reales (el primer mensaje grabado, la clave, el
+  resultado y la respuesta que dio el chip, iguales y en verde); abajo, las 16 casillas de la clave como en
+  la demo, en verde las que van primeras y en naranja las otras 4 con su puesto, y la cuenta en grande.
+  Las casillas y la cuenta son **de la captura que se acaba de hacer**: `js/demo.js` guarda en
+  `localStorage` (`presentacion:momento`) el último cálculo en que iban primeros entre 8 y 12 bytes, y
+  `js/figuras/momento.js` lo pinta («Con 17 trazas de vuestra captura: 2 × 3 × 2 × 4 × 2 = 96»). Sin una
+  demo de las últimas 3 horas se queda el ejemplo grabado del HTML (50 trazas, 3500).
 
 ## La sala: la clave la pone el público (diapositiva 12)
 
@@ -190,7 +205,7 @@ de 112 para los 16 bytes (todas los tienen con 132), y el 2026-11-28 «Grabado»
 | Modo | Trazas | Clave | Dónde para (2026-11-28) |
 |---|---|---|---|
 | **En directo** | Capturadas ahora en el Nano, a unas 18,6 trazas/s, muestras 440 a 740 de cada cifrado | La de la clase | Clave con 25 a 35 trazas (tres intentos, en un PC de sobremesa): acaba hacia la 80, en unos 4 s (sin medir aún con la parada automática) |
-| **Grabado** | Las primeras 400 de las 1000 trazas de `datos/20261113-nano-tinyaes-respaldo`, reproducidas a 18,6 trazas/s | La de laboratorio (no se puede elegir) | La tarjeta dice «con 80 trazas» (el «N=» del byte más lento; el cálculo lo confirma en la 85): acaba en la 170, a los 9 s |
+| **Grabado** | Las primeras 400 de las 1000 trazas de `datos/20261113-nano-tinyaes-respaldo`, reproducidas a 18,6 trazas/s | La de laboratorio (no se puede elegir) | La tarjeta dice «con 80 trazas» (las trazas del byte más lento; el cálculo lo confirma en la 85): acaba en la 170, a los 9 s |
 | **Simulado** | Sintéticas (`analisis/simulate.py`) con SNR 0,5, del orden de la medida (0,52 a 0,71) | La de la clase | Clave con 70 a 85 trazas: acaba entre la 140 y la 170 |
 
 El modo que se usa se ve siempre en la barra de la demo y hay que decirlo en voz alta. «En directo»
@@ -200,7 +215,7 @@ demo bloqueada.
 
 Cada casilla guarda desde qué traza ese byte sigue en el puesto 1 sin perderlo (`firstN` en
 `js/demo.js`, el «rango 1 estable» de la memoria; el primer acierto puede ser suerte) y lo enseña debajo
-del valor como «N=27», con «N=» para que no se lea como otro byte. Las mismas trazas valen para los 16
+del valor, en la rejilla de la casilla (debajo del hexadecimal si la clave es una palabra), como «27 trazas». Las mismas trazas valen para los 16
 bytes: la clave entera sale cuando cae el más lento (el máximo, no la suma), y esa casilla se resalta en
 verde lleno. Con las 400 grabadas, recalculando tras cada traza, los 16 salen entre la 22 y la 76; el
 primer acierto habría dado números más bajos en 9 de ellos. A ritmos altos hay menos cálculos
@@ -537,8 +552,8 @@ El de las 256 monedas sale con `?m=escenas/candidatos.js&step=2&w=1792&h=810` y 
 El motor no desmonta las escenas al salir de su diapositiva, así que cada escena 3D se queda con su contexto
 WebGL y, al volver, sigue donde estaba. Chrome admite unos 16 por página; al pasarse, pierde el más viejo y esa
 escena se queda en blanco. Recorrido el deck entero de ida y vuelta hay 10 vivos a la vez (12 si fallan los
-dos vídeos y entran sus respaldos), más el de la diapositiva en la que se esté si es la de las 256 monedas, que
-lo pide al entrar y lo suelta al salir. Para comprobarlo tras añadir una escena:
+dos vídeos y entran sus respaldos), más el de la diapositiva en la que se esté si es la de las 256 monedas o la de la tarjeta (11),
+que lo piden al entrar y lo sueltan al salir. Para comprobarlo tras añadir una escena:
 
 ```sh
 CHROME=/ruta/a/chrome node presentacion/scripts/contextos.mjs   # [--pausa 700]
