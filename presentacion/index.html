@@ -600,7 +600,7 @@
       <button type="button" class="eslabon" style="--k:1" aria-pressed="false" aria-label="Eslabón «sus unos lo cambian»"></button>
       <button type="button" class="eslabon" style="--k:2" aria-pressed="false" aria-label="Eslabón «la placa lo mide»"></button>
       <button type="button" class="eslabon" style="--k:3" aria-pressed="false" aria-label="Eslabón «se comparan con los 256»"></button>
-      <p class="mapa-pregunta" data-solo="0"><b>¿Dónde lo frenaríais?</b></p>
+      <p class="mapa-pregunta" data-solo="0">Hay <b>cuatro sitios</b> donde frenarlo</p>
       <!-- las defensas: cada una, bajo el eslabón que debilita. En los pasos 1 a 4 salen de una en una en grande (mapa.js) y bajan a su hueco; en el 5, todas -->
       <ul class="mapa-defensas">
         <li class="panel" data-paso="5"><h3>Enmascarar</h3><p>mezclar el byte con un número al azar</p></li>
@@ -613,10 +613,10 @@
     <aside class="notas" data-quien="Roberto" data-tiempo="1 min 20 s">
       <ul>
         <li>«Antes de las defensas, el mapa de todo lo que habéis visto.» Leerlo siguiendo el pulso: un byte de la clave se mezcla con el mensaje y da un byte intermedio; sus unos cambian el consumo; la placa lo mide y salen las trazas; se comparan con los 256 candidatos y queda el correcto. Byte a byte, la clave entera.</li>
-        <li>«Si fuerais el fabricante, ¿dónde frenaríais el ataque?» (está en pantalla, más corta). Escuchar una o dos ideas; si encajan, se puede pulsar ese eslabón con el ratón (vale la cadena o su frase). Si dicen «que no se pueda medir» o «que no toquen la placa»: «Eso es seguridad física, no dejar el aparato a mano. Aquí suponemos que el atacante lo tiene delante». «Veamos las cuatro que hay.»</li>
+        <li>«Si fuerais el fabricante, hay cuatro sitios donde frenarlo. Vamos a verlos de uno en uno.» No es una pregunta a la sala: no hay tiempo, y lo que sale en la cadena aún no lo conocen.</li>
         <li>Pulsar → cada defensa, de cerca, con su tarjeta en grande (unos 10 s cada una); con el siguiente →, la tarjeta baja a su hueco y la cámara va a la siguiente. Cada una (salvo balancear, donde ya lo enseña la raya roja) empieza un segundo y medio <b>sin</b> la defensa y luego actúa: dejar que se vea el cambio antes de hablar. Los rótulos de las peanas dicen lo que pasa. Enmascarar: primero «predecís 0xd4 y usa 0xd4: acertáis»; después el chip usa otro valor, en rojo, en cada cifrado: «lo que maneja ya no es lo que predecís». Balancear: la raya roja marca adónde llegaría la barra sin la defensa y sube y baja con los unos; la azul se queda en 4: «cambien como cambien los bits, gasta lo mismo». Ocultar: en la cara del chip, una flecha de tiempo con la operación que fuga en rojo, sobre su sombra «le tocaba aquí»; al actuar la defensa, una espera al azar (la barra gris) la retrasa, cada vez distinto. A la derecha, los puntos rojos (la fuga) empiezan sobre la línea «aquí mira el ataque» y se retrasan igual: «el chip espera al azar, así que no se sabe cuándo mirar; la vemos medida en la siguiente». Renovar la clave: primero las trazas se juntan y el correcto destaca; después el contador llega a 3, la clave cambia, se tiran y la cresta azul se hunde: «antes de tener bastantes, la clave cambia y no sirven».</li>
         <li>Último → las cuatro en su sitio: «Cada una debilita su eslabón, ninguna lo corta: el pulso llega más débil, pero llega. De las cuatro hemos medido una, ocultar: la siguiente.» Las otras tres, por las fuentes: el capítulo 3 de la memoria y la sección III.D del artículo base.</li>
-        <li>Si preguntan: es un esquema; lo que hace cada miniatura de cerca (los valores del chip, la raya roja, la línea de tiempo del chip, los puntos de la fuga, el contador y la cresta hundida) y cuánto se debilita el pulso no son medidas, y las cuatro no valen lo mismo (enmascarar bien hecho es de lo más fuerte, y renovar la clave a tiempo deja el ataque sin trazas suficientes). Ocultar va bajo «la placa lo mide» porque lo que estropea es que las trazas coincidan en el tiempo, no la medida en sí. Las seis trazas y la montaña sí son medidas (byte 0, 400 trazas), aunque con las defensas se mueven o se quitan para explicarlas. Los dos bytes son los del ejemplo de la 8.</li>
+        <li>Si preguntan: es un esquema; lo que hace cada miniatura de cerca (los valores del chip, la raya roja, la línea de tiempo del chip, los puntos de la fuga, el contador y la cresta hundida) y cuánto se debilita el pulso no son medidas, y las cuatro no valen lo mismo (enmascarar bien hecho es de lo más fuerte, y renovar la clave a tiempo deja el ataque sin trazas suficientes). Ocultar va bajo «la placa lo mide» porque lo que estropea es que las trazas coincidan en el tiempo, no la medida en sí. Las seis trazas y la montaña sí son medidas (byte 0, 400 trazas), aunque con las defensas se mueven o se quitan para explicarlas. Los dos bytes son los del ejemplo de la 8. Si dicen «que no se pueda medir» o «que no toquen la placa»: «Eso es seguridad física, no dejar el aparato a mano. Aquí suponemos que el atacante lo tiene delante». En el paso 0 se puede pulsar un eslabón con el ratón y sale su defensa.</li>
       </ul>
     </aside>
   </section>
@@ -726,14 +726,10 @@
       <li><b>r0zh.github.io/vul-hw-grupal</b><span>La explicación interactiva, con las trazas medidas</span></li>
       <li><b>github.com/r0zh/vul-hw-grupal</b><span>Código, datos, memoria y esta presentación</span></li>
     </ul>
-    <figure class="qr panel">
-      <img src="img/qr-web.svg" width="300" height="300" alt="Código QR de r0zh.github.io/vul-hw-grupal">
-      <figcaption>La web, en el móvil</figcaption>
-    </figure>
     <p class="fuente articulo">Artículo base: J. Mishra y S. K. Sahay, «Modern Hardware Security: A Review of Attacks and Countermeasures», arXiv:2501.04394, 2025.</p>
     <aside class="notas" data-quien="Los cuatro: cada uno, las de su parte" data-tiempo="lo que quede">
       <ul>
-        <li>Invitar a escanear el QR: la web explica lo mismo con las trazas medidas, y se puede tocar.</li>
+        <li>La web explica lo mismo con las trazas medidas, y se puede tocar.</li>
         <li>Para preguntas difíciles hay anexos (número + Intro): 20, peso o distancia de Hamming; 21, calidad de la captura; 22, enmascaramiento; 23, un dispositivo real; 24, AES por hardware; 25, qué es exactamente el «parecido» y por qué se mira tras la S-box.</li>
         <li>Sin anexo: «¿Cómo sabe el atacante que ha acertado?» Cifra uno de los mensajes capturados con la clave que sale y lo compara con lo que dio el chip; si coincide, es la clave.</li>
         <li>Si no se sabe algo, decirlo: «no lo hemos medido».</li>

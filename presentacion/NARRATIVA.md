@@ -71,10 +71,10 @@ elige la clave, vota con el móvil y ve el resultado en la demo. Roberto explica
 | 13 | `demo` | En directo | «Capturar» | «Avisad del primer verde»; al acabar, los móviles en verde | Alberto | 2 min 30 s | 11:50 |
 | 14 | `por-dentro` | Qué acaba de pasar | → 4 veces (vídeo V3): 20 trazas, se para en 27 (el correcto pasa a primero en el podio), 100 y 400 | «¿Subirá la cresta?» | Roberto | 1 min 15 s | 14:20 |
 | 15 | `resultados` | ¿Cuántas trazas hicieron falta? | → 2 veces: se abren los candados y la respuesta (opcional: pulsar una barra) | Se resuelve la apuesta y vuelven las tiradas del juego | Roberto | 1 min 15 s | 15:35 |
-| 16 | `mapa` | El ataque es una cadena | Clic en el eslabón que digan (opcional) y → 5 veces: cada defensa de cerca, con su tarjeta en grande, que baja a su hueco al pasar a la siguiente; al final, las cuatro | «Si fuerais el fabricante, ¿dónde frenaríais el ataque?» | Roberto | 1 min 20 s | 16:50 |
+| 16 | `mapa` | El ataque es una cadena | → 5 veces: cada defensa de cerca, con su tarjeta en grande, que baja a su hueco al pasar a la siguiente; al final, las cuatro | «Si fuerais el fabricante, hay cuatro sitios donde frenarlo» | Roberto | 1 min 20 s | 16:50 |
 | 17 | `contramedidas` | ¿Cuánto frenan barajar y esperar? | → 3 veces: barajar, esperas y las tres montañas juntas (opcional: girarla con el ratón) | — | Roberto | 1 min 10 s | 18:10 |
 | 18 | `conclusiones` | No rompe AES: rompe una implementación | → 3 veces: la clave de la placa sale byte a byte, salen más placas (solo cae la nuestra) y, con la misma clave, caen todas (opcional: girar la placa con el ratón) | Vuelta a la pregunta del principio, con nuestra placa | Roberto | 1 min | 19:20 |
-| 19 | `preguntas` | ¿Preguntas? | Número + Intro para un anexo | Preguntas y QR | Los cuatro: cada uno, las de su parte | lo que quede | 20:20 |
+| 19 | `preguntas` | ¿Preguntas? | Número + Intro para un anexo | Preguntas | Los cuatro: cada uno, las de su parte | lo que quede | 20:20 |
 | 20 a 25 | `anexo-*` | Hamming, captura, enmascaramiento, dispositivo real, AES por hardware y qué es el «parecido» | — | — | quien responda | solo si preguntan | — |
 
 Son 17 min 50 s más 2 min 30 s de demo (20 min 20 s, algo por encima de los 20 de la rúbrica desde que las defensas de la 16 se enseñan de una en una, el 2026-12-03), para un hueco de unos 25 min por grupo contando
@@ -172,8 +172,6 @@ y se saltan si va justo de tiempo.
 | La apuesta de trazas | 12 | «¿Más o menos que vuestras tiradas?»: los móviles votan (o manos) y se pulsa la más votada | En la 15, paso 2: «unas 100» y, debajo, las tiradas de la clase |
 | El primer verde | 13 | «Avisad cuando veáis el primer byte en verde» | En la propia demo |
 | ¿Sube la cresta? | 14, antes del paso 4 | Predicción a mano alzada | En el paso 4: no sube, baja el azar |
-| Frenar el ataque | 16, paso 0 | «¿Dónde lo frenaríais?» (está escrito): la primera idea que encaje, y se pulsa ese eslabón | Sale su defensa y el pulso sigue, más flojo. En el paso 1, las que falten |
-| El QR de la web | 19 | Escanear la web | — |
 
 **Humor.** La rúbrica lo valora y va en las notas, marcado como opcional: el QR «que se puede escanear
 sin miedo» (11) y quien eligió 00 «para ponérnoslo difícil» (13). Una frase, sin forzarla.

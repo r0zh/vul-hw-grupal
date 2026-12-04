@@ -887,13 +887,8 @@ sup { font-size: .6em; line-height: 0; }
 .balance li b { font-weight: 650; }
 
 /* 19 · Preguntas */
-.preguntas { display: grid; grid-template-columns: 1fr 380px; grid-template-rows: auto auto; align-content: center; column-gap: 80px; row-gap: 64px; }
-.preguntas h2 { grid-column: 1; }
-.preguntas .enlaces { grid-column: 1; }
-.preguntas .articulo { grid-column: 1 / -1; margin-top: 0 !important; }
-.qr { grid-column: 2; grid-row: 1 / span 2; align-self: center; margin: 0; padding: 36px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
-.qr img { width: 300px; height: 300px; image-rendering: pixelated; display: block; }
-.qr figcaption { font-size: 24px; color: var(--c-tenue); text-align: center; }
+.preguntas { display: grid; align-content: center; row-gap: 64px; }
+.preguntas .articulo { margin-top: 0 !important; }
 .preguntas h2 { font-size: 160px; letter-spacing: -.05em; line-height: 1; }
 .enlaces { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 28px; }
 .enlaces li { display: flex; flex-direction: column; gap: 4px; }
