@@ -34,6 +34,11 @@
   --c-acento-suave: #e8f1fc;
   --c-ok-suave: #e8f6ec;
   --c-gris-suave: #ececf0;
+  --c-mal-suave: #fdeceb;
+  /* Naranja de «dudoso»: un byte que aún no va primero (diapositiva 15). */
+  --c-aviso: #b25e00;
+  --c-aviso-suave: #fff4e5;
+  --c-aviso-borde: #ffb340;
   /* Texto de ejes y rótulos de figuras: más oscuro que --c-tenue para el proyector. */
   --c-eje: #515154;
 
@@ -646,6 +651,54 @@ sup { font-size: .6em; line-height: 0; }
 .montaje-lado { grid-column: 2; display: flex; flex-direction: column; gap: 22px; padding-top: 376px; }
 .mesa-pie { display: grid; min-height: 68px; align-items: start; }
 .mesa-pie > p { grid-area: 1 / 1; font-size: 26px; line-height: 1.3; font-weight: 500; letter-spacing: -.012em; }
+
+/* 11 · Ya pasó: una tarjeta de transporte. A la izquierda, la escena 3D (js/escenas/tarjeta.js); a la derecha, lo que
+   hay que decir sin aprendérselo: el reto, el caso de 2011 y el enlace con la demo. Clases propias (caso-t, caso-d):
+   nada de `span` genérico, que pisaba el círculo. */
+.caso { gap: 28px; }
+.caso-cuerpo { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 600px; gap: 48px; align-items: center; }
+.caso-cuerpo > .escena { align-self: stretch; margin: -20px 0 -10px -40px; }
+.caso-pasos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 34px; }
+.caso-pasos > li { display: grid; grid-template-columns: 64px 1fr; gap: 24px; align-items: start; }
+.caso-n {
+  display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%;
+  background: var(--c-acento-suave); color: var(--c-acento);
+  font-size: 34px; font-weight: 650; line-height: 1; font-variant-numeric: tabular-nums;
+}
+.caso-n.mal { background: var(--c-mal-suave); color: var(--c-mal); }
+.caso-n.ok { background: var(--c-ok-suave); color: var(--c-ok); }
+.caso-t { display: block; font-size: 36px; line-height: 1.14; font-weight: 650; letter-spacing: -.022em; }
+.caso-d { display: block; margin-top: 6px; font-size: 29px; line-height: 1.28; color: var(--c-tenue); }
+.caso .pie > p { font-size: 26px; font-weight: 500; color: var(--c-tenue); }
+
+/* 15 · ¿Y un atacante de verdad? Arriba, cómo se comprueba la clave: cuatro cajas con datos de verdad y las dos
+   últimas iguales, en verde. Abajo, las 16 casillas de la clave como en la demo, con el puesto de cada byte con 50
+   trazas, y la cuenta de las claves que quedan por probar. */
+.atacante { gap: 34px; }
+.comprueba { margin-top: auto; display: flex; align-items: center; gap: 18px; }
+.comprueba-caja { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 22px 26px;
+  border-radius: 20px; background: var(--c-superficie); box-shadow: var(--sh-1); }
+.comprueba-caja small { font-size: 22px; font-weight: 550; color: var(--c-tenue); letter-spacing: -.01em; }
+.comprueba-caja b { font-size: 34px; font-weight: 600; letter-spacing: 0; white-space: nowrap; }
+.comprueba-caja.aes { background: var(--c-acento-suave); box-shadow: none; }
+.comprueba-caja.aes b { color: var(--c-acento); }
+.comprueba-caja.igual { background: var(--c-ok-suave); box-shadow: inset 0 0 0 2px var(--c-ok-vivo); }
+.comprueba-caja.igual b { color: var(--c-ok); }
+.comprueba-flecha, .comprueba-igual { flex: none; font-size: 44px; line-height: 1; color: var(--c-acento); }
+.comprueba-igual { color: var(--c-ok); font-weight: 650; }
+.comprueba-ok { flex: none; width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--c-ok-vivo); }
+.comprueba-ok svg { width: 32px; height: 32px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.enumera { display: flex; flex-direction: column; gap: 26px; margin-top: 40px; }
+.enumera-bytes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 10px; }
+.enumera-bytes li { height: 112px; border-radius: 16px; display: grid; align-content: center; justify-items: center; gap: 4px; }
+.enumera-bytes b { font: 600 38px/1 var(--ff-mono); letter-spacing: 0; }
+.enumera-bytes small { font-size: 20px; font-weight: 600; }
+.enumera-bytes .ok { background: var(--c-ok-suave); color: var(--c-ok); }
+.enumera-bytes .duda { background: var(--c-aviso-suave); color: var(--c-aviso); box-shadow: inset 0 0 0 2px var(--c-aviso-borde); }
+.enumera-cuenta { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 18px; font-size: 32px; color: var(--c-tenue); }
+.enumera-nota { margin-top: 10px; font-size: 24px; color: var(--c-tenue); }
+.enumera-cuenta b { font-size: 64px; line-height: 1.1; font-weight: 650; letter-spacing: -.03em; color: var(--c-tinta); font-variant-numeric: tabular-nums; }
+.atacante .pie { margin-bottom: auto; }
 
 /* 12 · Apuesta */
 .apuesta .cuerpo { flex: 1; display: grid; grid-template-columns: 1fr 900px; gap: 80px; align-items: center; }

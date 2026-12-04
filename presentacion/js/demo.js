@@ -23,6 +23,7 @@
 // error), data-modo, data-n, data-recuperados y data-ready.
 import { PALETA, css } from './paleta.js';
 import { fromCampaignJSON } from '../../web/js/model/cpa.js';
+import { MOMENT_KEY } from './figuras/momento.js';
 
 const LAB_KEY = '2b7e151628aed2a6abf7158809cf4f3c';
 const RITMO = 18.6;          // trazas/s medidas con el Nano (hardware/README.md)
@@ -274,7 +275,7 @@ const TEMPLATE = `
   </header>
   <section class="demo-clave">
     <div class="demo-bytes" role="group" aria-label="Clave que deduce el ataque, byte a byte">
-      ${Array.from({ length: 16 }, (_, j) => `<button type="button" class="demo-byte" data-j="${j}" aria-pressed="${j === 0}"><b>·</b><small></small><i class="demo-check">${CHECK}</i></button>`).join('')}
+      ${Array.from({ length: 16 }, (_, j) => `<button type="button" class="demo-byte" data-j="${j}" aria-pressed="${j === 0}"><b>·</b><small></small><span class="demo-n"></span><i class="demo-check">${CHECK}</i></button>`).join('')}
     </div>
   </section>
   <div class="demo-cuerpo">
@@ -324,6 +325,10 @@ export function mount(container, options = {}) {
   // Estado de la demo y de la captura en curso.
   let modo = 'grabado', estado = 'listo', servidor = null, nanoMotivo = SIN_SERVIDOR;
   let sel = 0, gen = 0, received = 0, S = 0, offset = 0, key = null, ascii = false;
+  // Traza desde la que cada byte sigue en el puesto 1 sin perderlo (0 = ahora no es el primero): el
+  // «rango 1 estable» de la memoria, no el primer acierto, que puede ser suerte. Se enseña en la casilla;
+  // con las mismas trazas salen los 16, y la clave cae con el más lento, que se resalta.
+  let firstN = new Array(16).fill(0);
   // Eje x: axisTo es el escalón actual y axisAt, el que se dibuja, que va de axisFrom a axisTo desde axisT0.
   let axisTo = axisFor(0, o.n), axisAt = axisTo, axisFrom = axisTo, axisT0 = 0;
   // stopAt: la traza en la que la captura para sola (0 mientras no se haya recuperado la clave).
@@ -377,6 +382,9 @@ export function mount(container, options = {}) {
     abort?.(); abort = null;
     gen++; received = 0; history = []; shown = null; last = null; key = null; chartDirty = true;
     ending = false; rewarded = false; streak = 0; stopAt = 0; pending = false; dirty = false;
+    firstN = new Array(16).fill(0);
+    moments = [];
+    try { localStorage.removeItem(MOMENT_KEY); } catch { /* sin almacenamiento */ }
     sceneData = null;
     resetAxis(o.n);
     sceneBox.classList.add('vacia');
@@ -422,7 +430,9 @@ export function mount(container, options = {}) {
 
   // A la sala se le cuenta un byte cuando lleva tres cálculos seguidos en primer
   // puesto (al principio, un acierto puede ser suerte y deshacerse) o, al acabar,
-  // todos los que hayan quedado primeros.
+  // todos los que hayan quedado primeros. El número de trazas que recibe el móvil
+  // es el de su casilla (desde cuándo es el primero), no el del aviso, para que
+  // el móvil y la pantalla digan lo mismo; la sala admite un número por aviso.
   function reportRoom(r, final = false) {
     if (!fromRoom) return;
     const news = [];
@@ -430,7 +440,12 @@ export function mount(container, options = {}) {
       steady[j] = b.rank === 1 ? Math.min(steady[j] + 1, 3) : 0;
       if ((steady[j] >= 3 || (final && b.rank === 1)) && !told.has(j)) { told.add(j); news.push(j); }
     });
-    if (news.length) tellRoom(news, r.n, roomKey());
+    const groups = new Map();
+    for (const j of news) {
+      const n = firstN[j] || r.n;
+      groups.set(n, [...(groups.get(n) ?? []), j]);
+    }
+    for (const [n, positions] of groups) tellRoom(positions, n, roomKey());
   }
 
   function lote(b) {
@@ -509,10 +524,32 @@ export function mount(container, options = {}) {
 
   const recoveredCount = (r) => r.bytes.filter((b) => b.rank === 1).length;
 
+  // El momento que enseña la diapositiva «atacante» (15): de esta captura, el último cálculo en el que iban primeros
+  // entre 8 y 12 bytes (faltan de 4 a 8, como en el ejemplo grabado). Si no lo hubo, el primero con 8 o más; y si la
+  // clave salió de golpe, el último con alguno por debajo. Se guarda el puesto del correcto y el byte de cada casilla.
+  let moments = [];
+  function keepMoment(r) {
+    if (!key) return;
+    const ranks = r.bytes.map((b) => b.rank), first = ranks.filter((x) => x === 1).length;
+    if (first === 16) return;
+    moments.push({ n: r.n, first, ranks, guesses: r.bytes.map((b) => b.guess) });
+    // Se lee de un vistazo cuando faltan de 2 a 4 bytes («15 × 7 = 105»); si no lo hubo, con 1 o 5. Con más, la cuenta
+    // es un número enorme que no explica nada: entonces no se guarda y la 15 enseña el ejemplo grabado.
+    const missing = (m) => 16 - m.first;
+    const pick = moments.filter((m) => missing(m) >= 2 && missing(m) <= 4).at(-1)
+      ?? moments.filter((m) => missing(m) <= 5).at(-1);
+    if (!pick) return;
+    try {
+      localStorage.setItem(MOMENT_KEY, JSON.stringify({ n: pick.n, ranks: pick.ranks, guesses: pick.guesses, modo, at: Date.now() }));
+    } catch { /* sin almacenamiento: la 15 se queda con el ejemplo grabado */ }
+  }
+
   function apply(r) {
     if (!history.length || r.n > history.at(-1).n) {
       history.push({ n: r.n, c: Float32Array.from(r.bytes, (b) => b.correct), w: Float32Array.from(r.bytes, (b) => b.wrong) });
     }
+    r.bytes.forEach((b, j) => { firstN[j] = b.rank === 1 ? firstN[j] || r.n : 0; });
+    keepMoment(r);
     paintCells(r.bytes);
     chartDirty = true;
     const rec = recoveredCount(r);
@@ -530,12 +567,18 @@ export function mount(container, options = {}) {
 
   // ── Pintar ──────────────────────────────────────────────────────────
   function paintCells(bytes) {
+    // Con los 16 en el puesto 1, el último en quedarse primero es el que decide cuándo sale la clave.
+    const all = !!bytes && bytes.every((b) => b.rank === 1) && firstN.every(Boolean);
+    const slow = all ? firstN.indexOf(Math.max(...firstN)) : -1;
     cells.forEach((cell, j) => {
       const b = bytes?.[j], g = b ? b.guess : null;
       cell.classList.toggle('ok', !!b && b.rank === 1);
       cell.querySelector('b').textContent = g == null ? '·' : ascii ? (printable(g) ? String.fromCharCode(g) : '·') : hex2(g);
       cell.querySelector('small').textContent = g == null || !ascii ? '' : hex2(g);
-      cell.setAttribute('aria-label', g == null ? `byte ${j}: sin datos` : `byte ${j}: 0x${hex2(g)}${b.rank === 1 ? ', acertado' : ''}`);
+      cell.querySelector('.demo-n').textContent = firstN[j] ? `${firstN[j]} trazas` : '';
+      cell.classList.toggle('lento', j === slow);
+      cell.setAttribute('aria-label', g == null ? `byte ${j}: sin datos`
+        : `byte ${j}: 0x${hex2(g)}${b.rank === 1 ? `, primero desde la traza ${firstN[j]}${j === slow ? ', el último en salir' : ''}` : ''}`);
     });
   }
 
@@ -713,8 +756,11 @@ export function mount(container, options = {}) {
   function reward(n) {
     rewarded = true;
     const secs = (performance.now() - t0) / 1000;
-    // La cifra de la apuesta (diapositiva 12) se queda en la tarjeta: el contador de trazas sigue subiendo.
-    $('.demo-kpi-con').textContent = `con ${n} trazas en ${coma(secs, 1)} s`;
+    // La cifra de la apuesta (diapositiva 13) se queda en la tarjeta: el contador de trazas sigue subiendo.
+    // Es la traza desde la que los 16 son los primeros (el de la casilla del más lento), no la del cálculo que lo
+    // confirma, para que la tarjeta y la casilla resaltada digan lo mismo.
+    const at = firstN.every(Boolean) ? Math.max(...firstN) : n;
+    $('.demo-kpi-con').textContent = `con ${at} trazas en ${coma(secs, 1)} s`;
     if (soundOn()) sound().then((m) => m?.play?.('success', { volume: 0.6 }));
     burst($('.demo-bytes'));
   }
